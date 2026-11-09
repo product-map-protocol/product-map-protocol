@@ -1,0 +1,50 @@
+name: hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: PR title format
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "$TITLE" | grep -qE '^(rfc|spec|schema|examples|docs|tools|meta): [^ ]' \
+            || { echo "::error::PR title must be '<type>: <summary>' (see AGENTS.md)"; exit 1; }
+
+      - name: PR body has no tool attribution
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$BODY" | grep -qiE 'generated with|claude\.com/claude-code|co-authored-by:'; then
+            echo "::error::PR body contains tool attribution (see AGENTS.md)"; exit 1
+          fi
+
+      - name: Commits use noreply emails and carry no co-author trailers
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          fail=0
+          for c in $(git rev-list "$BASE..$HEAD"); do
+            for e in $(git show -s --format='%ae %ce' "$c"); do
+              case "$e" in
+                *@users.noreply.github.com) ;;
+                *) echo "::error::$c uses a non-noreply email"; fail=1 ;;
+              esac
+            done
+            if git show -s --format=%B "$c" | grep -qiE '^co-authored-by:|generated with'; then
+              echo "::error::$c contains attribution trailers or footers"; fail=1
+            fi
+          done
+          exit $fail
