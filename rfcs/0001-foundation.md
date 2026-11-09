@@ -1,0 +1,519 @@
+# RFC 0001: Foundation — purpose, format direction, and repository structure
+
+- **Status:** Draft
+- **Authors:** Project maintainers
+- **Created:** 2026-11-09
+- **Working name:** Product Intents Protocol (PIP) — naming is still open, see [Naming](#naming)
+
+## Summary
+
+This RFC establishes what the project is, the direction for the spec format,
+and the structure, process, and hygiene rules for this repository. It is the
+document the first scaffolding PR will be built from. It deliberately does
+**not** define the full spec vocabulary; that is RFC 0002.
+
+## Motivation
+
+Product behaviour usually lives in two places: people's heads and the code.
+Neither survives a major rewrite well. When a team replaces an API, a UI, or a
+whole vertical, there is no authoritative, technology-neutral description of
+what the product *does* that both the old and new implementation can be held
+against.
+
+Existing tools each cover part of this:
+
+| Tool | Good at | Gap |
+|---|---|---|
+| Gherkin / Cucumber | Readable scenarios | Tied to test execution; loosely structured; hard to render or analyse |
+| OpenAPI / AsyncAPI | Precise interface contracts | Describes interfaces, not user-facing behaviour |
+| Statecharts (SCXML, XState) | Precise state behaviour | Unfriendly to product people; implementation-shaped |
+| PRDs / wikis | Rich context | Unstructured; drift silently; not machine-consumable |
+
+The protocol fills the gap between these: **a structured, human-readable,
+technology-agnostic description of product behaviour** that product people can
+read and write, and that machines can validate, render, and verify against.
+
+## Goals
+
+1. **Stand alone.** A spec file is a current, authoritative description of
+   behaviour, useful as documentation with no runner, binding, or codebase.
+2. **Technology agnostic.** Nothing in the format references a language,
+   framework, selector, endpoint, or database.
+3. **Readable by product people.** Values are plain language; structure is
+   minimal and guided by editor tooling.
+4. **Machine consumable.** A published schema lets any language parse and
+   validate specs, so third parties can build renderers and verifiers.
+5. **General.** Common behaviour shapes are expressible without being special
+   cases in the format. At minimum the core model (RFC 0002) must accommodate:
+   - *direct* behaviour — an actor acts, state changes
+     ("marking an email read makes it read");
+   - *collection* behaviour — an action over a set, with an outcome that holds
+     for each member ("toggling 5 selected items updates all 5");
+   - *eventual* behaviour — an action triggers background work whose outcome
+     holds after a bounded time ("an export link is emailed within 10 minutes");
+   - *tolerated variation* — outcomes that must match while intermediate,
+     non-essential states (loading indicators, optimistic updates) may differ
+     between implementations.
+6. **Open standard.** Public, versioned, governed in the open, easy to contribute
+   to via pull requests.
+7. **Agent-verifiable.** You should be able to hand a spec to an AI agent with
+   access to an implementation and get a dependable, near-deterministic
+   verdict: the same spec against the same product yields the same result
+   across runs and across agents. See [Designing for agents](#designing-for-agents).
+8. **Agent-authorable.** An AI agent given an existing codebase should be able
+   to reliably generate a spec describing its current behaviour: grounded in
+   the code rather than invented, expressed in product terms rather than code
+   terms, and stable enough that regenerating it produces a minimal diff. See
+   [Generating specs from codebases](#generating-specs-from-codebases).
+
+## Non-goals
+
+- **Not a test framework.** Verification is one possible *consumer* of a spec,
+  built by others per language/stack. This repo defines *what* must hold, never
+  *how* a stack proves it.
+- **No bindings in the core format.** Mapping intents to selectors, API calls,
+  or fixtures belongs to verifier implementations. (Whether the spec later
+  defines an optional, separate binding *interface* is an open question for a
+  future RFC.)
+- **No renderer in this repo yet.** The flow visualiser is a later, separate
+  project and one consumer among many.
+- **Not tailored to any single company's use case.** Examples are generic.
+
+## Anti-goals (failure even if it "works")
+
+- A format product people can't read without an engineer.
+- A format that quietly assumes web UIs, REST, or any specific stack.
+- A spec that needs a custom parser before anyone can adopt it.
+- A spec where two competent agents (or people) verifying the same product
+  can reasonably reach different verdicts.
+- Generated specs that read like a description of the code (function names,
+  endpoints, selectors) instead of the product, or that state behaviour the
+  code doesn't actually have.
+- Any contributor's private information (personal emails, employer details,
+  customer data) in the repository or its history.
+
+## Why this isn't another test spec
+
+### The problem with tests as the source of truth
+
+A test suite is written in the implementation's language, runs on its
+toolchain, and is coupled to its internals: function names, selectors, mocks,
+fixtures, endpoints. That's what makes tests useful day to day. It's also why
+they fail as a behavioural contract during a rewrite.
+
+When a team rewrites a system, for example migrating a codebase to Rust,
+replacing a legacy API, or rebuilding a UI on a new framework, the test suite
+is rewritten too. Unit tests die with the code they test. End-to-end tests
+survive only partly, because they're bound to the old UI and stack. The team
+loses its reference for correct behaviour exactly when it needs one most, and
+"does the new system behave like the old one?" falls back to tribal knowledge
+and manual QA.
+
+### What's different
+
+| | Tests | Intents |
+|---|---|---|
+| **Describes** | What *this code* does | What *the product* does |
+| **Lives** | Inside the codebase | Outside any codebase |
+| **Language** | The implementation's | Plain language + a neutral schema |
+| **Survives a rewrite** | Rarely | By design: one spec, any number of implementations |
+| **Audience** | Engineers | Product, engineering, QA, and agents |
+| **Answers** | "Does this code pass?" | "Does this product still behave as intended?" |
+| **Readable without running** | No | Yes: it's documentation first |
+
+An intent spec is a **behavioural contract** that outlives any one
+implementation. Tests are one way to *check* that contract on one stack.
+
+### Why that's valuable
+
+- **Behaviour parity becomes measurable.** During a rewrite, progress is "412
+  of 430 intents pass on the new stack", per outcome ID, not "the new tests
+  are green".
+- **One spec, many implementations.** The same file verifies the legacy system
+  (establishing a baseline) and the new one, so differences show up as a diff
+  between two reports.
+- **Business logic becomes legible.** Product people can read, review, and
+  propose changes to behaviour in a PR without reading code, and renderers can
+  turn specs into flows.
+- **Agents get a dependable target.** An agent can verify any implementation
+  against the spec (goal 7), including one written in a language the spec's
+  authors never anticipated.
+- **Knowledge survives people.** Behaviour that today exists only in someone's
+  head, or buried in legacy code, gets written down once.
+
+### Where the boundaries lie
+
+**In scope:** behaviour observable from outside the implementation:
+
+- user- and system-initiated actions and their outcomes;
+- business rules ("orders over the limit need approval");
+- state outcomes, including over collections;
+- background and eventual outcomes with time bounds;
+- declared tolerances between implementations.
+
+**Out of scope:**
+
+- internal correctness (functions, modules, data structures): unit tests;
+- how a stack is driven (selectors, endpoints, fixtures, mocks): verifiers;
+- visual design and pixel layout: design systems and visual regression tools;
+- interface contracts (request/response shapes): OpenAPI, AsyncAPI, GraphQL SDL;
+- performance budgets and load characteristics: benchmarks and SLOs. Time
+  bounds on outcomes ("within 10 minutes") are in scope; throughput and
+  latency targets are not;
+- code coverage, and anything else that depends on the code's internals.
+
+**Relationship to tests:** complementary, not a replacement. Teams keep their
+test suites. Verifiers may generate tests from intents, or link existing test
+results to intent and outcome IDs, so a suite can report which intents it
+covers.
+
+### The rewrite workflow (illustrative)
+
+1. **Capture.** Write intents for the area being rewritten. Agents can help
+   draft them from the legacy code and product knowledge; people review them
+   in PRs.
+2. **Baseline.** Verify the legacy system against the spec. Where the legacy
+   system disagrees, decide: fix the spec (it was wrong) or record the
+   behaviour as a known defect to preserve or deliberately change.
+3. **Rewrite.** Build the new implementation.
+4. **Compare.** Verify the new implementation against the same spec and diff
+   its report against the baseline, per outcome ID.
+5. **Keep.** After cutover, the spec stays as the living description of the
+   product and the starting point for the next change.
+
+## Format direction
+
+**Decision: YAML is the canonical authoring format, defined by a JSON Schema.**
+
+Rationale:
+
+- Every mainstream language parses YAML; verifier and renderer authors can
+  start immediately. A custom syntax would require maintaining parsers in every
+  language — the single largest adoption barrier a new standard can create.
+- A JSON Schema gives editors (VS Code, JetBrains) autocomplete, inline docs,
+  and validation for free, which is what makes YAML approachable for product
+  people.
+- YAML diffs cleanly in pull requests.
+- Markdown is used for docs and prose, but is too loose as the primary format.
+- A friendlier custom syntax may be added **later** as an alternative surface
+  that compiles to the same model, once adoption justifies it.
+
+Illustrative only — the actual vocabulary is RFC 0002's job:
+
+```yaml
+spec: 0.1
+feature: Inbox
+intents:
+  - id: mark-email-read
+    title: Mark an email as read
+    given: [an unread email is in the inbox]
+    when: the user marks the email as read
+    then:
+      - the email is read
+      - the unread count decreases by 1
+
+  - id: export-mailbox
+    when: the user requests a mailbox export
+    then:
+      - outcome: a download link is emailed to the user
+        within: 10m
+```
+
+The file extension and schema `$id` will be chosen in RFC 0002 alongside the
+vocabulary.
+
+## Designing for agents
+
+Agent verification is only as deterministic as the spec is unambiguous. Goal 7
+therefore puts constraints on RFC 0002 and later work, without making the
+format a test framework or introducing stack-specific bindings:
+
+1. **Every outcome is checkable as true or false.** Outcomes describe
+   observable state or events, not qualities. "The email is read" is valid;
+   "the inbox feels responsive" is not. Vague qualifiers ("quickly",
+   "correctly", "eventually") are disallowed or require a bound.
+2. **Stable identifiers.** Every intent, and every outcome within it, has an
+   ID that is stable across edits, so results can be reported, compared, and
+   diffed per outcome across runs and across implementations.
+3. **Explicit starting state.** Preconditions are stated fully enough that an
+   agent can establish them without inventing context. Anything the spec
+   doesn't constrain is declared as free rather than left implicit.
+4. **Bounded time.** Eventual outcomes always carry an explicit bound
+   (`within`). An unbounded "eventually" can't be verified deterministically.
+5. **Defined vocabulary.** A spec can declare the domain terms it uses
+   ("read", "archived", "selected") once, with a plain-language definition, so
+   every agent interprets them the same way.
+6. **Explicit tolerances.** What may differ between implementations (loading
+   states, ordering, intermediate UI) is declared, so an agent doesn't have to
+   judge which differences matter.
+7. **Standard result format.** The standard defines a machine-readable
+   *verification report*: per outcome, `pass` / `fail` / `inconclusive`, with
+   evidence. `inconclusive` is a first-class result, so an agent reports that
+   it couldn't establish something instead of guessing. This defines the shape
+   of a verdict, not how it is reached, so it stays technology agnostic.
+8. **Lintable ambiguity.** Where possible, the validator flags ambiguity
+   mechanically (missing bounds, undeclared terms, duplicate IDs) before a
+   spec ever reaches an agent.
+
+The spec also includes a short non-normative guide, *Verifying with agents*,
+covering how to give an agent a spec plus access to an implementation, and
+what a conforming report looks like.
+
+## Generating specs from codebases
+
+Most teams adopting the standard will start from an existing product with no
+spec, and the rewrite workflow starts with capturing current behaviour. Agents
+generating specs from a codebase is therefore a primary path, not an extra.
+Goal 8 puts the following constraints on the format and tooling:
+
+1. **Extraction, not invention.** A generated spec describes what the code
+   does today, including quirks, not what it should do. Anything the agent
+   can't ground in the code is marked as unconfirmed rather than stated as
+   fact.
+2. **Provenance, kept separate.** Each intent may carry optional provenance
+   metadata: where the behaviour was found (repository, revision, paths) and
+   how it was produced (`origin: generated` or `authored`). Provenance lives
+   in its own field, never in the behaviour text, so the behaviour stays
+   technology agnostic while reviewers can still trace it back to the code.
+3. **Review lifecycle.** Intents have a status (`draft`, `reviewed`, …).
+   Generated intents always start as `draft`; people promote them through PRs
+   in the spec's own repository. A generated spec isn't authoritative until
+   reviewed.
+4. **Canonical form.** The standard defines a canonical ordering and
+   formatting, and rules for deriving IDs, so two generation runs over the same
+   code produce near-identical files. The validator can check (and a formatter
+   can apply) canonical form.
+5. **Merge, don't overwrite.** Regenerating against an existing spec keeps
+   existing IDs and human edits, adds new behaviour as new `draft` intents, and
+   flags intents the code no longer supports, rather than rewriting the file.
+6. **Leakage lint.** The validator flags implementation detail in behaviour
+   fields: identifiers in code style, HTTP methods and paths, CSS selectors,
+   SQL, file paths. This is the most common failure mode of generated specs.
+7. **Granularity guidance.** The spec text defines what one intent is (one
+   observable behaviour with its outcomes), so different agents split a
+   feature the same way.
+8. **Round-trip check.** A spec generated from a codebase should pass
+   verification against that same codebase. Running both is the cheapest way
+   to measure how reliable a generation was.
+
+## Reference agent skills
+
+To make goals 7 and 8 practical, the repository ships non-normative reference
+skills for AI agents: one for **generating** a spec from a codebase and one for
+**verifying** an implementation against a spec and producing a conforming
+report. They're plain Markdown instructions, written for agents in general and
+not tied to one vendor, and they're versioned alongside the spec version they
+target. Third parties are free to build their own; the reference skills show
+what good looks like and are used to dogfood the format.
+
+## Naming
+
+Naming is open. Candidates so far: *Product Intents Protocol*, *Product
+Verification Standard*.
+
+Recommendation: prefer a name describing the **artifact** (intent, behaviour,
+contract) over one **consumer** of it — "verification" implies a test tool,
+which is a non-goal. Until decided, "Product Intents Protocol" is the working
+name and the name must live in as few places as possible (README title, docs
+branding, schema `$id`, file extension) so renaming is cheap.
+
+## Repository structure
+
+```
+.
+├── README.md               # What it is, minimal example, links
+├── AGENTS.md               # Essentials for AI agents (CLAUDE.md points here)
+├── CLAUDE.md               # One line: see AGENTS.md
+├── CONTRIBUTING.md         # PR flow, noreply email setup, validation, when an RFC is needed
+├── CODE_OF_CONDUCT.md      # Contributor Covenant 2.1
+├── GOVERNANCE.md           # Decision making; how it opens up over time
+├── MAINTAINERS.md          # GitHub handles only
+├── SECURITY.md             # GitHub private vulnerability reporting (no personal email)
+├── CHANGELOG.md            # Per spec version
+├── VERSIONING.md           # Semver for the spec; what counts as breaking
+├── LICENSE                 # Apache-2.0 (schema, tooling, examples)
+├── LICENSE-docs            # CC BY 4.0 (spec text and docs)
+├── .editorconfig
+├── .gitignore
+├── .yamllint.yaml
+├── .github/
+│   ├── CODEOWNERS
+│   ├── pull_request_template.md   # see Pull request conventions
+│   ├── ISSUE_TEMPLATE/     # spec bug, proposal, question
+│   └── workflows/          # validate, noreply-email check, PR title check, link check
+├── spec/
+│   └── v0.1/               # Normative spec text (Markdown), one folder per version
+├── schema/
+│   └── v0.1/               # JSON Schemas: spec files and verification reports
+├── examples/               # Generic intent files covering the goal-5 shapes
+├── rfcs/
+│   ├── 0000-template.md
+│   └── 0001-foundation.md  # This document
+├── adr/                    # Optional: small decisions (e.g. "why YAML")
+├── agents/                 # Reference agent skills (non-normative)
+│   ├── generate/           # Codebase → spec
+│   └── verify/             # Spec + implementation → verification report
+├── tools/
+│   └── validate/           # Thin validator: schema, canonical form, leakage lint
+└── docs/                   # Mintlify site; presents spec/, schema/, examples/
+    └── docs.json
+```
+
+Principles:
+
+- `spec/` and `schema/` are versioned in lockstep. A released version's folder
+  is immutable except for errata.
+- `docs/` presents, never duplicates, normative content. Where Mintlify needs
+  content inside `docs/`, it is generated or included from `spec/` rather than
+  hand-copied, so there is one source of truth.
+- Until RFC 0002 lands, `spec/v0.1/` and `schema/v0.1/` contain placeholders and
+  `examples/` may be empty; CI must pass on an empty set. The placeholder schema
+  is a minimal but valid JSON Schema (draft 2020-12) so the validator's
+  meta-schema check passes. *(Builder's call.)*
+- The validator may keep its own non-normative test fixtures under
+  `tools/validate/fixtures/`, so it can be tested before real examples exist.
+  *(Builder's call.)*
+
+## Process
+
+- **Sequencing.** The GitHub repo already exists (private, under the
+  `product-intents-protocol` org). The bootstrap commit on `main` contains only
+  `.gitignore` and a stub `README.md`. PR 1 is this RFC alone; the scaffolding
+  PR is built from it only after it is Accepted. A repo admin enables branch
+  protection after the bootstrap commit.
+- **Everything via PR.** No direct pushes to `main` (the single bootstrap commit
+  excepted). Branch protection: 1 approving review from a maintainer other than
+  the author, passing CI, linear history (squash merge). Titles and bodies
+  follow [Pull request conventions](#pull-request-conventions).
+- **RFCs for format changes.** Anything changing the spec's meaning, schema, or
+  governance starts as an RFC in `rfcs/`, numbered sequentially, discussed on
+  its PR, and marked Accepted/Rejected on merge. Typos, docs, examples, and
+  tooling don't need an RFC.
+- **Versioning.** Semver for the spec. Pre-1.0, minor versions may break.
+  `CHANGELOG.md` entry required for every spec/schema change.
+- **Governance (initial).** Two maintainers; decisions by
+  mutual approval. `GOVERNANCE.md` describes how additional maintainers are
+  added once the repo is public.
+- **Visibility.** The repo stays private until there is a first spec draft worth
+  showing; Mintlify docs go public at the same time.
+- **No DCO/CLA for now.** Apache-2.0's inbound=outbound terms are sufficient;
+  revisit before going public.
+
+## Pull request conventions
+
+Every PR follows the same shape, whoever (or whatever) opens it. Squash merge
+uses the PR title as the commit message, so consistent PRs also give `main` a
+consistent history.
+
+**Title:** `<type>: <summary>`, lowercase type, imperative summary, no
+trailing period. Types:
+
+| Type | Use for |
+|---|---|
+| `rfc` | Adding or updating an RFC (`rfc: 0002 core intent model`) |
+| `spec` | Normative spec text |
+| `schema` | JSON Schemas |
+| `examples` | Example intent files |
+| `docs` | Mintlify site and non-normative guides |
+| `tools` | Validator and other tooling |
+| `meta` | Community files, CI, templates, repo config |
+
+Title prefixes stay lowercase for tooling; in the PR body and labels, types
+are written as display names (RFC, Spec, Schema, Examples, Docs, Tools, Meta).
+A PR has one type. A change that needs two (say, `spec` and `schema` together)
+uses the higher-impact one, in table order. CI checks the title format.
+
+**Body:** a single template at `.github/pull_request_template.md`. Not
+per-type templates: GitHub only offers those via a URL parameter, so in
+practice they get skipped. All sections are kept. Write "n/a" rather than
+deleting one.
+
+```markdown
+## Type
+<!-- one of: RFC, Spec, Schema, Examples, Docs, Tools, Meta -->
+
+## Summary
+<!-- what changes, in one or two sentences -->
+
+## Why
+<!-- motivation; link the RFC or issue -->
+
+## Changes
+<!-- bullet list of notable changes -->
+
+## Checklist
+- [ ] Commits use a GitHub noreply email
+- [ ] No personal, employer, or customer information
+- [ ] Spec and example text stays technology agnostic
+- [ ] Validation passes locally
+- [ ] `spec` / `schema`: RFC accepted, `CHANGELOG.md` updated, examples updated
+- [ ] `rfc`: status header set, numbered sequentially
+
+## Notes for reviewers
+<!-- open questions, things to look at closely; "n/a" if none -->
+```
+
+**Issue templates** (`.github/ISSUE_TEMPLATE/`) follow the same principle:
+GitHub issue forms (YAML) for spec bug, proposal, and question, with
+`config.yml` disabling blank issues so every issue has a consistent shape.
+
+**Agents** opening PRs use the same title format and template, and add no
+tool attribution or "generated with" footers to PR bodies.
+
+## Privacy rules
+
+These apply to the repository contents **and** its history:
+
+1. Commits use GitHub noreply addresses only
+   (`<id>+<handle>@users.noreply.github.com`). `CONTRIBUTING.md` explains setup;
+   CI rejects PRs containing commits with any other author or committer email.
+2. No personal names, emails, phone numbers, employers, or locations in any
+   file, commit message, PR, or issue. GitHub handles appear only where tooling
+   requires them (`MAINTAINERS.md`, `CODEOWNERS`); elsewhere, refer to roles
+   ("a maintainer", "the author"). Commits carry no AI co-author trailers.
+3. Examples use fictional, generic domains (inbox, tasks, orders). No real
+   company, product, or customer data.
+4. `.gitignore` excludes local agent and editor state from the first commit,
+   including `.remember/`, `.claude/settings.local.json`, `.env*`, `.DS_Store`,
+   and editor folders.
+5. Security reports go through GitHub private vulnerability reporting, not an
+   email address.
+6. While the repo is private, Code of Conduct reports go to the maintainers via
+   GitHub. Before going public, a project-owned role address (not a personal
+   one) is set up as the enforcement contact. *(Builder's call.)*
+
+## Agent file (`AGENTS.md`)
+
+Contains only the essentials, leaving agents free to use judgment elsewhere:
+
+- what the project is and isn't (one paragraph, links to this RFC);
+- the layout above and the "one source of truth" rule;
+- the PR-only rule, PR title format and template, and when an RFC is required;
+- the privacy rules above, stated as hard constraints;
+- how to run validation locally;
+- keep spec text technology-agnostic and examples generic.
+
+`CLAUDE.md` contains a single pointer to `AGENTS.md` so all agents share one
+file.
+
+## Left to the builder
+
+- Validator language and runtime (keep it thin; Node + `ajv` or Python +
+  `jsonschema` are both fine), and the exact CI workflow shape.
+- Mintlify theme, navigation, and how spec content is included into `docs/`.
+- Wording of templates and community files, within the constraints above.
+- Whether `adr/` is created now or on first use.
+
+## Open questions
+
+- Final name (see [Naming](#naming)).
+- The second maintainer's GitHub handle for `MAINTAINERS.md` and `CODEOWNERS`.
+- The core vocabulary, file extension, and schema `$id` — RFC 0002, which must
+  satisfy the constraints in [Designing for agents](#designing-for-agents).
+- The verification report schema: part of RFC 0002, or its own RFC.
+- The exact provenance and status fields, canonical form, and ID derivation
+  rules: RFC 0002.
+- Whether the reference agent skills ship in the scaffolding PR or follow
+  RFC 0002 (they need a vocabulary to target, so likely the latter).
+- Whether a separate, optional binding interface for verifiers belongs in the
+  standard — future RFC.
