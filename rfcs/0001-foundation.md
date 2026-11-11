@@ -358,7 +358,8 @@ possible.
 │   ├── 0001-foundation.md     # This document
 │   ├── 0002-spec-and-claims-format.md
 │   ├── 0003-observations-and-verification.md
-│   └── 0004-bootstrapping.md
+│   ├── 0004-bootstrapping.md
+│   └── 0005-vocabulary.md
 ├── adr/
 ├── agents/                    # Reference skills (non-normative)
 │   ├── bootstrap/
