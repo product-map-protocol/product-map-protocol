@@ -35,9 +35,10 @@ depends on it.
 | **[0002 Spec and claims format](0002-spec-and-claims-format.md)** | Vocabulary for the tree, intents, invariants and claims sets; IDs, tags, selectors, example tables, manifest, versioning, retiring subjects | The schema and examples |
 | **[0003 Observations and verification](0003-observations-and-verification.md)** | Report format, results, evidence and references, negative controls, verifying a system that's changing while you check it, stability across runs, the conformance kit, safety | Verifiers and the observe skill |
 | **[0004 Bootstrapping](0004-bootstrapping.md)** | Claims from an existing build, storing candidate intents, reconciling mismatches, reference skills | The bootstrap and reconcile skills |
+| **[0005 Vocabulary](0005-vocabulary.md)** | Terms, field names, value formats, file extensions, schema `$id`s, how a claim says "same as intent" | The schemas |
 
 0002 and 0003 can be drafted in parallel: 0003 only needs 0002's ID scheme.
-0004 builds on both.
+0004 builds on both. 0005 names what 0002 and 0003 describe.
 
 ## Motivation
 

@@ -19,8 +19,8 @@ scheme here needs to be settled before RFC 0003 can be finished.
 
 ## Starting point
 
-Illustrative only, carried over from RFC 0001. This RFC replaces it with the
-real vocabulary:
+Illustrative only, carried over from RFC 0001. [RFC 0005](0005-vocabulary.md)
+replaces it with the real vocabulary, and drops `parent`:
 
 ```yaml
 # spec: the product's tree and intents
@@ -138,7 +138,9 @@ spec version.
 ## Open questions
 
 - The vocabulary itself: field names, file extensions, and schema `$id`s.
-- How a claim says "same as intent".
+  (Proposed in [RFC 0005](0005-vocabulary.md).)
+- How a claim says "same as intent". (Proposed in RFC 0005:
+  `same-as-intent: true`, resolved against the claims set's spec version.)
 - Where a claims set lives by default: in the build's own repository, beside
   the spec, or either.
 - The default length of the "recent" window, and whether a subject can
