@@ -4,6 +4,7 @@
 - **Authors:** Project maintainers
 - **Created:** 2026-11-09
 - **Revised:** 2026-11-10 — reworked around intents, claims and observations
+- **Revised:** 2026-11-11 — negative controls, evidence by reference, `unstable` on disagreement, candidate intents outside the spec
 - **Working name:** Product Intents Protocol (PIP) — naming is still open, see [Naming](#naming)
 
 ## Summary
@@ -105,10 +106,21 @@ For a given build:
 
 | Intent | Claim | State |
 |---|---|---|
-| Same statement | Same statement | **Settled**, if a recent observation backs it |
+| Same statement | Same statement | **Settled**, if a recent `matches` observation backs it |
 | Present | Different | **Mismatch**, read using observations (below) |
 | Present | None | **Wanted, not built** |
 | None | Present | **Unconstrained**, unless an intent higher up covers it |
+
+What counts as backing:
+
+- **Only a `matches` observation makes a subject settled.**
+- `inconclusive` and `unstable` show that a run happened, not that the
+  statement holds. They never settle a subject.
+- **No observation means not settled, not failed.** A subject nobody has
+  checked yet is unverified, which is different from a subject whose check
+  came back `does-not-match`.
+- "Recent" means within a time window that the spec declares as a setting.
+  The standard doesn't fix a duration.
 
 An unconstrained subject is not a problem. Most leaf detail in a real product
 is unconstrained: any way of meeting the parent's intent is fine.
@@ -127,6 +139,11 @@ matches:
 This table is the main thing the standard exists to make mechanical. It turns
 "a check failed" into one of three different pieces of work, without anyone
 having to remember what was meant.
+
+No reading accepts a claim as an intent. If the team decides the observed
+behaviour should be kept, a human writes that behaviour as an intent and
+confirms it. That is a new confirmation, not an outcome of this table, and an
+agent never does it.
 
 ### Two kinds of statement: example and always
 
@@ -150,7 +167,7 @@ Intents belong to the product. Claims and observations belong to a build. So:
 - The same tree and intents can sit over the current code, a rewrite, or a
   branch, each with its own claims and observations.
 - A rewrite starts with **no claims**. It is "done" for a subtree when every
-  intent in it has a matching claim backed by a recent observation.
+  intent in it has a matching claim backed by a recent `matches` observation.
 - Comparing two builds is comparing their claims and observations against one
   set of intents.
 
@@ -215,7 +232,9 @@ definition; claims and observations are the record of one implementation.
   confirming it. That is how bugs get declared intended.
 - Statements compared across levels of detail, so "agree" becomes a judgement
   call.
-- Two competent verifiers reaching different observations of the same build.
+- Two runs against the same build that disagree, where both still report
+  `matches` or `does-not-match`. Disagreeing runs must report `unstable`.
+  That is the correct result, not a failure.
 - Claims that read like a description of the code (function names, endpoints,
   selectors) instead of the product.
 - Any contributor's private information in the repository or its history.
@@ -266,7 +285,7 @@ behaviour; they cannot tell what anyone wanted. So bootstrapping produces
    unconstrained.
 3. **Gather candidate intents** from where intent is already written down:
    stories, tickets, docs, designs, support conversations. These are kept
-   separate from the claims and carry their source.
+   outside the spec, separate from the claims, and each carries its source.
 4. **Compare.** Where a candidate intent and a claim say the same thing, a
    human confirms, ideally high in the tree. Where they differ, you have found
    a bug or a gap on day one.
@@ -281,18 +300,22 @@ Constraints on the format and tooling:
    candidate intent with its source attached; it only becomes an intent when a
    human confirms it. Copying every claim into an intent is exactly the golden
    master trap.
-3. **Provenance is kept separate.** Claims and candidate intents may carry
+3. **Candidate intents don't belong in the spec.** They live outside it, each
+   with its source, and enter the spec only when a human confirms them. An
+   intent in the spec has no `draft` status: a draft intent would be a way for
+   a claim to become an intent without a real confirmation.
+4. **Provenance is kept separate.** Claims and candidate intents may carry
    where they came from (build, revision, document, ticket) in their own
    field, never in the statement text.
-4. **Canonical form.** A canonical ordering, formatting and ID derivation, so
+5. **Canonical form.** A canonical ordering, formatting and ID derivation, so
    two bootstrap runs over the same build produce near-identical trees.
-5. **Merge, don't overwrite.** Re-running keeps subject IDs and confirmed
+6. **Merge, don't overwrite.** Re-running keeps subject IDs and confirmed
    intents, updates claims, and flags subjects whose claims no longer match
    any observation.
-6. **Leakage lint.** The validator flags implementation detail in statements:
+7. **Leakage lint.** The validator flags implementation detail in statements:
    code-style identifiers, HTTP methods and paths, CSS selectors, SQL, file
    paths.
-7. **Round trip.** A tree of claims built from a build should be backed by
+8. **Round trip.** A tree of claims built from a build should be backed by
    fresh observations of that same build. Checking this is the cheapest
    measure of how reliable a bootstrap was.
 
@@ -369,8 +392,15 @@ Observations are only as deterministic as the statements are unambiguous.
 8. **Standard observation format.** Each observation records the statement it
    checked (intent, claim, or both when they are the same), the build, the
    time, the verifier, and a result: `matches`, `does-not-match`,
-   `inconclusive`, or `unstable`, with evidence. For invariants it also
-   records the kind of evidence (sampled, generated, proven, enforced).
+   `inconclusive`, or `unstable`, with evidence. A `matches` or
+   `does-not-match` always requires evidence, and a `matches` also records the
+   negative control that backs it (see [Trustworthy agent
+   verification](#trustworthy-agent-verification)). Evidence may be inline or
+   a reference to the system that produced it, and a reference counts as
+   evidence. Evidence that contains personal or customer data is always a
+   reference, never inline in the observation, the repository or its history.
+   For invariants the observation also records the kind of evidence (sampled,
+   generated, proven, enforced).
 9. **Lintable ambiguity.** The validator flags missing bounds, undeclared
    terms, duplicate IDs and cross-level statements before an agent sees them.
 
@@ -398,16 +428,23 @@ ground moves.
 ## Trustworthy agent verification
 
 - **Evidence for every result.** A `matches` or `does-not-match` without
-  evidence is downgraded to `inconclusive`.
+  evidence is downgraded to `inconclusive`. A reference to evidence held in
+  the system that produced it counts as evidence; personal or customer data is
+  only ever referenced, never copied in.
+- **A negative control for every `matches`.** A `matches` is valid only after
+  the verifier repeats the check with the expected condition inverted, and
+  every inverted check fails to match. If an inverted check also matches, the
+  check can't fail, and the result is `inconclusive`, not `matches`.
 - **The verifier is recorded:** agent, model and configuration.
 - **Stability across runs.** Where repeated runs disagree, the result is
   `unstable`. Clusters of unstable results point to statements that need
   tightening.
 - **Conformance kit.** A small reference product with its tree, intents and
   claims; broken variants with known mismatches of each kind (improvement,
-  stale claim, bug); and a variant whose data changes mid-run. A verifier is
-  conformant when it reproduces the expected observations, and the expected
-  mismatch readings, across repeated runs.
+  stale claim, bug); a variant whose data changes mid-run; and a variant whose
+  checks cannot fail. A verifier is conformant when it reproduces the expected
+  observations, and the expected mismatch readings, across repeated runs, and
+  never reports `matches` for the variant whose checks cannot fail.
 
 ## Designing for scale
 
@@ -588,6 +625,11 @@ state ignored from the first commit; security reports via GitHub private
 vulnerability reporting; a project role address for Code of Conduct reports
 before going public.
 
+One addition, so that "with evidence" never conflicts with the ban on customer
+data: observation evidence that contains personal or customer data is stored
+by reference to the system that produced it, not inline in the observation,
+the repository or its history. A reference counts as evidence.
+
 ## Agent file (`AGENTS.md`)
 
 Only the essentials: what the project is and isn't; the three records and the
@@ -610,10 +652,13 @@ run validation; keep statements technology agnostic and examples generic.
   says "same as intent".
 - Where a claims set lives by default: in the build's own repository, beside
   the spec, or either.
-- How candidate intents are stored before confirmation, and whether they
-  belong in the spec at all.
-- How long an observation counts as "recent" for a subject to be settled, and
-  whether that is per subject or per spec.
+- How candidate intents are stored outside the spec before confirmation.
+  (Settled: they don't belong in the spec; see
+  [Bootstrapping](#bootstrapping-an-existing-product).)
+- The length of the "recent" window for a subject to be settled: its default,
+  and whether a subject can override the spec's setting. (Settled: it is a
+  spec setting, not a fixed duration, and only a `matches` observation
+  counts; see [States of a subject](#states-of-a-subject).)
 - How an invariant's evidence kind (sampled, generated, proven, enforced) is
   expressed, and whether some kinds are required for some invariants.
 - Whether a separate, optional binding interface for verifiers belongs in the
