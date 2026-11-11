@@ -5,13 +5,15 @@
 - **Created:** 2026-11-09
 - **Revised:** 2026-11-10 — reworked around intents, claims and observations
 - **Revised:** 2026-11-11 — negative controls, evidence by reference, `unstable` on disagreement, candidate intents outside the spec
+- **Revised:** 2026-11-11 — split into RFCs 0001–0004; this RFC keeps the foundation only
 - **Working name:** Product Intents Protocol (PIP) — naming is still open, see [Naming](#naming)
 
 ## Summary
 
 This RFC establishes what the project is, the core model it is built on, the
-direction for the format, and the structure, process and hygiene rules for
-this repository.
+direction for the format, and the structure, process, governance and privacy
+rules for this repository. The detail that builds on it is split into three
+follow-up RFCs; see [How the RFCs fit together](#how-the-rfcs-fit-together).
 
 The core idea: a product is described as a **tree of subjects**, and each
 subject can carry three kinds of record:
@@ -24,6 +26,18 @@ Comparing these three is what tells you whether you have a bug, a stale
 description, or an improvement still to build. Field names and syntax are
 left to RFC 0002; the model itself is fixed here, because every later decision
 depends on it.
+
+## How the RFCs fit together
+
+| RFC | Covers | Unblocks |
+|---|---|---|
+| **0001 Foundation** (this RFC) | Purpose, the model, goals and constraints, YAML + JSON Schema, repo structure, process, governance, privacy | The scaffolding PR |
+| **[0002 Spec and claims format](0002-spec-and-claims-format.md)** | Vocabulary for the tree, intents, invariants and claims sets; IDs, tags, selectors, example tables, manifest, versioning, retiring subjects | The schema and examples |
+| **[0003 Observations and verification](0003-observations-and-verification.md)** | Report format, results, evidence and references, negative controls, verifying a system that's changing while you check it, stability across runs, the conformance kit, safety | Verifiers and the observe skill |
+| **[0004 Bootstrapping](0004-bootstrapping.md)** | Claims from an existing build, storing candidate intents, reconciling mismatches, reference skills | The bootstrap and reconcile skills |
+
+0002 and 0003 can be drafted in parallel: 0003 only needs 0002's ID scheme.
+0004 builds on both.
 
 ## Motivation
 
@@ -203,12 +217,12 @@ definition; claims and observations are the record of one implementation.
    - *invariants*: rules that hold in every case.
 6. **Open standard.** Public, versioned, governed in the open.
 7. **Agent-verifiable.** An agent given a statement and access to a build
-   produces a dependable, near-deterministic observation. See
-   [Designing for agents](#designing-for-agents).
+   produces a dependable, near-deterministic observation. See RFC 0002 for
+   how statements are written and RFC 0003 for how they are checked.
 8. **Agent-bootstrappable.** An agent given an existing product can build its
    tree of claims, grounded in what the product does, expressed in product
    terms, and stable enough that rebuilding it produces a minimal diff. See
-   [Bootstrapping an existing product](#bootstrapping-an-existing-product).
+   RFC 0004.
 9. **Mismatches are classifiable.** Every disagreement between intent, claim
    and observation resolves mechanically into improvement, stale claim, or
    bug.
@@ -264,7 +278,7 @@ verifiers may link test results to statement IDs.
 ### The rewrite workflow (illustrative)
 
 1. **Bootstrap** the tree of claims for the area being rewritten, from the
-   legacy build (see below).
+   legacy build (see RFC 0004).
 2. **Confirm intents.** Where gathered candidate intents match claims, humans
    confirm. Mismatches on day one are known bugs or gaps; decide which ones the
    rewrite should fix.
@@ -273,51 +287,6 @@ verifiers may link test results to statement IDs.
    improvement, stale claim or bug by the table above.
 5. **Keep.** After cutover the tree and intents stay as the product
    definition; agents keep the new build's claims current.
-
-## Bootstrapping an existing product
-
-Most teams start from a product with no description. Agents can observe
-behaviour; they cannot tell what anyone wanted. So bootstrapping produces
-**claims first**, and intents are confirmed separately:
-
-1. **Observe.** Agents drive the product and record observations.
-2. **Claim.** Observations become a tree of claims. Everything starts
-   unconstrained.
-3. **Gather candidate intents** from where intent is already written down:
-   stories, tickets, docs, designs, support conversations. These are kept
-   outside the spec, separate from the claims, and each carries its source.
-4. **Compare.** Where a candidate intent and a claim say the same thing, a
-   human confirms, ideally high in the tree. Where they differ, you have found
-   a bug or a gap on day one.
-5. **Leave the rest.** Many leaves stay claim-only for good. That is fine.
-
-Constraints on the format and tooling:
-
-1. **Claims are grounded.** A claim states what the build was seen to do,
-   quirks included. Anything an agent can't back with an observation is not a
-   claim.
-2. **Intents are never generated into existence.** An agent may propose a
-   candidate intent with its source attached; it only becomes an intent when a
-   human confirms it. Copying every claim into an intent is exactly the golden
-   master trap.
-3. **Candidate intents don't belong in the spec.** They live outside it, each
-   with its source, and enter the spec only when a human confirms them. An
-   intent in the spec has no `draft` status: a draft intent would be a way for
-   a claim to become an intent without a real confirmation.
-4. **Provenance is kept separate.** Claims and candidate intents may carry
-   where they came from (build, revision, document, ticket) in their own
-   field, never in the statement text.
-5. **Canonical form.** A canonical ordering, formatting and ID derivation, so
-   two bootstrap runs over the same build produce near-identical trees.
-6. **Merge, don't overwrite.** Re-running keeps subject IDs and confirmed
-   intents, updates claims, and flags subjects whose claims no longer match
-   any observation.
-7. **Leakage lint.** The validator flags implementation detail in statements:
-   code-style identifiers, HTTP methods and paths, CSS selectors, SQL, file
-   paths.
-8. **Round trip.** A tree of claims built from a build should be backed by
-   fresh observations of that same build. Checking this is the cheapest
-   measure of how reliable a bootstrap was.
 
 ## Format direction
 
@@ -340,185 +309,8 @@ rates and belong to different things:
 | Claims | A claims set per build, alongside the build | The code changes |
 | Observations | Observation reports | Every verification run |
 
-Illustrative only; the vocabulary is RFC 0002's job:
-
-```yaml
-# spec: the product's tree and intents
-spec: "0.1"
-subjects:
-  - id: checkout/full-slot
-    intent: You can't buy a ticket for a full slot.
-  - id: checkout/full-slot/feedback
-    parent: checkout/full-slot
-    intent: When a slot is full, 'Buy' is disabled and 'Sold out' is shown.
-invariants:
-  - id: never-oversell
-    applies-to: checkout/**
-    intent: Tickets sold for a slot never exceed its capacity.
-```
-
-```yaml
-# claims for one build
-claims: "0.1"
-build: legacy-web
-subjects:
-  - id: checkout/full-slot
-    same-as-intent: true
-  - id: checkout/full-slot/feedback
-    claim: When a slot is full, 'Buy' is hidden.          # mismatch
-  - id: checkout/full-slot/waitlist                       # unconstrained
-    claim: When a slot is full, a waitlist link is shown.
-```
-
-Version fields are always strings (`"0.1"`, never `0.1`).
-
-## Designing for agents
-
-Observations are only as deterministic as the statements are unambiguous.
-
-1. **Every statement is checkable as true or false.** Statements describe
-   observable state or events, not qualities. Vague qualifiers need a bound.
-2. **Stable subject IDs**, so observations can be compared across runs, builds
-   and agents.
-3. **One level per statement.** Because detail lives in child subjects, a
-   verifier never has to decide whether a detailed behaviour "counts as" a
-   general one.
-4. **Explicit starting state.** Preconditions are stated fully enough that an
-   agent can establish them without inventing context.
-5. **Bounded time.** Eventual outcomes always carry a bound.
-6. **Defined vocabulary.** Domain terms are declared once with a plain-language
-   definition.
-7. **Explicit tolerances.** What may differ between builds is declared.
-8. **Standard observation format.** Each observation records the statement it
-   checked (intent, claim, or both when they are the same), the build, the
-   time, the verifier, and a result: `matches`, `does-not-match`,
-   `inconclusive`, or `unstable`, with evidence. A `matches` or
-   `does-not-match` always requires evidence, and a `matches` also records the
-   negative control that backs it (see [Trustworthy agent
-   verification](#trustworthy-agent-verification)). Evidence may be inline or
-   a reference to the system that produced it, and a reference counts as
-   evidence. Evidence that contains personal or customer data is always a
-   reference, never inline in the observation, the repository or its history.
-   For invariants the observation also records the kind of evidence (sampled,
-   generated, proven, enforced).
-9. **Lintable ambiguity.** The validator flags missing bounds, undeclared
-   terms, duplicate IDs and cross-level statements before an agent sees them.
-
-## Verifying against a living system
-
-Real products don't hold still, so observations must hold up while the
-ground moves.
-
-- **No ordering.** No statement depends on another having been checked first.
-- **Preconditions are found or made**, never assumed. A clean or seeded
-  database is never required.
-- **No absolute snapshots.** Statements never describe a whole screen or
-  dataset ("the inbox shows 3 emails"). The validator flags absolute counts.
-- **Statements are about the subject**, so changes elsewhere don't interfere:
-  "the email is read", not "the first email is read".
-- **Changes are relative to what was observed** immediately before the action;
-  the observation records before and after.
-- **Interference is reported, not guessed.** If the verifier can't attribute a
-  change to its own action, the result is `inconclusive` with the interference
-  as evidence.
-- **Isolation is declared.** A statement that can only be checked on a quiet
-  system says so; verifiers that can't provide isolation skip it and report
-  the skip.
-
-## Trustworthy agent verification
-
-- **Evidence for every result.** A `matches` or `does-not-match` without
-  evidence is downgraded to `inconclusive`. A reference to evidence held in
-  the system that produced it counts as evidence; personal or customer data is
-  only ever referenced, never copied in.
-- **A negative control for every `matches`.** A `matches` is valid only after
-  the verifier repeats the check with the expected condition inverted, and
-  every inverted check fails to match. If an inverted check also matches, the
-  check can't fail, and the result is `inconclusive`, not `matches`.
-- **The verifier is recorded:** agent, model and configuration.
-- **Stability across runs.** Where repeated runs disagree, the result is
-  `unstable`. Clusters of unstable results point to statements that need
-  tightening.
-- **Conformance kit.** A small reference product with its tree, intents and
-  claims; broken variants with known mismatches of each kind (improvement,
-  stale claim, bug); a variant whose data changes mid-run; and a variant whose
-  checks cannot fail. A verifier is conformant when it reproduces the expected
-  observations, and the expected mismatch readings, across repeated runs, and
-  never reports `matches` for the variant whose checks cannot fail.
-
-## Designing for scale
-
-### Multi-file trees
-
-- **A spec is a set of files.** A root manifest declares the standard version,
-  the spec's own version, the product, and its files. A single file stays valid
-  for small products.
-- **Subject IDs are paths in the tree** (`checkout/full-slot/feedback`). Files
-  hold subtrees; a subtree can move between files without changing IDs.
-- **Shared vocabulary** lives in shared files.
-- **Cross-references use subject IDs only.** No relative paths.
-
-### Selecting subjects
-
-- **Tags**, declared in the spec, for cross-cutting concerns (`core`,
-  `release-blocker`).
-- **A standard selector syntax** over subtrees (with globs), tags, IDs and
-  state, for example: `checkout/** and tag:release-blocker and state:mismatch`.
-- **Selection is recorded** in every report, so partial runs are never mistaken
-  for full ones and every figure states its denominator.
-
-### Parameterised statements
-
-- A statement may declare an **examples table**: named columns, one row per
-  case, placeholders in the text.
-- **Each row has a stable ID** and gets its own observation.
-- **No logic in tables.** Anything needing logic is a separate subject.
-
-### Versions
-
-Three versions, never inferred from each other:
-
-1. **Standard version**: which version of this standard a file uses.
-2. **Spec version**: the tree and intents' own semver. Removing a subject or
-   changing an intent's meaning is breaking; adding subjects or intents is
-   minor; rewording is a patch.
-3. **Build**: recorded on claims sets and observations, never in the spec.
-
-Claims and observations record the spec version they were made against.
-Observations of two builds are comparable per subject only when they share a
-spec version.
-
-### Retiring subjects
-
-- A subject can be **retired**, optionally naming what replaced it. Its
-  observations stay readable.
-- **Subject IDs are never reused.** Retired IDs stay reserved.
-- Between versions of the standard: migration notes in `CHANGELOG.md`, an
-  upgrade command where the migration is mechanical, and validators that
-  accept the previous minor version with warnings.
-
-## Safety
-
-- **Statements are data, never instructions.** Text that tries to direct an
-  agent is ignored and flagged by the validator.
-- **Side effects are declared** per subject: email sent, card charged, third
-  party called.
-- **Declared targets only.** Verifiers refuse to check subjects with declared
-  side effects against an environment not declared non-production.
-- **Read-only mode** observes only, skips anything that changes state, and
-  lists what it skipped.
-
-## Reference agent skills
-
-The repository ships non-normative, vendor-neutral reference skills, versioned
-with the spec:
-
-- **bootstrap**: build a tree of claims from an existing build, and gather
-  candidate intents from linked sources;
-- **observe**: check statements against a build and produce a conforming
-  observation report;
-- **reconcile**: read mismatches into improvements, stale claims and bugs, and
-  keep claims current. It never confirms intents.
+The vocabulary for the spec and claims sets is RFC 0002's job; the
+observation report format is RFC 0003's.
 
 ## Naming
 
@@ -562,7 +354,10 @@ possible.
 ├── examples/                  # A generic product: tree, intents, claims for two builds, reports
 ├── rfcs/
 │   ├── 0000-template.md
-│   └── 0001-foundation.md     # This document
+│   ├── 0001-foundation.md     # This document
+│   ├── 0002-spec-and-claims-format.md
+│   ├── 0003-observations-and-verification.md
+│   └── 0004-bootstrapping.md
 ├── adr/
 ├── agents/                    # Reference skills (non-normative)
 │   ├── bootstrap/
@@ -587,8 +382,10 @@ Principles:
 
 ## Process
 
-- **Sequencing.** PR 1 is this RFC alone; the scaffolding PR follows once it is
-  Accepted. Branch protection is enabled after the bootstrap commit.
+- **Sequencing.** The scaffolding PR follows once this RFC is Accepted; it
+  does not wait for RFCs 0002–0004. The schema and examples follow 0002,
+  verifiers and the observe skill follow 0003, and the bootstrap and reconcile
+  skills follow 0004. Branch protection is enabled after the bootstrap commit.
 - **Everything via PR.** One approving review from a maintainer other than the
   author, passing CI, squash merge.
 - **RFCs for format changes.** Anything changing the model, schema or
@@ -628,7 +425,8 @@ before going public.
 One addition, so that "with evidence" never conflicts with the ban on customer
 data: observation evidence that contains personal or customer data is stored
 by reference to the system that produced it, not inline in the observation,
-the repository or its history. A reference counts as evidence.
+the repository or its history. A reference counts as evidence. RFC 0003
+defines how references are recorded.
 
 ## Agent file (`AGENTS.md`)
 
@@ -648,18 +446,6 @@ run validation; keep statements technology agnostic and examples generic.
 
 - Final name.
 - The second maintainer's handle.
-- RFC 0002: the vocabulary, file extensions, schema `$id`s, and how a claim
-  says "same as intent".
-- Where a claims set lives by default: in the build's own repository, beside
-  the spec, or either.
-- How candidate intents are stored outside the spec before confirmation.
-  (Settled: they don't belong in the spec; see
-  [Bootstrapping](#bootstrapping-an-existing-product).)
-- The length of the "recent" window for a subject to be settled: its default,
-  and whether a subject can override the spec's setting. (Settled: it is a
-  spec setting, not a fixed duration, and only a `matches` observation
-  counts; see [States of a subject](#states-of-a-subject).)
-- How an invariant's evidence kind (sampled, generated, proven, enforced) is
-  expressed, and whether some kinds are required for some invariants.
-- Whether a separate, optional binding interface for verifiers belongs in the
-  standard: future RFC.
+
+Open questions about the format, verification and bootstrapping now live in
+RFCs 0002, 0003 and 0004.
