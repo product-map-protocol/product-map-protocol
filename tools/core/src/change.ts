@@ -10,13 +10,13 @@ interface Entry {
 
 export function compareSnapshots(before: Snapshot, after: Snapshot, build?: Id): Finding[] {
   if (!before.spec || !after.spec) throw new Error("Both snapshots need a root spec file.");
-  const findings = compareSpecs(before.spec, after.spec);
+  const findings = compareSpecs(before.spec, after.spec, build ? after.builds.get(build) : undefined);
   const claims = build ? after.builds.get(build)?.claims : undefined;
   if (claims) findings.push(...compareClaims(after.spec, before.builds.get(build!)?.claims, claims));
   return findings;
 }
 
-export function compareSpecs(before: Spec, after: Spec): Finding[] {
+export function compareSpecs(before: Spec, after: Spec, build?: Build): Finding[] {
   const entries = (spec: Spec) =>
     new Map(
       [...spec.subjects.values()]
@@ -26,8 +26,8 @@ export function compareSpecs(before: Spec, after: Spec): Finding[] {
   return compare(
     entries(before),
     entries(after),
-    linkGraph(before),
-    linkGraph(after),
+    linkGraph(before, build),
+    linkGraph(after, build),
     after,
     "intended-link-removed",
     "info",
@@ -82,7 +82,7 @@ function compare(
     const linksChanged = !old || keys(old.links) !== keys(entry.links);
     if (!statementChanged && !linksChanged) continue;
 
-    const ownTargets = new Set(entry.links.map((link) => link.to));
+    const ownTargets = new Set(graphAfter.filter((link) => link.from === id).map((link) => link.to));
     const alreadyReached = statementChanged
       ? new Set<string>()
       : new Set(downstream(graphBefore, id).map((reach) => linkKey(reach.link)));

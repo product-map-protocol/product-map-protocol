@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { compareClaims, compareSpecs, load, type ClaimsSet, type Spec } from "../src/index.ts";
+import {
+  compareClaims,
+  compareSnapshots,
+  compareSpecs,
+  load,
+  memorySource,
+  type ClaimsSet,
+  type Spec,
+} from "../src/index.ts";
 import { directorySource } from "../src/node.ts";
 
 const EXAMPLE = new URL("../../../examples/timed-tickets/", import.meta.url).pathname;
@@ -69,4 +77,30 @@ test("a claimed link that disappears is a warning, never a deliberate drop", () 
   expect(removed).toMatchObject([
     { level: "warning", link: { from: "checkout/pay", kind: "changes", to: "loyalty/points" } },
   ]);
+});
+
+test("a spec change is checked against the build's claimed links when the spec has none", async () => {
+  const root = `spec: "0.1"\nproduct: {id: shop, name: Shop}\nversion: "1.0.0"\nsettled-within: 14 days\n`;
+  const claims = `claims: "0.1"\nbuild: web\nspec-version: "1.0.0"\nsubjects:
+  - id: cart
+    claim: A visitor keeps items to buy later.
+    links: [{leads-to: pay}]
+  - id: pay
+    claim: The visitor pays for the cart.
+    links: [{triggers: receipt}]
+  - id: receipt
+    claim: A receipt is emailed after paying.
+    links: []
+`;
+  const planned = `${root}subjects:
+  - id: wrap
+    intent: The visitor can ask for gift wrapping before paying.
+    links: [{leads-to: pay}]
+`;
+  const before = await load(memorySource({ "product.spec.yaml": root, "web.claims.yaml": claims }));
+  const after = await load(memorySource({ "product.spec.yaml": planned, "web.claims.yaml": claims }));
+  expect(summary(compareSnapshots(before, after, "web"))).toEqual([
+    "unlinked-downstream-effect wrap: pay triggers receipt",
+  ]);
+  expect(compareSnapshots(before, after)).toEqual([]);
 });

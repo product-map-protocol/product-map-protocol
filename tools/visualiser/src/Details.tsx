@@ -65,8 +65,22 @@ export function Details({ view, build, findings, onSelect }: Props) {
         </section>
       )}
 
-      <Links heading="Leads to and affects" links={view.linksOut} side="to" build={build} onSelect={onSelect} />
-      <Links heading="Reached from" links={view.linksIn} side="from" build={build} onSelect={onSelect} />
+      <Links
+        heading="Leads to and affects"
+        links={view.linksOut}
+        side="to"
+        build={build}
+        intended={Boolean(view.intent)}
+        onSelect={onSelect}
+      />
+      <Links
+        heading="Reached from"
+        links={view.linksIn}
+        side="from"
+        build={build}
+        intended={Boolean(view.intent)}
+        onSelect={onSelect}
+      />
 
       {view.sideEffects.length > 0 && (
         <section>
@@ -106,12 +120,14 @@ function Links({
   links,
   side,
   build,
+  intended,
   onSelect,
 }: {
   heading: string;
   links: GraphLink[];
   side: "to" | "from";
   build: Id | undefined;
+  intended: boolean;
   onSelect: (id: Id) => void;
 }) {
   if (links.length === 0) return null;
@@ -128,7 +144,7 @@ function Links({
                 {title(other)}
               </button>
               {link.records.length === 0 && <span className="quiet"> (seen, not recorded)</span>}
-              {link.records.length > 0 && !link.records.includes("intended") && (
+              {intended && link.records.length > 0 && !link.records.includes("intended") && (
                 <span className="quiet"> (not intended)</span>
               )}
               {build && !link.records.includes("claimed") && link.records.length > 0 && (

@@ -21,8 +21,9 @@ export function App() {
   const open = async (next: Snapshot) => {
     setSnapshot(next);
     const wantedBuild = params.get("build");
-    setBuild(wantedBuild !== null && next.builds.has(wantedBuild) ? wantedBuild : [...next.builds.keys()][0]);
-    setSelected(params.get("subject") ?? widestReach(next));
+    const chosen = wantedBuild !== null && next.builds.has(wantedBuild) ? wantedBuild : [...next.builds.keys()][0];
+    setBuild(chosen);
+    setSelected(params.get("subject") ?? widestReach(next, chosen));
   };
   const openExample = async () => open(await load(exampleSource()));
   const openFolder = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -193,10 +194,10 @@ export function App() {
   );
 }
 
-function widestReach(snapshot: Snapshot): Id | undefined {
-  const links = linkGraph(snapshot.spec);
+function widestReach(snapshot: Snapshot, build: Id | undefined): Id | undefined {
+  const links = linkGraph(snapshot.spec, build ? snapshot.builds.get(build) : undefined);
   let best: { id: Id; size: number } | undefined;
-  for (const id of snapshot.spec?.subjects.keys() ?? []) {
+  for (const id of new Set(links.map((link) => link.from))) {
     const size = downstream(links, id).length;
     if (!best || size > best.size) best = { id, size };
   }
@@ -204,7 +205,16 @@ function widestReach(snapshot: Snapshot): Id | undefined {
 }
 
 function Legend() {
-  const shown = ["settled", "improvement", "stale-claim", "bug", "mismatch", "wanted-not-built", "unverified"] as const;
+  const shown = [
+    "settled",
+    "improvement",
+    "stale-claim",
+    "bug",
+    "mismatch",
+    "wanted-not-built",
+    "unverified",
+    "unconstrained",
+  ] as const;
   return (
     <ul className="legend" aria-label="Legend">
       {shown.map((state) => (
