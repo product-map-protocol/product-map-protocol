@@ -1,6 +1,6 @@
 import type { GraphLink } from "core";
 import { expect, test } from "vitest";
-import { flow, ripple, RING, stepsAround } from "../app/layout.ts";
+import { flow, journeys, ripple, RING, stepsAround } from "../app/layout.ts";
 
 const link = (from: string, kind: string, to: string): GraphLink => ({ from, kind, to, records: ["intended"] });
 
@@ -68,4 +68,23 @@ test("a flow is the chain of steps around a subject, wherever they sit in the tr
     "platform/signup",
   ]);
   expect(stepsAround(chain, "platform/takedown", isStep)).toEqual(["platform/takedown"]);
+});
+
+test("journeys are the chains of steps, ordered from where they start", () => {
+  const isStep = (kind: string) => kind === "leads-to";
+  const found = journeys(
+    [
+      link("ask", "leads-to", "checkout"),
+      link("cart", "leads-to", "checkout"),
+      link("browse", "leads-to", "cart"),
+      link("checkout", "triggers", "email"),
+      link("signup", "leads-to", "onboarding"),
+      link("lonely", "triggers", "email"),
+    ],
+    isStep,
+  );
+  expect(found).toEqual([
+    { start: "browse", steps: ["browse", "ask", "cart", "checkout"] },
+    { start: "signup", steps: ["signup", "onboarding"] },
+  ]);
 });

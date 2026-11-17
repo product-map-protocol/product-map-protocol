@@ -21,11 +21,15 @@ export async function readProduct(root: string): Promise<Record<string, string>>
 
 export function productHandler(root: string): (request: IncomingMessage, response: ServerResponse) => Promise<boolean> {
   const listeners = new Set<ServerResponse>();
+  let served = readProduct(root).then((files) => JSON.stringify(files));
   let timer: NodeJS.Timeout | undefined;
   watch(root, { recursive: true }, (_event, name) => {
     if (!name || !/\.ya?ml$/.test(name)) return;
     clearTimeout(timer);
-    timer = setTimeout(() => {
+    timer = setTimeout(async () => {
+      const now = JSON.stringify(await readProduct(root));
+      if (now === (await served)) return;
+      served = Promise.resolve(now);
       for (const listener of listeners) listener.write("data: changed\n\n");
     }, 100);
   });

@@ -81,9 +81,14 @@ export function stepsAround(links: GraphLink[], start: Id, isStep: (kind: string
   return [...reached];
 }
 
-export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) => boolean): Layout {
+export interface Journey {
+  start: Id;
+  steps: Id[];
+}
+
+export function rankSteps(links: GraphLink[], chain: Id[], isStep: (kind: string) => boolean): Map<Id, number> {
   const inside = new Set(chain);
-  const steps = links.filter((link) => leadsTo(link.kind) && inside.has(link.from) && inside.has(link.to));
+  const steps = links.filter((link) => isStep(link.kind) && inside.has(link.from) && inside.has(link.to));
   const rank = new Map<Id, number>(chain.map((id) => [id, 0]));
   for (let pass = 0; pass < chain.length; pass++) {
     let moved = false;
@@ -96,6 +101,35 @@ export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) =>
     }
     if (!moved) break;
   }
+  return rank;
+}
+
+export function journeys(links: GraphLink[], isStep: (kind: string) => boolean): Journey[] {
+  const seen = new Set<Id>();
+  const found: Journey[] = [];
+  for (const link of links) {
+    if (!isStep(link.kind) || seen.has(link.from)) continue;
+    const chain = stepsAround(links, link.from, isStep);
+    for (const id of chain) seen.add(id);
+    if (chain.length < 2) continue;
+    const rank = rankSteps(links, chain, isStep);
+    const inside = new Set(chain);
+    const stepLinks = links.filter((each) => isStep(each.kind) && inside.has(each.from) && inside.has(each.to));
+    const reach = (id: Id) => downstream(stepLinks, id).length;
+    const start = chain
+      .filter((id) => rank.get(id) === 0)
+      .sort((a, b) => reach(b) - reach(a) || a.localeCompare(b))[0]!;
+    const steps = [...chain].sort(
+      (a, b) => rank.get(a)! - rank.get(b)! || Number(b === start) - Number(a === start) || a.localeCompare(b),
+    );
+    found.push({ start, steps });
+  }
+  return found.sort((a, b) => b.steps.length - a.steps.length || a.start.localeCompare(b.start));
+}
+
+export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) => boolean): Layout {
+  const inside = new Set(chain);
+  const rank = rankSteps(links, chain, leadsTo);
 
   const outside = [
     ...new Set(links.filter((link) => inside.has(link.from) && !inside.has(link.to)).map((link) => link.to)),

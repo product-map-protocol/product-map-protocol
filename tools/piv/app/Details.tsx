@@ -5,16 +5,38 @@ interface Props {
   view: SubjectView;
   build: Id | undefined;
   findings: Finding[];
+  isStep: (kind: string) => boolean;
   onSelect: (id: Id) => void;
 }
 
-export function Details({ view, build, findings, onSelect }: Props) {
+export function Details({ view, build, findings, isStep, onSelect }: Props) {
+  const before = view.linksIn.filter((link) => isStep(link.kind)).map((link) => link.from);
+  const next = view.linksOut.filter((link) => isStep(link.kind)).map((link) => link.to);
+  const crumbs = view.id
+    .split("/")
+    .slice(0, -1)
+    .map((_, index, parts) => parts.slice(0, index + 1).join("/"));
   const own = findings.filter((finding) => finding.subject === view.id || finding.link?.from === view.id);
   const claim = view.claims.find((entry) => entry.build === build);
   return (
     <article className="details" aria-labelledby="details-title">
+      {crumbs.length > 0 && (
+        <nav className="crumbs" aria-label="Where it sits">
+          {crumbs.map((crumb) => (
+            <button key={crumb} type="button" className="link" onClick={() => onSelect(crumb)}>
+              {title(crumb)}
+            </button>
+          ))}
+        </nav>
+      )}
       <h2 id="details-title">{title(view.id)}</h2>
       <p className="id">{view.id}</p>
+      {(before.length > 0 || next.length > 0) && (
+        <div className="steps-around">
+          <StepList label="Before" ids={before} onSelect={onSelect} />
+          <StepList label="Next" ids={next} onSelect={onSelect} />
+        </div>
+      )}
 
       <section>
         <h3>Intent</h3>
@@ -155,5 +177,26 @@ function Links({
         })}
       </ul>
     </section>
+  );
+}
+
+function StepList({ label, ids, onSelect }: { label: string; ids: Id[]; onSelect: (id: Id) => void }) {
+  return (
+    <div>
+      <h3>{label}</h3>
+      {ids.length === 0 ? (
+        <p className="quiet">{label === "Before" ? "Where this journey starts" : "Where this journey ends"}</p>
+      ) : (
+        <ul>
+          {ids.map((id) => (
+            <li key={id}>
+              <button type="button" className="link" onClick={() => onSelect(id)}>
+                {title(id)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

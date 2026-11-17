@@ -2,8 +2,8 @@ import { downstream, linkGraph, load, search, type Id, type Snapshot } from "cor
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Canvas } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
-import { flow, ripple, stepsAround } from "./layout.ts";
-import { model, STATE_LABEL, title } from "./model.ts";
+import { flow, journeys, ripple, stepsAround } from "./layout.ts";
+import { fullTitle, model, STATE_LABEL, title } from "./model.ts";
 import { exampleSource, folderSource, servedSource } from "./sources.ts";
 
 type View = "ripple" | "flow";
@@ -60,6 +60,31 @@ export function App() {
     return flow(current.links, stepsAround(current.links, selected, isStep), isStep);
   }, [current, selected, view]);
 
+  const journeyList = useMemo(
+    () => (current ? journeys(current.links, (kind) => !current.isEffect(kind)) : []),
+    [current],
+  );
+  const journey = selected ? journeyList.find((each) => each.steps.includes(selected)) : undefined;
+
+  useEffect(() => {
+    if (!current || !selected) return;
+    const isStep = (kind: string) => !current.isEffect(kind);
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select")) return;
+      const before = current.links.filter((link) => link.to === selected && isStep(link.kind)).map((link) => link.from);
+      const next = current.links.filter((link) => link.from === selected && isStep(link.kind)).map((link) => link.to);
+      const parent = selected.includes("/") ? selected.slice(0, selected.lastIndexOf("/")) : undefined;
+      const go = { ArrowLeft: before[0], ArrowRight: next[0], ArrowUp: parent }[event.key];
+      if (go) {
+        event.preventDefault();
+        setSelected(go);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [current, selected]);
+
   if (!snapshot || !current) {
     return (
       <main className="welcome">
@@ -114,7 +139,32 @@ export function App() {
           />
         </header>
 
-        <nav aria-label="Subjects">
+        {journeyList.length > 0 && !query.trim() && (
+          <nav aria-label="Journeys" className="journeys">
+            <h2>Journeys</h2>
+            <ul>
+              {journeyList.map((each) => (
+                <li key={each.start}>
+                  <button
+                    type="button"
+                    className="journey-item"
+                    aria-current={journey === each}
+                    onClick={() => {
+                      setSelected(each.start);
+                      setView("flow");
+                    }}
+                  >
+                    <span>{fullTitle(each.start)}</span>
+                    <span className="quiet">{each.steps.length} steps</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        <nav aria-label="All parts">
+          {!query.trim() && <h2>All parts</h2>}
           <ul className="tree">
             {(matches.length > 0 || query.trim() ? matches.map((match) => match.id) : current.ids).map((id) => {
               const state = current.subjectState(id);
@@ -173,6 +223,21 @@ export function App() {
           </div>
           <Legend />
         </div>
+        {journey && selected && (
+          <ol className="journey-strip" aria-label="This journey">
+            {journey.steps.map((step) => (
+              <li key={step}>
+                <button
+                  type="button"
+                  aria-current={step === selected ? "step" : undefined}
+                  onClick={() => setSelected(step)}
+                >
+                  {title(step)}
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
         {layout && selected ? (
           <Canvas
             layout={layout}
@@ -189,7 +254,13 @@ export function App() {
 
       <aside className="inspector">
         {subject ? (
-          <Details view={subject} build={build} findings={current.findings} onSelect={setSelected} />
+          <Details
+            view={subject}
+            build={build}
+            findings={current.findings}
+            isStep={(kind) => !current.isEffect(kind)}
+            onSelect={setSelected}
+          />
         ) : (
           <p className="quiet">Pick a subject to see its intent, claims and links.</p>
         )}

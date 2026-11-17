@@ -303,8 +303,8 @@ ul {
 
 .stage {
   position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-height: 0;
 }
 
@@ -360,16 +360,16 @@ ul {
 }
 
 .empty {
-  align-self: center;
-  justify-self: center;
+  margin: auto;
   color: var(--ink-soft);
 }
 
 /* Canvas */
 
 .canvas {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   cursor: grab;
   touch-action: none;
 }
@@ -546,4 +546,93 @@ ul {
   .stage {
     min-height: 60vh;
   }
+
+  .steps-around {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Journeys */
+
+.journeys h2,
+.sidebar nav[aria-label="All parts"] h2 {
+  margin-bottom: 0.4rem;
+}
+
+.journey-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.journey-item:hover {
+  background: var(--ground);
+}
+
+.journey-item[aria-current="true"] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.journey-item[aria-current="true"] .quiet {
+  color: inherit;
+}
+
+.journey-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0 1.25rem 0.5rem;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.journey-strip li + li::before {
+  content: "→";
+  margin-inline-end: 0.25rem;
+  color: var(--ink-soft);
+}
+
+.journey-strip button {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.journey-strip button[aria-current="step"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.crumbs button + button::before {
+  content: "›";
+  margin-inline-end: 0.35rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.steps-around {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
 }

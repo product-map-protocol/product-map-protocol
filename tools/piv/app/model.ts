@@ -86,3 +86,8 @@ export function title(id: Id): string {
   const last = id.slice(id.lastIndexOf("/") + 1);
   return last.charAt(0).toUpperCase() + last.slice(1).replaceAll("-", " ");
 }
+
+export function fullTitle(id: Id): string {
+  const parts = id.split("/");
+  return parts.length === 1 ? title(id) : `${title(parts.slice(0, -1).join("/"))} › ${title(id)}`;
+}
