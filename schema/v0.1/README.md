@@ -46,4 +46,7 @@ can't express them:
 - an examples row gives every placeholder in `text` and `given`, and nothing
   else;
 - `same-as-intent` only appears where the spec has an intent;
-- `evidence-kind` only appears on invariant results.
+- `evidence-kind` only appears on invariant results;
+- every link target is a subject, and every link kind is core or declared;
+- a subject has at most one link per kind and target;
+- an observed link in a report has exactly one kind key.

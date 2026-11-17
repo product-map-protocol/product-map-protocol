@@ -1,0 +1,4 @@
+# expect: should not be valid
+spec: "0.1"
+link-kinds:
+  triggers: When this happens, that happens too.

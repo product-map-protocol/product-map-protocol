@@ -11,3 +11,8 @@ terms:
   sold out: A slot with no tickets left to buy.
 tags:
   release-blocker: Must be settled before a release ships.
+link-kinds:
+  requires: You can't do this until that holds.
+  notifies:
+    meaning: A person outside the flow is told about this.
+    effect: true

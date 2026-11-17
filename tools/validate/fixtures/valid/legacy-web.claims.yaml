@@ -4,6 +4,13 @@ spec-version: "1.4.0"
 subjects:
   - id: checkout
     same-as-intent: true
+    links: []
+  - id: checkout/pay
+    same-as-intent: true
+    links:
+      - leads-to: checkout/confirmation
+      - triggers: notifications/booking-email
+        within: 10 minutes
   - id: checkout/full-slot
     same-as-intent: true
   - id: checkout/full-slot/feedback

@@ -5,10 +5,7 @@
   "type": "object",
   "required": ["claims", "build", "spec-version"],
   "properties": {
-    "claims": {
-      "description": "The version of the standard this file uses.",
-      "const": "0.1"
-    },
+    "claims": { "description": "The version of the standard this file uses.", "const": "0.1" },
     "build": {
       "$ref": "spec.schema.json#/$defs/segment",
       "description": "The build's ID, unique within the product."
@@ -23,8 +20,13 @@
         "$ref": "#/$defs/entry",
         "properties": {
           "id": { "$ref": "spec.schema.json#/$defs/subject-id" },
-          "claim": { "$ref": "spec.schema.json#/$defs/statement" }
-        }
+          "claim": { "$ref": "spec.schema.json#/$defs/statement" },
+          "links": {
+            "$ref": "spec.schema.json#/$defs/links",
+            "description": "This build's links from the subject. Leaving it out means not claimed yet; `[]` claims none."
+          }
+        },
+        "unevaluatedProperties": false
       }
     },
     "invariants": {
@@ -34,7 +36,8 @@
         "properties": {
           "id": { "$ref": "spec.schema.json#/$defs/segment" },
           "claim": { "$ref": "spec.schema.json#/$defs/invariant-statement" }
-        }
+        },
+        "unevaluatedProperties": false
       }
     }
   },
@@ -58,7 +61,6 @@
         }
       },
       "patternProperties": { "^x-": true },
-      "unevaluatedProperties": false,
       "oneOf": [{ "required": ["claim"] }, { "required": ["same-as-intent"] }]
     }
   }

@@ -19,6 +19,27 @@ results:
       result: does-not-match
       evidence:
         - ref: https://ci.example.test/runs/8812/screens/15
+  - id: checkout/pay
+    checked: both
+    at: 2026-11-11T09:01:50Z
+    result: matches
+    evidence:
+      - ref: https://ci.example.test/runs/8812/steps/4
+    negative-control:
+      result: does-not-match
+      evidence:
+        - ref: https://ci.example.test/runs/8812/steps/5
+    links:
+      - triggers: notifications/booking-email
+        result: matches
+        evidence:
+          - ref: https://mail.example.test/messages/77
+        negative-control:
+          result: does-not-match
+          evidence:
+            - text: No booking email was sent when payment was declined.
+      - changes: loyalty/waitlist-position
+        result: inconclusive
   - id: checkout/refund#voucher
     checked: both
     at: 2026-11-11T09:02:05Z

@@ -3,12 +3,18 @@
   "title": "Report",
   "description": "The observations from one verification run, with the selection it covered.",
   "type": "object",
-  "required": ["observations", "build", "spec-version", "verifier", "selection", "started", "finished", "results"],
+  "required": [
+    "observations",
+    "build",
+    "spec-version",
+    "verifier",
+    "selection",
+    "started",
+    "finished",
+    "results"
+  ],
   "properties": {
-    "observations": {
-      "description": "The version of the standard this file uses.",
-      "const": "0.1"
-    },
+    "observations": { "description": "The version of the standard this file uses.", "const": "0.1" },
     "build": { "$ref": "spec.schema.json#/$defs/segment" },
     "spec-version": { "$ref": "spec.schema.json#/$defs/semver" },
     "verifier": {
@@ -29,10 +35,7 @@
     },
     "started": { "$ref": "#/$defs/timestamp" },
     "finished": { "$ref": "#/$defs/timestamp" },
-    "results": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/result" }
-    },
+    "results": { "type": "array", "items": { "$ref": "#/$defs/result" } },
     "skipped": {
       "description": "Subjects in the selection that weren't checked.",
       "type": "array",
@@ -76,15 +79,19 @@
         },
         {
           "required": ["ref"],
-          "properties": { "ref": { "type": "string", "format": "uri", "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:" } }
+          "properties": {
+            "ref": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
+            }
+          }
         }
       ],
       "patternProperties": { "^x-": true },
       "unevaluatedProperties": false
     },
-    "result-value": {
-      "enum": ["matches", "does-not-match", "inconclusive", "unstable"]
-    },
+    "result-value": { "enum": ["matches", "does-not-match", "inconclusive", "unstable"] },
     "result": {
       "type": "object",
       "required": ["id", "checked", "at", "result"],
@@ -95,6 +102,47 @@
           "enum": ["intent", "claim", "both"]
         },
         "at": { "$ref": "#/$defs/timestamp" },
+        "evidence-kind": {
+          "description": "Invariants only.",
+          "enum": ["sampled", "generated", "proven", "enforced"]
+        },
+        "before": {
+          "$ref": "#/$defs/evidence",
+          "description": "State observed just before the action."
+        },
+        "after": {
+          "$ref": "#/$defs/evidence",
+          "description": "State observed just after the action."
+        },
+        "links": {
+          "description": "Links seen leaving the checked subject, including ones nobody asked about.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/observed-link" }
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "allOf": [{ "$ref": "#/$defs/checked-fields" }, { "$ref": "#/$defs/checked-rules" }],
+      "unevaluatedProperties": false
+    },
+    "observed-link": {
+      "description": "A link seen leaving the subject: one kind key whose value is the target subject's ID, with a result and evidence.",
+      "type": "object",
+      "required": ["result"],
+      "allOf": [{ "$ref": "#/$defs/checked-fields" }, { "$ref": "#/$defs/checked-rules" }],
+      "properties": { "within": { "$ref": "spec.schema.json#/$defs/duration" } },
+      "patternProperties": { "^x-": true },
+      "propertyNames": {
+        "anyOf": [
+          { "enum": ["within", "result", "evidence", "negative-control"] },
+          { "pattern": "^x-" },
+          { "$ref": "spec.schema.json#/$defs/kind" }
+        ]
+      },
+      "unevaluatedProperties": { "$ref": "spec.schema.json#/$defs/subject-id" }
+    },
+    "checked-fields": {
+      "type": "object",
+      "properties": {
         "result": { "$ref": "#/$defs/result-value" },
         "evidence": { "$ref": "#/$defs/evidence" },
         "negative-control": {
@@ -106,16 +154,11 @@
             "evidence": { "$ref": "#/$defs/evidence" }
           },
           "additionalProperties": false
-        },
-        "evidence-kind": {
-          "description": "Invariants only.",
-          "enum": ["sampled", "generated", "proven", "enforced"]
-        },
-        "before": { "$ref": "#/$defs/evidence", "description": "State observed just before the action." },
-        "after": { "$ref": "#/$defs/evidence", "description": "State observed just after the action." }
-      },
-      "patternProperties": { "^x-": true },
-      "additionalProperties": false,
+        }
+      }
+    },
+    "checked-rules": {
+      "description": "A result with its evidence. `matches` and `does-not-match` need evidence; `matches` needs a negative control that didn't match.",
       "allOf": [
         {
           "if": { "properties": { "result": { "enum": ["matches", "does-not-match"] } } },

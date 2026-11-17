@@ -5,10 +5,7 @@
   "type": "object",
   "required": ["spec"],
   "properties": {
-    "spec": {
-      "description": "The version of the standard this file uses.",
-      "const": "0.1"
-    },
+    "spec": { "description": "The version of the standard this file uses.", "const": "0.1" },
     "product": {
       "description": "The product this spec describes. Only in the root file.",
       "type": "object",
@@ -46,14 +43,30 @@
       "propertyNames": { "$ref": "#/$defs/segment" },
       "additionalProperties": { "$ref": "#/$defs/text" }
     },
-    "subjects": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/subject" }
+    "link-kinds": {
+      "description": "Link kinds this spec adds to the core ones (`leads-to`, `triggers`, `changes`). The short form is the kind's meaning.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/declared-kind" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/text" },
+          {
+            "type": "object",
+            "required": ["meaning"],
+            "properties": {
+              "meaning": { "$ref": "#/$defs/text" },
+              "effect": {
+                "description": "True if the target is something the product does or changes as a consequence. Flag rules use this.",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
     },
-    "invariants": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/invariant" }
-    }
+    "subjects": { "type": "array", "items": { "$ref": "#/$defs/subject" } },
+    "invariants": { "type": "array", "items": { "$ref": "#/$defs/invariant" } }
   },
   "patternProperties": { "^x-": true },
   "additionalProperties": false,
@@ -88,10 +101,7 @@
       "type": "string",
       "pattern": "^(1 (second|minute|hour|day)s?|([2-9]|[1-9][0-9]+) (seconds|minutes|hours|days))$"
     },
-    "text": {
-      "type": "string",
-      "minLength": 1
-    },
+    "text": { "type": "string", "minLength": 1 },
     "statement": {
       "description": "A checkable sentence. A plain string is the short form; the long form adds preconditions, a time bound and examples.",
       "oneOf": [
@@ -100,7 +110,10 @@
           "type": "object",
           "required": ["text"],
           "properties": {
-            "text": { "$ref": "#/$defs/text", "description": "The sentence. Placeholders are written `{name}`." },
+            "text": {
+              "$ref": "#/$defs/text",
+              "description": "The sentence. Placeholders are written `{name}`."
+            },
             "given": {
               "description": "Preconditions, each found or made by the verifier.",
               "type": "array",
@@ -133,9 +146,7 @@
     "example-row": {
       "type": "object",
       "required": ["id"],
-      "properties": {
-        "id": { "$ref": "#/$defs/segment" }
-      },
+      "properties": { "id": { "$ref": "#/$defs/segment" } },
       "propertyNames": { "$ref": "#/$defs/segment" },
       "additionalProperties": { "type": ["string", "number", "boolean"] }
     },
@@ -151,9 +162,7 @@
         {
           "type": "object",
           "required": ["replaced-by"],
-          "properties": {
-            "replaced-by": { "$ref": "#/$defs/subject-id" }
-          },
+          "properties": { "replaced-by": { "$ref": "#/$defs/subject-id" } },
           "additionalProperties": false
         }
       ]
@@ -163,7 +172,10 @@
       "required": ["id"],
       "properties": {
         "id": { "$ref": "#/$defs/subject-id" },
-        "intent": { "$ref": "#/$defs/statement", "description": "How the product should behave. Confirmed by a human." },
+        "intent": {
+          "$ref": "#/$defs/statement",
+          "description": "How the product should behave. Confirmed by a human."
+        },
         "tags": { "$ref": "#/$defs/tag-list" },
         "tolerances": {
           "description": "Things that may differ between builds, in plain language.",
@@ -179,11 +191,16 @@
           "description": "True if the subject can only be checked on a quiet system.",
           "type": "boolean"
         },
-        "retired": { "$ref": "#/$defs/retired" }
+        "retired": { "$ref": "#/$defs/retired" },
+        "links": {
+          "$ref": "#/$defs/links",
+          "description": "Links leaving this subject. Intended, since they're in the spec."
+        }
       },
       "patternProperties": { "^x-": true },
       "additionalProperties": false,
-      "anyOf": [{ "required": ["intent"] }, { "required": ["retired"] }]
+      "anyOf": [{ "required": ["intent"] }, { "required": ["retired"] }],
+      "dependentRequired": { "links": ["intent"] }
     },
     "invariant": {
       "type": "object",
@@ -207,6 +224,38 @@
       "patternProperties": { "^x-": true },
       "additionalProperties": false,
       "anyOf": [{ "required": ["intent"] }, { "required": ["retired"] }]
+    },
+    "declared-kind": {
+      "description": "A declared link kind: an ID segment that isn't a core kind, `within`, or an `x-` key.",
+      "allOf": [
+        { "$ref": "#/$defs/segment" },
+        { "not": { "enum": ["leads-to", "triggers", "changes", "within"] } },
+        { "not": { "pattern": "^x-" } }
+      ]
+    },
+    "link": {
+      "description": "A link to another subject: one kind key whose value is the target subject's ID, and an optional `within`.",
+      "type": "object",
+      "properties": { "within": { "$ref": "#/$defs/duration" } },
+      "propertyNames": { "anyOf": [{ "const": "within" }, { "$ref": "#/$defs/kind" }] },
+      "additionalProperties": { "$ref": "#/$defs/subject-id" },
+      "minProperties": 1,
+      "if": { "required": ["within"] },
+      "then": { "minProperties": 2, "maxProperties": 2 },
+      "else": { "maxProperties": 1 }
+    },
+    "kind": {
+      "description": "A core kind (`leads-to`, `triggers`, `changes`) or a declared one.",
+      "allOf": [
+        { "$ref": "#/$defs/segment" },
+        { "not": { "const": "within" } },
+        { "not": { "pattern": "^x-" } }
+      ]
+    },
+    "links": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/link" },
+      "uniqueItems": true
     }
   }
 }

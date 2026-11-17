@@ -2,6 +2,15 @@ spec: "0.1"
 subjects:
   - id: checkout
     intent: A visitor can buy tickets for a chosen slot.
+  - id: checkout/pay
+    intent: The visitor pays the total for the chosen tickets.
+    links:
+      - leads-to: checkout/confirmation
+      - triggers: notifications/booking-email
+        within: 5 minutes
+      - changes: loyalty/points-balance
+      - requires: checkout
+      - notifies: venue/door-staff
   - id: checkout/full-slot
     intent: You can't buy a ticket for a full slot.
     tags: [release-blocker]
