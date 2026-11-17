@@ -55,7 +55,10 @@ These describe one build, as of a moment.
 
 A change compares two snapshots: two versions of the spec, or two versions of
 one build's claims set. A subject is **touched** when the change adds it, or
-alters its statement or its links.
+alters its statement or its links. Given a build, a subject the build already
+claims isn't added by a spec change that first mentions it. It's touched only
+by what the change gives it: links alone are a links-only change, and an
+intent is a statement change.
 
 Downstream is traced as the [model](model.md#links) defines it. Given a build,
 a spec change is traced through that build's claimed links as well as the
