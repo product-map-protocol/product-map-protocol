@@ -11,5 +11,7 @@ Changes to the spec and schema. Format follows
 - JSON Schemas for v0.1: `spec.schema.json`, `claims.schema.json` and
   `observations.schema.json`, following RFC 0005. Not yet published under an
   `$id`.
+- Normative spec text in `spec/v0.1/`: the model, files, verification,
+  findings, queries and conformance.
 - Links between subjects (RFC 0006): `links` on spec subjects, claims set
   entries and report results, and `link-kinds` in spec files.

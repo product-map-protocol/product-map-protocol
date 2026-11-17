@@ -1,7 +1,8 @@
 # Contributing
 
-Thanks for helping. This project is pre-draft: the model and format are still
-being decided in [`rfcs/`](rfcs/).
+Thanks for helping. The standard is at version 0.1, a pre-release: its
+normative text is in [`spec/v0.1/`](spec/v0.1/README.md), and changes to it
+start in [`rfcs/`](rfcs/).
 
 ## What needs an RFC
 

@@ -13,7 +13,8 @@ Comparing the three tells you whether a disagreement is a bug, a stale
 description, or an improvement still to build. See
 [RFC 0001](rfcs/0001-foundation.md) for the model.
 
-Status: pre-draft. The format is being decided in [`rfcs/`](rfcs/).
+Status: version 0.1, a pre-release. Start with the
+[spec](spec/v0.1/README.md), then the [example](examples/).
 
 ## Layout
 

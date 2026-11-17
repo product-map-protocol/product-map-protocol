@@ -7,7 +7,7 @@ Essentials for AI agents working in this repository. Humans: see
 
 A standard for describing product behaviour, independent of any technology.
 It is a format, not a test framework, a code generator or a domain model.
-Read [RFC 0001](rfcs/0001-foundation.md) before changing anything normative.
+Read [`spec/v0.1/`](spec/v0.1/README.md) before changing anything normative.
 
 ## The three records
 
