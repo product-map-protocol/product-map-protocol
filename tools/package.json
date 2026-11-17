@@ -7,8 +7,8 @@
   "scripts": {
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "format": "prettier --write \"**/*.{ts,json}\" \"../schema/**/*.json\"",
-    "format:check": "prettier --check \"**/*.{ts,json}\" \"../schema/**/*.json\""
+    "format": "prettier --write \"**/*.{ts,tsx,json,css}\" \"../schema/**/*.json\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,css}\" \"../schema/**/*.json\""
   },
   "devDependencies": {
     "prettier": "3.10.1"

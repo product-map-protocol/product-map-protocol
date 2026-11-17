@@ -1,0 +1,143 @@
+import type { Finding, GraphLink, Id, Statement, SubjectView } from "core";
+import { STATE_LABEL, title } from "./model.ts";
+
+interface Props {
+  view: SubjectView;
+  build: Id | undefined;
+  findings: Finding[];
+  onSelect: (id: Id) => void;
+}
+
+export function Details({ view, build, findings, onSelect }: Props) {
+  const own = findings.filter((finding) => finding.subject === view.id || finding.link?.from === view.id);
+  const claim = view.claims.find((entry) => entry.build === build);
+  return (
+    <article className="details" aria-labelledby="details-title">
+      <h2 id="details-title">{title(view.id)}</h2>
+      <p className="id">{view.id}</p>
+
+      <section>
+        <h3>Intent</h3>
+        {view.intent ? (
+          <StatementText statement={view.intent} />
+        ) : (
+          <p className="quiet">No intent. Whatever the build does here is fine.</p>
+        )}
+      </section>
+
+      {build && (
+        <section>
+          <h3>Claimed for {build}</h3>
+          {!claim && <p className="quiet">This build doesn't claim it yet.</p>}
+          {claim?.sameAsIntent && <p className="quiet">Same as the intent.</p>}
+          {claim?.statement && <StatementText statement={claim.statement} />}
+          {claim?.source && <p className="quiet">From: {claim.source}</p>}
+        </section>
+      )}
+
+      <section>
+        <h3>State</h3>
+        <ul className="states">
+          {view.states.map((entry) => (
+            <li key={`${entry.build} ${entry.target}`} className={`state-${entry.state}`}>
+              <span className="dot" aria-hidden="true" />
+              <span>
+                {entry.build}
+                {entry.target !== view.id && ` (${entry.target.slice(entry.target.indexOf("#") + 1)})`}:{" "}
+                {STATE_LABEL[entry.state]}
+              </span>
+            </li>
+          ))}
+          {view.states.length === 0 && <li className="quiet">No builds loaded.</li>}
+        </ul>
+      </section>
+
+      {own.length > 0 && (
+        <section>
+          <h3>Needs a look</h3>
+          <ul className="findings">
+            {own.map((finding, index) => (
+              <li key={index} className={`level-${finding.level}`}>
+                {finding.message}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <Links heading="Leads to and affects" links={view.linksOut} side="to" build={build} onSelect={onSelect} />
+      <Links heading="Reached from" links={view.linksIn} side="from" build={build} onSelect={onSelect} />
+
+      {view.sideEffects.length > 0 && (
+        <section>
+          <h3>Outside the product</h3>
+          <ul>
+            {view.sideEffects.map((effect) => (
+              <li key={effect}>{effect}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+}
+
+function StatementText({ statement }: { statement: Statement }) {
+  return (
+    <div className="statement">
+      <p>{statement.text}</p>
+      {statement.given && (
+        <ul className="given">
+          {statement.given.map((given) => (
+            <li key={given}>Given {given.charAt(0).toLowerCase() + given.slice(1)}</li>
+          ))}
+        </ul>
+      )}
+      {statement.within && <p className="quiet">Within {statement.within}.</p>}
+      {statement.examples && (
+        <p className="quiet">For each of: {statement.examples.map((row) => row.id).join(", ")}.</p>
+      )}
+    </div>
+  );
+}
+
+function Links({
+  heading,
+  links,
+  side,
+  build,
+  onSelect,
+}: {
+  heading: string;
+  links: GraphLink[];
+  side: "to" | "from";
+  build: Id | undefined;
+  onSelect: (id: Id) => void;
+}) {
+  if (links.length === 0) return null;
+  return (
+    <section>
+      <h3>{heading}</h3>
+      <ul className="links">
+        {links.map((link) => {
+          const other = link[side];
+          return (
+            <li key={`${link.from} ${link.kind} ${link.to}`}>
+              <span className="kind">{link.kind}</span>{" "}
+              <button type="button" className="link" onClick={() => onSelect(other)}>
+                {title(other)}
+              </button>
+              {link.records.length === 0 && <span className="quiet"> (seen, not recorded)</span>}
+              {link.records.length > 0 && !link.records.includes("intended") && (
+                <span className="quiet"> (not intended)</span>
+              )}
+              {build && !link.records.includes("claimed") && link.records.length > 0 && (
+                <span className="quiet"> (not claimed)</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

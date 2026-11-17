@@ -1,0 +1,24 @@
+import { memorySource, type Source } from "core";
+
+const example = import.meta.glob("../../../examples/timed-tickets/**/*.yaml", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+export function exampleSource(): Source {
+  const prefix = "../../../examples/timed-tickets/";
+  return memorySource(
+    Object.fromEntries(Object.entries(example).map(([path, text]) => [path.slice(prefix.length), text])),
+  );
+}
+
+export async function folderSource(files: FileList): Promise<Source> {
+  const entries = await Promise.all(
+    [...files].map(async (file) => {
+      const path = file.webkitRelativePath || file.name;
+      return [path.slice(path.indexOf("/") + 1), await file.text()] as const;
+    }),
+  );
+  return memorySource(Object.fromEntries(entries));
+}

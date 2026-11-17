@@ -1,6 +1,6 @@
 import { claimedLinks, intendedLinks, kindOf } from "./graph.ts";
 import { states } from "./states.ts";
-import type { Finding, Id, Link, Snapshot, Statement } from "./types.ts";
+import type { Finding, Id, Link, Snapshot, State, Statement } from "./types.ts";
 import { linkKey, parentOf } from "./values.ts";
 
 export function lint(snapshot: Snapshot): Finding[] {
@@ -105,6 +105,13 @@ function placeholders(id: Id, file: string, statement: Statement | undefined): F
   });
 }
 
+const READING: Partial<Record<State, string>> = {
+  improvement: "The build doesn't do it yet: an improvement to build.",
+  "stale-claim": "The build does it: the claim is out of date.",
+  bug: "The build does something else: a bug.",
+  mismatch: "Not checked yet.",
+};
+
 export function flags(snapshot: Snapshot, buildId: Id, asOf: number): Finding[] {
   const findings: Finding[] = [];
   for (const { link, mismatched, state } of states(snapshot, buildId, asOf).links) {
@@ -114,7 +121,8 @@ export function flags(snapshot: Snapshot, buildId: Id, asOf: number): Finding[] 
         level: "warning",
         subject: link.from,
         link,
-        message: `The intended and claimed link differ (${state}).`,
+        message:
+          `Intended "${link.from} ${link.kind} ${link.to}", but the build's claim differs. ${READING[state] ?? ""}`.trim(),
       });
     }
   }

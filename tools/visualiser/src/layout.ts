@@ -1,0 +1,106 @@
+import { downstream, type GraphLink, type Id } from "core";
+
+export interface Placed {
+  id: Id;
+  x: number;
+  y: number;
+  depth: number;
+  outside?: boolean;
+}
+
+export interface Layout {
+  nodes: Placed[];
+  edges: GraphLink[];
+  rings: number[];
+}
+
+export const RING = { x: 250, y: 140 };
+const COLUMN = 260;
+const ROW = 96;
+
+export function ripple(links: GraphLink[], center: Id): Layout {
+  const reached = downstream(links, center);
+  const children = new Map<Id, Id[]>();
+  const depthOf = new Map<Id, number>([[center, 0]]);
+  for (const { link, depth } of reached) {
+    if (depthOf.has(link.to)) continue;
+    depthOf.set(link.to, depth);
+    const siblings = children.get(link.from) ?? children.set(link.from, []).get(link.from)!;
+    siblings.push(link.to);
+  }
+
+  const leaves = new Map<Id, number>();
+  const count = (id: Id): number => {
+    const own = children.get(id) ?? [];
+    const total = own.length === 0 ? 1 : own.reduce((sum, child) => sum + count(child), 0);
+    leaves.set(id, total);
+    return total;
+  };
+  count(center);
+
+  const nodes: Placed[] = [];
+  const place = (id: Id, from: number, to: number) => {
+    const depth = depthOf.get(id)!;
+    const angle = (from + to) / 2;
+    nodes.push({ id, depth, x: depth * RING.x * Math.cos(angle), y: depth * RING.y * Math.sin(angle) });
+    let start = from;
+    for (const child of children.get(id) ?? []) {
+      const span = ((to - from) * leaves.get(child)!) / leaves.get(id)!;
+      place(child, start, start + span);
+      start += span;
+    }
+  };
+  place(center, -Math.PI, Math.PI);
+
+  const placed = new Set(nodes.map((node) => node.id));
+  const deepest = Math.max(0, ...depthOf.values());
+  return {
+    nodes,
+    edges: links.filter((link) => placed.has(link.from) && placed.has(link.to) && link.from !== link.to),
+    rings: Array.from({ length: deepest }, (_, index) => index + 1),
+  };
+}
+
+export function flow(links: GraphLink[], area: Id[], leadsTo: (kind: string) => boolean): Layout {
+  const inside = new Set(area);
+  const steps = links.filter((link) => leadsTo(link.kind) && inside.has(link.from) && inside.has(link.to));
+  const rank = new Map<Id, number>(area.map((id) => [id, 0]));
+  for (let pass = 0; pass < area.length; pass++) {
+    let moved = false;
+    for (const link of steps) {
+      const next = rank.get(link.from)! + 1;
+      if (next > rank.get(link.to)! && next < area.length) {
+        rank.set(link.to, next);
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+
+  const outside = [
+    ...new Set(links.filter((link) => inside.has(link.from) && !inside.has(link.to)).map((link) => link.to)),
+  ];
+  const lastColumn = Math.max(0, ...rank.values()) + 1;
+  const columns = new Map<number, Id[]>();
+  for (const id of area) (columns.get(rank.get(id)!) ?? columns.set(rank.get(id)!, []).get(rank.get(id)!)!).push(id);
+  if (outside.length > 0) columns.set(lastColumn, outside);
+
+  const nodes: Placed[] = [];
+  for (const [column, ids] of columns) {
+    ids.forEach((id, row) =>
+      nodes.push({
+        id,
+        depth: column,
+        x: column * COLUMN,
+        y: (row - (ids.length - 1) / 2) * ROW,
+        ...(column === lastColumn && outside.length > 0 && { outside: true }),
+      }),
+    );
+  }
+  const shown = new Set(nodes.map((node) => node.id));
+  return {
+    nodes,
+    edges: links.filter((link) => inside.has(link.from) && shown.has(link.to) && link.from !== link.to),
+    rings: [],
+  };
+}
