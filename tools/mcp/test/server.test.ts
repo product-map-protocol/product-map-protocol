@@ -38,15 +38,17 @@ test("an agent can find a subject, see what it affects, and read its state", asy
   const reached = JSON.parse((await call("downstream", { folder, subject: match.id })).text);
   expect(reached.map((reach: { to: string }) => reach.to)).toContain("notifications/waitlist-email");
 
-  const view = JSON.parse((await call("describe", { folder, subject: match.id, build: "legacy-web", asOf })).text);
+  const view = JSON.parse(
+    (await call("describe", { folder, subject: match.id, build: "legacy-web", "as-of": asOf })).text,
+  );
   expect(view.states).toContainEqual({ build: "legacy-web", target: "bookings/cancel", state: "settled" });
 });
 
 test("validate, states, flags and compare answer as core does", async () => {
   expect(JSON.parse((await call("validate", { folder })).text)).toEqual([]);
-  const states = JSON.parse((await call("states", { folder, build: "legacy-web", asOf })).text);
+  const states = JSON.parse((await call("states", { folder, build: "legacy-web", "as-of": asOf })).text);
   expect(states.targets["checkout/full-slot/feedback"]).toBe("improvement");
-  const flags = JSON.parse((await call("flags", { folder, build: "rewrite", asOf })).text);
+  const flags = JSON.parse((await call("flags", { folder, build: "rewrite", "as-of": asOf })).text);
   expect(flags[0].code).toBe("unrecorded-link");
   expect(JSON.parse((await call("compare", { before: folder, after: folder })).text)).toEqual([]);
 });

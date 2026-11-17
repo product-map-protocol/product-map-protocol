@@ -15,3 +15,5 @@ export { flags, lint } from "./flags.ts";
 export { compareClaims, compareSnapshots, compareSpecs } from "./change.ts";
 export { memorySource } from "./memory.ts";
 export { describe, search, subjectIds, type ClaimView, type Match, type SubjectView } from "./query.ts";
+export * as queries from "./queries.ts";
+export type { FindingAnswer, LinkAnswer, ReachAnswer, StatesAnswer, SubjectAnswer } from "./queries.ts";

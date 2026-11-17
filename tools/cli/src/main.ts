@@ -1,16 +1,5 @@
 import { parseArgs } from "node:util";
-import {
-  compareSnapshots,
-  describe,
-  downstream,
-  flags,
-  lint,
-  linkGraph,
-  load,
-  search,
-  states,
-  type Finding,
-} from "core";
+import { load, queries, type FindingAnswer } from "core";
 import { directorySource } from "core/node";
 
 const USAGE = `Usage: node tools/cli/src/main.ts <command> <product folder> [options]
@@ -48,40 +37,34 @@ export async function run(argv: string[], print: (text: string) => void): Promis
     return values.build;
   };
 
+  const at = { build: values.build, asOf };
   switch (command) {
     case "validate": {
-      const findings = [...snapshot.findings, ...lint(snapshot)];
+      const findings = queries.validate(snapshot);
       if (values.json) json(findings);
       else print(findings.map(format).join("\n") || "No findings.");
       return findings.some((finding) => finding.level === "error") ? 1 : 0;
     }
-    case "states": {
-      const result = states(snapshot, needBuild(), asOf);
-      json({
-        targets: Object.fromEntries(result.targets),
-        links: result.links.map(({ link, state }) => ({ ...link, state })),
-      });
+    case "states":
+      json(queries.states(snapshot, needBuild(), asOf));
       return 0;
-    }
     case "flags":
-      json(flags(snapshot, needBuild(), asOf));
+      json(queries.flags(snapshot, needBuild(), asOf));
       return 0;
     case "describe": {
-      const view = describe(snapshot, subject(rest), asOf, values.build);
+      const view = queries.describe(snapshot, subject(rest), at);
       if (!view) throw new UsageError(`No subject ${rest[0]}.`);
       json(view);
       return 0;
     }
     case "search":
-      json(search(snapshot, rest.join(" ")));
+      json(queries.search(snapshot, rest.join(" ")));
       return 0;
-    case "downstream": {
-      const graph = linkGraph(snapshot.spec, values.build ? snapshot.builds.get(values.build) : undefined);
-      json(downstream(graph, subject(rest)).map(({ link, depth, path }) => ({ ...link, depth, path })));
+    case "downstream":
+      json(queries.downstream(snapshot, subject(rest), at));
       return 0;
-    }
     case "compare":
-      json(compareSnapshots(snapshot, await load(directorySource(subject(rest))), values.build));
+      json(queries.compare(snapshot, await load(directorySource(subject(rest))), values.build));
       return 0;
     default:
       throw new UsageError(`Unknown command ${command}.`);
@@ -95,7 +78,7 @@ function subject(rest: string[]): string {
   return rest[0];
 }
 
-function format(finding: Finding): string {
+function format(finding: FindingAnswer): string {
   const where = [finding.file, finding.subject].filter(Boolean).join(" ");
   return `${finding.level} ${finding.code}${where ? ` ${where}` : ""}: ${finding.message}`;
 }

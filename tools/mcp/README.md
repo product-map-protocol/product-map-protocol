@@ -23,4 +23,6 @@ In an MCP client's server configuration, that's `command: node` and
 | `compare` | What did a change miss? Effects a new or changed subject doesn't account for, and removed links |
 | `validate` | Are the files right? Schema errors and lints |
 
-Each tool takes `folder`, the path to the folder holding `product.spec.yaml`.
+Each tool takes `folder`, the path to the folder holding `product.spec.yaml`,
+and answers as [RFC 0007](../../rfcs/0007-queries.md) defines. `as-of` takes
+an RFC 3339 timestamp.

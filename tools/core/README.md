@@ -28,5 +28,15 @@ flags(snapshot, "legacy-web", now); // link mismatches and unrecorded links (RFC
 | `describe(snapshot, id, asOf, build?)` | One subject's place, records, links and states |
 | `search(snapshot, words)` | Subjects whose ID or statements contain every word |
 
+`queries` answers the seven queries of
+[RFC 0007](../../rfcs/0007-queries.md) in the exact shapes it defines. The CLI
+and the MCP server return these answers unchanged:
+
+```ts
+import { queries } from "core";
+
+queries.downstream(snapshot, "bookings/cancel", { build: "legacy-web" });
+```
+
 The tests check every state and flag in
 [`examples/timed-tickets/expected.yaml`](../../examples/timed-tickets/expected.yaml).

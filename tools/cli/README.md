@@ -14,5 +14,6 @@ node tools/cli/src/main.ts <command> <product folder> [options]
 | `downstream <folder> <subject>` | Everything reachable from a subject, nearest first, with paths |
 | `compare <before> <after>` | Flags across a change to the spec, and to `--build`'s claims |
 
-Every command but `validate` prints JSON. `--as-of <time>` (RFC 3339) sets
+Every command but `validate` prints JSON, in the answer shapes of
+[RFC 0007](../../rfcs/0007-queries.md). `--as-of <time>` (RFC 3339) sets
 the moment states are worked out for; it defaults to now.

@@ -28,15 +28,24 @@ builds:
       - {from: checkout/choose-slot, leads-to: checkout/pay, state: unverified}
       - {from: checkout/pay, requires: checkout/choose-slot, state: unverified}
       - {from: checkout/pay, leads-to: checkout/confirmation, state: unverified}
-      - {from: checkout/pay, triggers: notifications/booking-email, state: settled}
+      - from: checkout/pay
+        triggers: notifications/booking-email
+        within: 5 minutes
+        state: settled
       - {from: checkout/pay, changes: slots/capacity, state: settled}
       - {from: checkout/pay, changes: loyalty/points, state: settled}
       - {from: bookings/cancel, triggers: payments/refund, state: unverified}
-      - {from: bookings/cancel, triggers: notifications/cancellation-email, state: settled}
+      - from: bookings/cancel
+        triggers: notifications/cancellation-email
+        within: 5 minutes
+        state: settled
       - {from: bookings/cancel, changes: slots/capacity, state: settled}
       - {from: bookings/cancel, changes: loyalty/points, state: improvement}
       - {from: slots/capacity, triggers: waitlist/offer, state: unverified}
-      - {from: waitlist/offer, triggers: notifications/waitlist-email, state: unverified}
+      - from: waitlist/offer
+        triggers: notifications/waitlist-email
+        within: 5 minutes
+        state: unverified
       - {from: waitlist/offer, leads-to: checkout/pay, state: unverified}
     flags:
       - {code: link-mismatch, level: warning, from: bookings/cancel, changes: loyalty/points}
@@ -69,15 +78,24 @@ builds:
       - {from: checkout/choose-slot, leads-to: checkout/pay, state: unverified}
       - {from: checkout/pay, requires: checkout/choose-slot, state: unverified}
       - {from: checkout/pay, leads-to: checkout/confirmation, state: unverified}
-      - {from: checkout/pay, triggers: notifications/booking-email, state: settled}
+      - from: checkout/pay
+        triggers: notifications/booking-email
+        within: 5 minutes
+        state: settled
       - {from: checkout/pay, changes: slots/capacity, state: settled}
       - {from: checkout/pay, changes: loyalty/points, state: settled}
       - {from: bookings/cancel, triggers: payments/refund, state: wanted-not-built}
-      - {from: bookings/cancel, triggers: notifications/cancellation-email, state: wanted-not-built}
+      - from: bookings/cancel
+        triggers: notifications/cancellation-email
+        within: 5 minutes
+        state: wanted-not-built
       - {from: bookings/cancel, changes: slots/capacity, state: wanted-not-built}
       - {from: bookings/cancel, changes: loyalty/points, state: wanted-not-built}
       - {from: slots/capacity, triggers: waitlist/offer, state: wanted-not-built}
-      - {from: waitlist/offer, triggers: notifications/waitlist-email, state: wanted-not-built}
+      - from: waitlist/offer
+        triggers: notifications/waitlist-email
+        within: 5 minutes
+        state: wanted-not-built
       - {from: waitlist/offer, leads-to: checkout/pay, state: wanted-not-built}
     flags:
       - code: unrecorded-link
