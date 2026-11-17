@@ -232,7 +232,7 @@ or alters its statement or its links.
 
 | Code | Level | Raised when |
 |---|---|---|
-| `unlinked-downstream-effect` | warning | A touched subject has an effect link downstream that it doesn't link to itself |
+| `unlinked-downstream-effect` | warning | A touched subject has an effect link downstream that it doesn't link to itself, and that the change makes relevant (below) |
 | `claimed-link-removed` | warning | A claims set change removes a link |
 | `intended-link-removed` | info | A spec change removes a link |
 
@@ -240,8 +240,18 @@ or alters its statement or its links.
 a new step is slotted into a flow, every effect link downstream of it is
 listed, nearest first, with the path that reaches it. For each one, whoever
 makes the change decides: link to it, because the new step affects it, or
-leave it, because it doesn't. The flags belong to the change, not to the
-spec. Once the change is accepted, they don't come back, and the spec never
+leave it, because it doesn't.
+
+Which downstream effects are relevant depends on what the change did to the
+subject:
+
+- **Added, or its statement changed:** every effect downstream of it. What
+  the subject does is new, so anything after it may be affected.
+- **Only its links changed:** the effects downstream of it now that weren't
+  before. Re-routing a step to pass through a new one shouldn't re-raise
+  everything it already led to.
+
+The flags belong to the change, not to the spec. Once the change is accepted, they don't come back, and the spec never
 fills up with "doesn't affect" notes.
 
 **Agents can't silence flags by deleting things.** A claimed link that
