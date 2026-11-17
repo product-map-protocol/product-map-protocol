@@ -1,0 +1,6 @@
+# expect: 'appliesTo' does not match any of the regexes
+spec: "0.1"
+invariants:
+  - id: never-oversell
+    appliesTo: [checkout/**]
+    intent: Tickets sold never exceed capacity.

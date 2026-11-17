@@ -1,0 +1,35 @@
+spec: "0.1"
+subjects:
+  - id: checkout
+    intent: A visitor can buy tickets for a chosen slot.
+  - id: checkout/full-slot
+    intent: You can't buy a ticket for a full slot.
+    tags: [release-blocker]
+  - id: checkout/full-slot/feedback
+    intent: When a slot is full, 'Buy' is disabled and 'Sold out' is shown.
+    tolerances:
+      - How long the 'Sold out' label takes to appear.
+  - id: checkout/full-slot/waitlist
+    retired:
+      replaced-by: waitlist/join
+  - id: checkout/refund
+    side-effects:
+      - Returns money to the payer.
+    needs-isolation: true
+    intent:
+      text: A refund for an order paid by {method} reaches the payer as {method}.
+      given:
+        - The order was paid in full by {method}.
+        - The visitor has asked for a refund.
+      within: 3 days
+      examples:
+        - id: card
+          method: card
+        - id: voucher
+          method: voucher
+invariants:
+  - id: never-oversell
+    applies-to: [checkout/**]
+    intent: Tickets sold for a slot never exceed its capacity.
+x-editor:
+  folded: true

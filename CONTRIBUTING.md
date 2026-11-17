@@ -59,6 +59,7 @@ Apache-2.0. There is no CLA and no DCO sign-off.
 ```sh
 pip install -r tools/validate/requirements.txt
 yamllint .
+python -m unittest discover -s tools/validate
 python tools/validate/validate.py
 ```
 

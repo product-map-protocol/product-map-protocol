@@ -1,0 +1,16 @@
+claims: "0.1"
+build: legacy-web
+spec-version: "1.4.0"
+subjects:
+  - id: checkout
+    same-as-intent: true
+  - id: checkout/full-slot
+    same-as-intent: true
+  - id: checkout/full-slot/feedback
+    claim: When a slot is full, 'Buy' is hidden.
+    source: observed on revision 4f2a91c
+  - id: checkout/full-slot/waitlist
+    claim: When a slot is full, a waitlist link is shown.
+invariants:
+  - id: never-oversell
+    same-as-intent: true

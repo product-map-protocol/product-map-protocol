@@ -1,0 +1,5 @@
+# expect: does not match
+spec: "0.1"
+subjects:
+  - id: Checkout/fullSlot
+    intent: You can't buy a ticket for a full slot.

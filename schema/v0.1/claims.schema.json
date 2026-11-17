@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claims set",
+  "description": "All the claims for one build, made against one spec version.",
+  "type": "object",
+  "required": ["claims", "build", "spec-version"],
+  "properties": {
+    "claims": {
+      "description": "The version of the standard this file uses.",
+      "const": "0.1"
+    },
+    "build": {
+      "$ref": "spec.schema.json#/$defs/segment",
+      "description": "The build's ID, unique within the product."
+    },
+    "spec-version": {
+      "$ref": "spec.schema.json#/$defs/semver",
+      "description": "The spec version the claims were made against. `same-as-intent` resolves against it."
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry",
+        "properties": {
+          "id": { "$ref": "spec.schema.json#/$defs/subject-id" },
+          "claim": { "$ref": "spec.schema.json#/$defs/statement" }
+        }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry",
+        "properties": {
+          "id": { "$ref": "spec.schema.json#/$defs/segment" },
+          "claim": { "$ref": "spec.schema.json#/$defs/invariant-statement" }
+        }
+      }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "$defs": {
+    "entry": {
+      "description": "A claim about one subject or invariant: its own statement, or `same-as-intent: true`.",
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": true,
+        "claim": { "description": "How this build is believed to behave." },
+        "same-as-intent": {
+          "description": "The claim is the intent's statement, with nothing restated. `false` isn't allowed: write a differing claim out with `claim`.",
+          "const": true
+        },
+        "source": {
+          "$ref": "spec.schema.json#/$defs/text",
+          "description": "Where the claim came from. Provenance never goes in the statement."
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "unevaluatedProperties": false,
+      "oneOf": [{ "required": ["claim"] }, { "required": ["same-as-intent"] }]
+    }
+  }
+}

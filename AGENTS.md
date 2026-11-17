@@ -70,5 +70,6 @@ model, schema or governance start as an RFC.
 ```sh
 pip install -r tools/validate/requirements.txt
 yamllint .
+python -m unittest discover -s tools/validate
 python tools/validate/validate.py
 ```

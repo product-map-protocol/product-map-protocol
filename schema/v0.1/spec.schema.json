@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spec file",
+  "description": "A spec file: part or all of a product's tree, intents, invariants, terms and tags. The root file, product.spec.yaml, is the only one with a `product` key.",
+  "type": "object",
+  "required": ["spec"],
+  "properties": {
+    "spec": {
+      "description": "The version of the standard this file uses.",
+      "const": "0.1"
+    },
+    "product": {
+      "description": "The product this spec describes. Only in the root file.",
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/segment" },
+        "name": { "$ref": "#/$defs/text", "description": "Display name." }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "version": {
+      "$ref": "#/$defs/semver",
+      "description": "The spec's own version. Removing a subject or changing an intent's meaning is major; adding is minor; rewording is a patch."
+    },
+    "settled-within": {
+      "$ref": "#/$defs/duration",
+      "description": "How recent a `matches` observation must be for a subject to count as settled. No default."
+    },
+    "files": {
+      "description": "Other spec files, as paths relative to this root file.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "\\.spec\\.ya?ml$" },
+      "uniqueItems": true
+    },
+    "terms": {
+      "description": "Domain words, each with a plain-language definition. A term is declared once across all spec files.",
+      "type": "object",
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/text" }
+    },
+    "tags": {
+      "description": "Tag IDs and what each means. Only declared tags may be used.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/segment" },
+      "additionalProperties": { "$ref": "#/$defs/text" }
+    },
+    "subjects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/subject" }
+    },
+    "invariants": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/invariant" }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "if": { "required": ["product"] },
+  "then": { "required": ["version", "settled-within"] },
+  "else": {
+    "not": {
+      "anyOf": [
+        { "required": ["version"] },
+        { "required": ["settled-within"] },
+        { "required": ["files"] }
+      ]
+    }
+  },
+  "$defs": {
+    "segment": {
+      "description": "An ID segment: lowercase kebab-case.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "subject-id": {
+      "description": "A subject's path in the tree: ID segments joined with `/`. Top-level IDs are also used for invariants.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "duration": {
+      "description": "A whole number and a unit, in plain words: `5 minutes`, `14 days`, `1 minute`.",
+      "type": "string",
+      "pattern": "^(1 (second|minute|hour|day)s?|([2-9]|[1-9][0-9]+) (seconds|minutes|hours|days))$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statement": {
+      "description": "A checkable sentence. A plain string is the short form; the long form adds preconditions, a time bound and examples.",
+      "oneOf": [
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "object",
+          "required": ["text"],
+          "properties": {
+            "text": { "$ref": "#/$defs/text", "description": "The sentence. Placeholders are written `{name}`." },
+            "given": {
+              "description": "Preconditions, each found or made by the verifier.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/text" },
+              "minItems": 1
+            },
+            "within": {
+              "$ref": "#/$defs/duration",
+              "description": "Time bound. Required for eventual outcomes."
+            },
+            "examples": {
+              "description": "An examples table: one row per case. Each row has an `id` and one value per placeholder.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/example-row" },
+              "minItems": 1
+            }
+          },
+          "patternProperties": { "^x-": true },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "invariant-statement": {
+      "description": "A statement about every case. Examples tables aren't allowed.",
+      "allOf": [
+        { "$ref": "#/$defs/statement" },
+        { "not": { "type": "object", "required": ["examples"] } }
+      ]
+    },
+    "example-row": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/segment" }
+      },
+      "propertyNames": { "$ref": "#/$defs/segment" },
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
+    "tag-list": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/segment" },
+      "uniqueItems": true
+    },
+    "retired": {
+      "description": "`true`, or `replaced-by` naming the subject that replaced it. Retired IDs are never reused.",
+      "oneOf": [
+        { "const": true },
+        {
+          "type": "object",
+          "required": ["replaced-by"],
+          "properties": {
+            "replaced-by": { "$ref": "#/$defs/subject-id" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/subject-id" },
+        "intent": { "$ref": "#/$defs/statement", "description": "How the product should behave. Confirmed by a human." },
+        "tags": { "$ref": "#/$defs/tag-list" },
+        "tolerances": {
+          "description": "Things that may differ between builds, in plain language.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "side-effects": {
+          "description": "Effects outside the product, in plain language: \"sends an email\", \"charges a card\".",
+          "type": "array",
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "needs-isolation": {
+          "description": "True if the subject can only be checked on a quiet system.",
+          "type": "boolean"
+        },
+        "retired": { "$ref": "#/$defs/retired" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["intent"] }, { "required": ["retired"] }]
+    },
+    "invariant": {
+      "type": "object",
+      "required": ["id", "applies-to"],
+      "properties": {
+        "id": { "$ref": "#/$defs/segment" },
+        "applies-to": {
+          "description": "Subtrees: a subject ID, optionally ending in `/**`.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*(/\\*\\*)?$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "intent": { "$ref": "#/$defs/invariant-statement" },
+        "tags": { "$ref": "#/$defs/tag-list" },
+        "retired": { "$ref": "#/$defs/retired" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["intent"] }, { "required": ["retired"] }]
+    }
+  }
+}

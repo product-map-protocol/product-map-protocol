@@ -19,6 +19,6 @@
 - [ ] Statements stay at one level of detail; more detail goes in a child subject
 - [ ] Examples are fictional and generic
 - [ ] No personal information, and no AI attribution trailers or footers
-- [ ] `yamllint .` and `python tools/validate/validate.py` pass
+- [ ] `yamllint .`, the validator tests and `python tools/validate/validate.py` pass
 
 ## Notes for reviewers

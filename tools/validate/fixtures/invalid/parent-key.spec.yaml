@@ -1,0 +1,6 @@
+# expect: 'parent' does not match any of the regexes
+spec: "0.1"
+subjects:
+  - id: checkout/full-slot
+    parent: checkout
+    intent: You can't buy a ticket for a full slot.

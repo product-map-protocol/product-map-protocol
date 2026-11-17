@@ -6,4 +6,8 @@ Changes to the spec and schema. Format follows
 
 ## Unreleased
 
-Nothing released yet.
+### Added
+
+- JSON Schemas for v0.1: `spec.schema.json`, `claims.schema.json` and
+  `observations.schema.json`, following RFC 0005. Not yet published under an
+  `$id`.

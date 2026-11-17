@@ -12,10 +12,23 @@ from pathlib import Path
 
 import yaml
 from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("spec", "claims", "observations")
-SKIP = {".git", "node_modules", ".venv", ".remember"}
+TIMESTAMP = "tag:yaml.org,2002:timestamp"
+
+
+class Loader(yaml.SafeLoader):
+    """Reads timestamps as strings, as JSON Schema sees them."""
+
+
+Loader.yaml_implicit_resolvers = {
+    first: [(tag, regex) for tag, regex in resolvers if tag != TIMESTAMP]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+
+SKIP = {".git", "node_modules", ".venv", ".remember", "fixtures"}
 
 
 def find_files(paths):
@@ -24,15 +37,22 @@ def find_files(paths):
             yield base
             continue
         for path in sorted(base.rglob("*")):
-            if SKIP.intersection(path.parts) or not path.is_file():
+            if SKIP.intersection(path.relative_to(base).parts) or not path.is_file():
                 continue
             if path.suffix in (".yaml", ".yml") and path.stem.rsplit(".", 1)[-1] in KINDS:
                 yield path
 
 
+def load_registry(schema_dir):
+    return Registry().with_resources(
+        (path.name, Resource.from_contents(json.loads(path.read_text())))
+        for path in schema_dir.glob("*.schema.json")
+    )
+
+
 def check(path):
     try:
-        data = yaml.safe_load(path.read_text())
+        data = yaml.load(path.read_text(), Loader=Loader)
     except yaml.YAMLError as error:
         return [f"not valid YAML: {error}"]
     if not isinstance(data, dict) or not data:
@@ -50,7 +70,9 @@ def check(path):
     if not schema_path.exists():
         return [f"no schema for {kind} version {version!r} at {schema_path.relative_to(ROOT)}"]
 
-    validator = Draft202012Validator(json.loads(schema_path.read_text()))
+    validator = Draft202012Validator(
+        json.loads(schema_path.read_text()), registry=load_registry(schema_path.parent)
+    )
     return [
         f"{'/'.join(map(str, error.absolute_path)) or '(root)'}: {error.message}"
         for error in sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path))

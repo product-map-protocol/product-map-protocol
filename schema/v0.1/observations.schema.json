@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Report",
+  "description": "The observations from one verification run, with the selection it covered.",
+  "type": "object",
+  "required": ["observations", "build", "spec-version", "verifier", "selection", "started", "finished", "results"],
+  "properties": {
+    "observations": {
+      "description": "The version of the standard this file uses.",
+      "const": "0.1"
+    },
+    "build": { "$ref": "spec.schema.json#/$defs/segment" },
+    "spec-version": { "$ref": "spec.schema.json#/$defs/semver" },
+    "verifier": {
+      "description": "Whatever produced the observations.",
+      "type": "object",
+      "required": ["agent"],
+      "properties": {
+        "agent": { "$ref": "spec.schema.json#/$defs/text" },
+        "model": { "$ref": "spec.schema.json#/$defs/text" },
+        "configuration": { "$ref": "spec.schema.json#/$defs/text" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "selection": {
+      "$ref": "spec.schema.json#/$defs/text",
+      "description": "The selector the run covered, so a partial run is never mistaken for a full one."
+    },
+    "started": { "$ref": "#/$defs/timestamp" },
+    "finished": { "$ref": "#/$defs/timestamp" },
+    "results": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/result" }
+    },
+    "skipped": {
+      "description": "Subjects in the selection that weren't checked.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "reason"],
+        "properties": {
+          "id": { "$ref": "#/$defs/target-id" },
+          "reason": { "$ref": "spec.schema.json#/$defs/text" }
+        },
+        "patternProperties": { "^x-": true },
+        "additionalProperties": false
+      }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "$defs": {
+    "timestamp": {
+      "description": "RFC 3339, in UTC.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "target-id": {
+      "description": "A subject ID, an invariant ID, or an examples row as `subject-id#row-id`.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*(#[a-z0-9]+(-[a-z0-9]+)*)?$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence-item" },
+      "minItems": 1
+    },
+    "evidence-item": {
+      "description": "Inline `text`, or a `ref` to evidence held elsewhere. Personal or customer data is only ever a `ref`.",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["text"],
+          "properties": { "text": { "$ref": "spec.schema.json#/$defs/text" } }
+        },
+        {
+          "required": ["ref"],
+          "properties": { "ref": { "type": "string", "format": "uri", "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:" } }
+        }
+      ],
+      "patternProperties": { "^x-": true },
+      "unevaluatedProperties": false
+    },
+    "result-value": {
+      "enum": ["matches", "does-not-match", "inconclusive", "unstable"]
+    },
+    "result": {
+      "type": "object",
+      "required": ["id", "checked", "at", "result"],
+      "properties": {
+        "id": { "$ref": "#/$defs/target-id" },
+        "checked": {
+          "description": "Which statement was checked: `both` when intent and claim are the same statement.",
+          "enum": ["intent", "claim", "both"]
+        },
+        "at": { "$ref": "#/$defs/timestamp" },
+        "result": { "$ref": "#/$defs/result-value" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "negative-control": {
+          "description": "The check repeated with the expected condition inverted. Required with `matches`, and must not match.",
+          "type": "object",
+          "required": ["result", "evidence"],
+          "properties": {
+            "result": { "$ref": "#/$defs/result-value" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          },
+          "additionalProperties": false
+        },
+        "evidence-kind": {
+          "description": "Invariants only.",
+          "enum": ["sampled", "generated", "proven", "enforced"]
+        },
+        "before": { "$ref": "#/$defs/evidence", "description": "State observed just before the action." },
+        "after": { "$ref": "#/$defs/evidence", "description": "State observed just after the action." }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "result": { "enum": ["matches", "does-not-match"] } } },
+          "then": { "required": ["evidence"] }
+        },
+        {
+          "if": { "properties": { "result": { "const": "matches" } } },
+          "then": {
+            "required": ["negative-control"],
+            "properties": {
+              "negative-control": { "properties": { "result": { "const": "does-not-match" } } }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

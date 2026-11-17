@@ -1,0 +1,13 @@
+spec: "0.1"
+product:
+  id: timed-tickets
+  name: Timed Tickets
+version: "1.4.0"
+settled-within: 14 days
+files:
+  - checkout.spec.yaml
+terms:
+  slot: A fixed entry time with a capacity.
+  sold out: A slot with no tickets left to buy.
+tags:
+  release-blocker: Must be settled before a release ships.

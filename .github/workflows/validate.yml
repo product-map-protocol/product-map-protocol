@@ -18,4 +18,5 @@ jobs:
           python-version: "3.12"
       - run: pip install -r tools/validate/requirements.txt
       - run: yamllint --strict .
+      - run: python -m unittest discover -s tools/validate
       - run: python tools/validate/validate.py

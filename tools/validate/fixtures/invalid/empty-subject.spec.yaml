@@ -1,0 +1,5 @@
+# expect: is not valid under any of the given schemas
+spec: "0.1"
+subjects:
+  - id: checkout
+    tags: [core]
