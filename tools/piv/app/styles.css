@@ -488,7 +488,8 @@ ul {
   stroke-width: 3;
 }
 
-.node:focus-visible {
+.node:focus,
+.plus:focus {
   outline: none;
 }
 

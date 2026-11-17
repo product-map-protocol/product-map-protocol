@@ -50,9 +50,17 @@ export function Canvas({
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
 
-  const at = new Map(layout.nodes.map((node) => [node.id, node]));
   const xs = layout.nodes.map((node) => node.x);
   const ys = layout.nodes.map((node) => node.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const spread = (node: Placed): Placed => ({
+    ...node,
+    x: cx + (node.x - cx) * view.k,
+    y: cy + (node.y - cy) * view.k,
+  });
+  const placed = layout.nodes.map(spread);
+  const at = new Map(placed.map((node) => [node.id, node]));
   const pad = 90;
   const left = Math.min(...xs) - NODE_W / 2 - pad;
   const top = Math.min(...ys) - NODE_H / 2 - pad;
@@ -60,7 +68,7 @@ export function Canvas({
   const height = Math.max(Math.max(...ys) + NODE_H / 2 + pad - top, 480);
 
   const onWheel = (event: WheelEvent) => {
-    const k = Math.min(3, Math.max(0.3, view.k * Math.exp(-event.deltaY / 400)));
+    const k = Math.min(12, Math.max(0.25, view.k * Math.exp(-event.deltaY / 400)));
     setView({ ...view, k });
   };
   const onPointerDown = (event: PointerEvent) => {
@@ -88,11 +96,11 @@ export function Canvas({
           <path d="M0 0 L10 5 L0 10 z" fill="context-stroke" />
         </marker>
       </defs>
-      <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+      <g transform={`translate(${view.x} ${view.y})`}>
         {layout.rings.map((depth) => (
-          <g key={depth} className="ring">
-            <ellipse rx={depth * RING.x} ry={depth * RING.y} />
-            <text y={-depth * RING.y - 10}>
+          <g key={depth} className="ring" transform={`translate(${cx * (1 - view.k)} ${cy * (1 - view.k)})`}>
+            <ellipse rx={depth * RING.x * view.k} ry={depth * RING.y * view.k} />
+            <text y={-depth * RING.y * view.k - 10}>
               {depth} {depth === 1 ? "step" : "steps"} away
             </text>
           </g>
@@ -118,7 +126,7 @@ export function Canvas({
             />
           );
         })}
-        {layout.nodes.map((node) => (
+        {placed.map((node) => (
           <Node
             key={node.id}
             node={node}
