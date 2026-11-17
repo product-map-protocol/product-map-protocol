@@ -1,6 +1,6 @@
 # RFC 0001: Foundation — the model, format direction, and repository structure
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Authors:** Project maintainers
 - **Created:** 2026-11-09
 - **Revised:** 2026-11-10 — reworked around intents, claims and observations
