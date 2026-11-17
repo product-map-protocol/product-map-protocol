@@ -21,9 +21,12 @@ flags(snapshot, "legacy-web", now); // link mismatches and unrecorded links (RFC
 | `lint(snapshot)` | Rules the schemas can't express, such as missing parents, dangling links and placeholder mismatches |
 | `states(snapshot, build, asOf)` | States as named in RFC 0005 |
 | `flags(snapshot, build, asOf)` | One-snapshot flags from RFC 0006 |
+| `compareSnapshots(before, after, build?)` | Flags across a change to the spec and, given a build, its claims |
 | `compareSpecs(before, after)` | Flags across a spec change |
 | `compareClaims(spec, before, after)` | Flags across a claims set change |
 | `downstream(links, id)` | Everything reachable from a subject, nearest first, with the path to each |
+| `describe(snapshot, id, asOf, build?)` | One subject's place, records, links and states |
+| `search(snapshot, words)` | Subjects whose ID or statements contain every word |
 
 The tests check every state and flag in
 [`examples/timed-tickets/expected.yaml`](../../examples/timed-tickets/expected.yaml).

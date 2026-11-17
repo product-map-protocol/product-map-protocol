@@ -1,7 +1,6 @@
 import { parseArgs } from "node:util";
 import {
-  compareClaims,
-  compareSpecs,
+  compareSnapshots,
   describe,
   downstream,
   flags,
@@ -11,7 +10,6 @@ import {
   search,
   states,
   type Finding,
-  type Snapshot,
 } from "core";
 import { directorySource } from "core/node";
 
@@ -83,7 +81,7 @@ export async function run(argv: string[], print: (text: string) => void): Promis
       return 0;
     }
     case "compare":
-      json(await compare(snapshot, subject(rest), values.build));
+      json(compareSnapshots(snapshot, await load(directorySource(subject(rest))), values.build));
       return 0;
     default:
       throw new UsageError(`Unknown command ${command}.`);
@@ -95,15 +93,6 @@ class UsageError extends Error {}
 function subject(rest: string[]): string {
   if (!rest[0]) throw new UsageError("Name a subject.");
   return rest[0];
-}
-
-async function compare(before: Snapshot, afterFolder: string, build: string | undefined): Promise<Finding[]> {
-  const after = await load(directorySource(afterFolder));
-  if (!before.spec || !after.spec) throw new UsageError("Both folders need a root spec file.");
-  const findings = compareSpecs(before.spec, after.spec);
-  const claims = build ? after.builds.get(build)?.claims : undefined;
-  if (build && claims) findings.push(...compareClaims(after.spec, before.builds.get(build)?.claims, claims));
-  return findings;
 }
 
 function format(finding: Finding): string {

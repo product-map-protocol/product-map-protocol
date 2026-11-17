@@ -1,11 +1,19 @@
 import { downstream, isEffect, linkGraph } from "./graph.ts";
 import { sameStatement } from "./states.ts";
-import type { Build, ClaimsSet, Finding, Id, Link, Spec, Statement } from "./types.ts";
+import type { Build, ClaimsSet, Finding, Id, Link, Snapshot, Spec, Statement } from "./types.ts";
 import { linkKey } from "./values.ts";
 
 interface Entry {
   statement: Statement | undefined;
   links: Link[];
+}
+
+export function compareSnapshots(before: Snapshot, after: Snapshot, build?: Id): Finding[] {
+  if (!before.spec || !after.spec) throw new Error("Both snapshots need a root spec file.");
+  const findings = compareSpecs(before.spec, after.spec);
+  const claims = build ? after.builds.get(build)?.claims : undefined;
+  if (claims) findings.push(...compareClaims(after.spec, before.builds.get(build!)?.claims, claims));
+  return findings;
 }
 
 export function compareSpecs(before: Spec, after: Spec): Finding[] {

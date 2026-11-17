@@ -12,6 +12,6 @@ export {
 } from "./graph.ts";
 export { states, type LinkState, type States } from "./states.ts";
 export { flags, lint } from "./flags.ts";
-export { compareClaims, compareSpecs } from "./change.ts";
+export { compareClaims, compareSnapshots, compareSpecs } from "./change.ts";
 export { memorySource } from "./memory.ts";
 export { describe, search, subjectIds, type ClaimView, type Match, type SubjectView } from "./query.ts";
