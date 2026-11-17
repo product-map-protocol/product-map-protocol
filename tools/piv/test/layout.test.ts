@@ -1,6 +1,6 @@
 import type { GraphLink } from "core";
 import { expect, test } from "vitest";
-import { flow, ripple, RING, stepsAround } from "../src/layout.ts";
+import { flow, ripple, RING, stepsAround } from "../app/layout.ts";
 
 const link = (from: string, kind: string, to: string): GraphLink => ({ from, kind, to, records: ["intended"] });
 

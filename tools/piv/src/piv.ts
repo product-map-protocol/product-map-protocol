@@ -1,0 +1,167 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { load, queries, type FindingAnswer, type Snapshot } from "core";
+import { directorySource } from "core/node";
+import { createServer as createMcpServer } from "./mcp.ts";
+import { serve } from "./serve.ts";
+
+export const USAGE = `Usage: piv <command> [arguments] [--product <folder>]
+
+Looking at a product:
+  view                      Open the product in the visualizer. It reloads as the files change.
+  check                     Schema errors and lints. Exits 1 on any error.
+  diff [base]               What a change to the product misses, against a git ref (default origin/master).
+
+Asking about a product (JSON answers, RFC 0007):
+  states                    The state of every subject, row, invariant and link in --build.
+  flags                     Link mismatches and unrecorded links in --build.
+  describe <subject>        A subject's intent, claims, links and states.
+  search <words...>         Subjects whose ID or statements contain every word.
+  downstream <subject>      Everything reachable from a subject, nearest first.
+  compare <before folder>   What changed between another copy of the product and this one.
+  mcp                       Answer the same questions over MCP, on stdio.
+
+Options:
+  --product <folder>   The folder holding product.spec.yaml. Defaults to ./product.
+  --build <id>         The build to read claims and observations from. Defaults to the only one, if there's one.
+  --as-of <time>       An RFC 3339 timestamp. Defaults to now.
+  --port <number>      For view. Defaults to 4747.
+  --json               For check: print findings as JSON.`;
+
+export class UsageError extends Error {}
+
+export async function run(argv: string[], print: (text: string) => void): Promise<number> {
+  const { positionals, values } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      product: { type: "string", default: "product" },
+      build: { type: "string" },
+      "as-of": { type: "string" },
+      port: { type: "string", default: "4747" },
+      json: { type: "boolean" },
+    },
+  });
+  const [command, ...rest] = positionals;
+  if (!command) {
+    print(USAGE);
+    return 2;
+  }
+  if (command === "mcp") {
+    await createMcpServer().connect(new StdioServerTransport());
+    return -1;
+  }
+
+  const folder = resolve(values.product);
+  if (!existsSync(join(folder, "product.spec.yaml"))) throw new UsageError(`No product.spec.yaml in ${folder}.`);
+  const asOf = values["as-of"] ? Date.parse(values["as-of"]) : Date.now();
+  const snapshot = await load(directorySource(folder));
+  const json = (value: unknown) => print(JSON.stringify(value, null, 2));
+  const build = values.build ?? onlyBuild(snapshot);
+  const needBuild = () => {
+    if (!build) throw new UsageError(`${command} needs --build.`);
+    return build;
+  };
+
+  switch (command) {
+    case "view": {
+      const server = await serve(appFolder(), folder, Number(values.port));
+      const address = server.address();
+      print(
+        `Showing ${folder} at http://localhost:${typeof address === "object" && address ? address.port : values.port}/`,
+      );
+      return -1;
+    }
+    case "check": {
+      const findings = queries.validate(snapshot);
+      if (values.json) json(findings);
+      else print(findings.map(format).join("\n") || "No findings.");
+      return findings.some((finding) => finding.level === "error") ? 1 : 0;
+    }
+    case "diff": {
+      const base = rest[0] ?? "origin/master";
+      if (spawnSync("git", ["rev-parse", "--verify", "--quiet", `${base}^{commit}`], { cwd: folder }).status !== 0) {
+        throw new UsageError(`${base} isn't a git ref here. Name one, for example: piv diff origin/main`);
+      }
+      const before = await snapshotAt(folder, base);
+      if (!before) {
+        print(`${base} has no copy of this product yet, so there's nothing to compare against.`);
+        return 0;
+      }
+      const findings = queries.compare(before, snapshot, build);
+      print(
+        findings.length === 0
+          ? `Nothing missed against ${base}.`
+          : [`Against ${base}:`, ...findings.map(format)].join("\n"),
+      );
+      return 0;
+    }
+    case "states":
+      json(queries.states(snapshot, needBuild(), asOf));
+      return 0;
+    case "flags":
+      json(queries.flags(snapshot, needBuild(), asOf));
+      return 0;
+    case "describe": {
+      const view = queries.describe(snapshot, subject(rest), { build, asOf });
+      if (!view) throw new UsageError(`No subject ${rest[0]}.`);
+      json(view);
+      return 0;
+    }
+    case "search":
+      json(queries.search(snapshot, rest.join(" ")));
+      return 0;
+    case "downstream":
+      json(queries.downstream(snapshot, subject(rest), { build }));
+      return 0;
+    case "compare":
+      json(queries.compare(await load(directorySource(resolve(subject(rest)))), snapshot, build));
+      return 0;
+    default:
+      throw new UsageError(`Unknown command ${command}.`);
+  }
+}
+
+function onlyBuild(snapshot: Snapshot): string | undefined {
+  const builds = [...snapshot.builds.keys()];
+  return builds.length === 1 ? builds[0] : undefined;
+}
+
+function subject(rest: string[]): string {
+  if (!rest[0]) throw new UsageError("Name a subject.");
+  return rest[0];
+}
+
+function format(finding: FindingAnswer): string {
+  const link = finding.link ? ` (${finding.link.from} ${finding.link.kind} ${finding.link.to})` : "";
+  const where = [finding.file, finding.subject].filter(Boolean).join(" ");
+  return `${finding.level} ${finding.code}${where ? ` ${where}` : ""}${link}: ${finding.message}`;
+}
+
+function appFolder(): string {
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const candidate of [join(here, "app"), join(here, "..", "dist", "app")]) {
+    if (existsSync(join(candidate, "index.html"))) return candidate;
+  }
+  throw new UsageError("The visualizer app isn't built. Run `pnpm build` in the package first.");
+}
+
+async function snapshotAt(folder: string, base: string): Promise<Snapshot | undefined> {
+  const archive = spawnSync("git", ["archive", "--format=tar", base, "."], {
+    cwd: folder,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (archive.status !== 0) return undefined;
+  const before = mkdtempSync(join(tmpdir(), "piv-"));
+  try {
+    execFileSync("tar", ["-x", "-C", before], { input: archive.stdout });
+    return await load(directorySource(before));
+  } finally {
+    rmSync(before, { recursive: true, force: true });
+  }
+}

@@ -1,0 +1,69 @@
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import { run } from "../src/piv.ts";
+
+const EXAMPLE = new URL("../../../examples/timed-tickets/", import.meta.url).pathname;
+const AS_OF = ["--as-of", "2026-11-17T12:00:00Z"];
+
+async function piv(...argv: string[]) {
+  const lines: string[] = [];
+  const code = await run(argv, (text) => lines.push(text));
+  return { code, out: lines.join("\n") };
+}
+
+test("check passes the example", async () => {
+  expect(await piv("check", "--product", EXAMPLE)).toEqual({ code: 0, out: "No findings." });
+});
+
+test("check fails a product with errors", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "piv-"));
+  writeFileSync(join(folder, "product.spec.yaml"), 'spec: "0.1"\nproduct: {id: shop, name: Shop}\nversion: "1"\n');
+  const { code, out } = await piv("check", "--product", folder);
+  expect(code).toBe(1);
+  expect(out).toContain("error schema product.spec.yaml: (root): must have required property 'settled-within'");
+});
+
+test("states and flags read one build", async () => {
+  const states = JSON.parse((await piv("states", "--product", EXAMPLE, "--build", "legacy-web", ...AS_OF)).out);
+  expect(states.targets["notifications/cancellation-email"]).toBe("bug");
+  const flags = JSON.parse((await piv("flags", "--product", EXAMPLE, "--build", "rewrite", ...AS_OF)).out);
+  expect(flags.map((flag: { code: string }) => flag.code)).toEqual(["unrecorded-link"]);
+});
+
+test("describe, search and downstream answer questions about subjects", async () => {
+  expect(JSON.parse((await piv("describe", "bookings/cancel", "--product", EXAMPLE, ...AS_OF)).out).parent).toBe(
+    "bookings",
+  );
+  expect(JSON.parse((await piv("search", "waitlist", "email", "--product", EXAMPLE)).out)[0].id).toBe(
+    "notifications/waitlist-email",
+  );
+  const reached = JSON.parse((await piv("downstream", "bookings/cancel", "--product", EXAMPLE)).out);
+  expect(reached.map((reach: { to: string; depth: number }) => `${reach.depth} ${reach.to}`)).toContain(
+    "3 notifications/waitlist-email",
+  );
+});
+
+test("diff compares the product with a git ref", async () => {
+  const repo = mkdtempSync(join(tmpdir(), "piv-repo-"));
+  const product = join(repo, "product");
+  cpSync(EXAMPLE, product, { recursive: true });
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, stdio: "pipe" });
+  git("init", "-q");
+  git("-c", "user.email=test@example.test", "-c", "user.name=test", "commit", "-q", "--allow-empty", "-m", "empty");
+  expect((await piv("diff", "HEAD", "--product", product)).out).toBe(
+    "HEAD has no copy of this product yet, so there's nothing to compare against.",
+  );
+  git("add", ".");
+  git("-c", "user.email=test@example.test", "-c", "user.name=test", "commit", "-q", "-m", "map");
+  const spec = join(product, "checkout.spec.yaml");
+  writeFileSync(spec, readFileSync(spec, "utf8").replace("      - leads-to: checkout/confirmation\n", ""));
+  const { out } = await piv("diff", "HEAD", "--product", product, "--build", "legacy-web");
+  expect(out).toContain("info intended-link-removed checkout/pay (checkout/pay leads-to checkout/confirmation)");
+});
+
+test("missing arguments print usage", async () => {
+  expect((await piv()).code).toBe(2);
+});

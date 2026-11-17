@@ -1,0 +1,63 @@
+import { watch } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { join, relative, sep } from "node:path";
+import type { Plugin } from "vite";
+
+const FILE = /\.(spec|claims|observations)\.ya?ml$/;
+
+export const PRODUCT_ENDPOINT = "/@product";
+export const EVENTS_ENDPOINT = "/@product/events";
+
+export async function readProduct(root: string): Promise<Record<string, string>> {
+  const files: Record<string, string> = {};
+  for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !FILE.test(entry.name)) continue;
+    const path = join(entry.parentPath, entry.name);
+    files[relative(root, path).split(sep).join("/")] = await readFile(path, "utf8");
+  }
+  return files;
+}
+
+export function productHandler(root: string): (request: IncomingMessage, response: ServerResponse) => Promise<boolean> {
+  const listeners = new Set<ServerResponse>();
+  let timer: NodeJS.Timeout | undefined;
+  watch(root, { recursive: true }, (_event, name) => {
+    if (!name || !/\.ya?ml$/.test(name)) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      for (const listener of listeners) listener.write("data: changed\n\n");
+    }, 100);
+  });
+
+  return async (request, response) => {
+    const path = (request.url ?? "").split("?")[0];
+    if (path === EVENTS_ENDPOINT) {
+      response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+      response.write(": connected\n\n");
+      listeners.add(response);
+      request.on("close", () => listeners.delete(response));
+      return true;
+    }
+    if (path === PRODUCT_ENDPOINT) {
+      response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      response.end(JSON.stringify(await readProduct(root)));
+      return true;
+    }
+    return false;
+  };
+}
+
+export function productFolder(root: string | undefined): Plugin {
+  return {
+    name: "product-folder",
+    configureServer(server) {
+      if (!root) return;
+      const handle = productHandler(root);
+      server.middlewares.use((request, response, next) => {
+        handle(request, response).then((handled) => handled || next(), next);
+      });
+      server.config.logger.info(`  Showing the product in ${root}`);
+    },
+  };
+}

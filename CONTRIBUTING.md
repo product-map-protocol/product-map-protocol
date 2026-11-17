@@ -62,7 +62,8 @@ pipx run yamllint --strict .
 cd tools
 pnpm install
 pnpm format:check && pnpm typecheck && pnpm test
-node cli/src/main.ts validate ../examples/timed-tickets
+pnpm --filter product-intents-visualizer build
+node piv/dist/piv.js check --product ../examples/timed-tickets
 ```
 
 ## Code of Conduct

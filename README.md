@@ -25,7 +25,7 @@ Status: version 0.1, a pre-release. Start with the
 | [`schema/`](schema/) | JSON Schemas for spec files, claims sets and reports, versioned with `spec/` |
 | [`examples/`](examples/) | A generic product with two builds |
 | [`agents/`](agents/) | Reference skills for agents (non-normative) |
-| [`tools/`](tools/) | The reference library, command-line tool, MCP server and visualiser |
+| [`tools/`](tools/) | The reference library, and `piv`: the command line, MCP server and visualizer |
 | [`docs/`](docs/) | The documentation site, which presents `spec/`, `schema/` and `examples/` |
 | [`adr/`](adr/) | Decisions about the repository and tooling that don't need an RFC |
 

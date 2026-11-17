@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { expect, test } from "vitest";
-import { createServer } from "../src/server.ts";
+import { createServer } from "../src/mcp.ts";
 
 const folder = new URL("../../../examples/timed-tickets/", import.meta.url).pathname;
 const asOf = "2026-11-17T12:00:00Z";

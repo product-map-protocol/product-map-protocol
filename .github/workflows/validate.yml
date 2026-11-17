@@ -34,5 +34,5 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter visualiser build
-      - run: for product in ../examples/*/; do node cli/src/main.ts validate "$product"; done
+      - run: pnpm --filter product-intents-visualizer build
+      - run: for product in ../examples/*/; do node piv/dist/piv.js check --product "$product"; done

@@ -1,5 +1,5 @@
 packages:
   - core
-  - cli
-  - mcp
-  - visualiser
+  - piv
+allowBuilds:
+  esbuild: true

@@ -385,9 +385,7 @@ possible.
 │   └── reconcile/
 ├── tools/                     # TypeScript, run by Node with no build step
 │   ├── core/                  # Loading, the link graph, states, flags and lints
-│   ├── cli/                   # core from the command line, with JSON output
-│   ├── mcp/                   # An MCP server over core, for agents
-│   └── visualiser/            # A web app for exploring flows, effects and states
+│   └── piv/                   # The piv command: visualizer, checks, diffs, queries, MCP
 └── docs/                      # Mintlify site; presents spec/, schema/, examples/
     └── docs.json
 ```

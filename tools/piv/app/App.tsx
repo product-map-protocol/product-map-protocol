@@ -35,7 +35,11 @@ export function App() {
       openExample();
       return;
     }
-    servedSource().then(async (source) => source && open(await load(source)));
+    servedSource().then(async (source) => {
+      if (!source) return;
+      await open(await load(source));
+      new EventSource("/@product/events").onmessage = () => location.reload();
+    });
   }, []);
 
   useEffect(() => {
