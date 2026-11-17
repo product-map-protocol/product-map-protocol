@@ -973,46 +973,70 @@ ul {
   outline: none;
 }
 
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.block-pop {
+  position: absolute;
+  width: 320px;
+  z-index: 5;
+}
+
 .block-form {
   display: grid;
-  gap: 0.4rem;
-  padding: 0.6rem;
+  gap: 0.6rem;
+  padding: 0.85rem;
   border: 1px solid var(--ink);
   border-radius: 10px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: 0.85rem;
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--ink) 20%, transparent);
+}
+
+.block-form h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.block-form label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--ink-soft);
 }
 
 .block-form input,
 .block-form textarea,
 .block-form select {
-  padding: 0.35rem 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--ground);
   font: inherit;
-  color: inherit;
+  color: var(--ink);
 }
 
 .block-form textarea {
-  min-height: 3.2rem;
-  resize: none;
+  min-height: 3.6rem;
+  resize: vertical;
+}
+
+.block-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }
 
 .block-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
-
-.block-row label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-
 .field.why textarea {
   min-height: 2.6rem;
   padding: 0.4rem 0.6rem;

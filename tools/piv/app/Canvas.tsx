@@ -1,5 +1,5 @@
 import type { GraphLink, Id, State } from "core";
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import { RING, type Layout, type Placed } from "./layout.ts";
 import { fullTitle, title } from "./model.ts";
 
@@ -47,6 +47,23 @@ export function Canvas({
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const [form, setForm] = useState<{ effect: boolean } | undefined>();
   useEffect(() => setForm(undefined), [selected]);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [popAt, setPopAt] = useState<{ left: number; top: number }>();
+  useLayoutEffect(() => {
+    if (!form || !wrap.current) return setPopAt(undefined);
+    const element = wrap.current.querySelector(`.node[data-id="${CSS.escape(selected)}"]`);
+    if (!element) return setPopAt(undefined);
+    const box = wrap.current.getBoundingClientRect();
+    const node = element.getBoundingClientRect();
+    const width = 320;
+    const height = 330;
+    const left = form.effect ? node.left + node.width / 2 - width / 2 : node.right + 16;
+    const top = form.effect ? node.bottom + 12 : node.top + node.height / 2 - height / 2;
+    setPopAt({
+      left: Math.max(8, Math.min(left - box.left, box.width - width - 8)),
+      top: Math.max(8, Math.min(top - box.top, box.height - height - 8)),
+    });
+  }, [form, selected, view, layout]);
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
 
@@ -81,73 +98,79 @@ export function Canvas({
   };
 
   return (
-    <svg
-      className="canvas"
-      viewBox={`${left} ${top} ${width} ${height}`}
-      onWheel={onWheel}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={() => (drag.current = undefined)}
-      role="group"
-      aria-label="Subjects and the links between them"
-    >
-      <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 z" fill="context-stroke" />
-        </marker>
-      </defs>
-      <g transform={`translate(${view.x} ${view.y})`}>
-        {layout.rings.map((depth) => (
-          <g key={depth} className="ring" transform={`translate(${cx * (1 - view.k)} ${cy * (1 - view.k)})`}>
-            <ellipse rx={depth * RING.x * view.k} ry={depth * RING.y * view.k} />
-            <text y={-depth * RING.y * view.k - 10}>
-              {depth} {depth === 1 ? "step" : "steps"} away
-            </text>
-          </g>
-        ))}
-        {layout.edges.map((link) => {
-          const from = at.get(link.from)!;
-          const to = at.get(link.to)!;
-          const state = linkStateOf(link);
-          const observedOnly = link.records.length === 0;
-          return (
-            <Edge
-              key={`${link.from} ${link.kind} ${link.to}`}
-              from={from}
-              to={to}
-              kind={link.kind}
-              className={[
-                "edge",
-                isEffect(link.kind) ? "effect" : "step",
-                observedOnly ? "unrecorded" : state && `state-${state}`,
-              ]
-                .filter(Boolean)
-                .join(" ")}
+    <div className="canvas-wrap" ref={wrap}>
+      <svg
+        className="canvas"
+        viewBox={`${left} ${top} ${width} ${height}`}
+        onWheel={onWheel}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={() => (drag.current = undefined)}
+        role="group"
+        aria-label="Subjects and the links between them"
+      >
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="context-stroke" />
+          </marker>
+        </defs>
+        <g transform={`translate(${view.x} ${view.y})`}>
+          {layout.rings.map((depth) => (
+            <g key={depth} className="ring" transform={`translate(${cx * (1 - view.k)} ${cy * (1 - view.k)})`}>
+              <ellipse rx={depth * RING.x * view.k} ry={depth * RING.y * view.k} />
+              <text y={-depth * RING.y * view.k - 10}>
+                {depth} {depth === 1 ? "step" : "steps"} away
+              </text>
+            </g>
+          ))}
+          {layout.edges.map((link) => {
+            const from = at.get(link.from)!;
+            const to = at.get(link.to)!;
+            const state = linkStateOf(link);
+            const observedOnly = link.records.length === 0;
+            return (
+              <Edge
+                key={`${link.from} ${link.kind} ${link.to}`}
+                from={from}
+                to={to}
+                kind={link.kind}
+                className={[
+                  "edge",
+                  isEffect(link.kind) ? "effect" : "step",
+                  observedOnly ? "unrecorded" : state && `state-${state}`,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              />
+            );
+          })}
+          {placed.map((node) => (
+            <Node
+              key={node.id}
+              node={node}
+              state={stateOf(node.id)}
+              selected={node.id === selected}
+              marked={marked?.has(node.id) ?? false}
+              journey={journeyOf?.(node.id)}
+              onSelect={() => onSelect(node.id)}
             />
-          );
-        })}
-        {placed.map((node) => (
-          <Node
-            key={node.id}
-            node={node}
-            state={stateOf(node.id)}
-            selected={node.id === selected}
-            marked={marked?.has(node.id) ?? false}
-            journey={journeyOf?.(node.id)}
-            onSelect={() => onSelect(node.id)}
-          />
-        ))}
-        {adding && at.get(selected) && (
-          <Adder
-            node={at.get(selected)!}
-            adding={adding}
-            form={form}
-            onOpen={(effect) => setForm({ effect })}
-            onClose={() => setForm(undefined)}
-          />
-        )}
-      </g>
-    </svg>
+          ))}
+          {adding && at.get(selected) && (
+            <Adder
+              node={at.get(selected)!}
+              adding={adding}
+              open={form !== undefined}
+              onOpen={(effect) => setForm({ effect })}
+            />
+          )}
+        </g>
+      </svg>
+      {adding && form && popAt && (
+        <div className="block-pop" style={popAt}>
+          <BlockForm from={selected} effect={form.effect} adding={adding} onClose={() => setForm(undefined)} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -180,6 +203,7 @@ function Node({
         .filter(Boolean)
         .join(" ")}
       transform={`translate(${node.x} ${node.y})`}
+      data-id={node.id}
       role="button"
       tabIndex={0}
       aria-pressed={selected}
@@ -232,37 +256,21 @@ function clip(text: string, length: number): string {
 
 function Adder({
   node,
-  adding,
-  form,
+  open,
   onOpen,
-  onClose,
 }: {
   node: Placed;
   adding: Adding;
-  form: { effect: boolean } | undefined;
+  open: boolean;
   onOpen: (effect: boolean) => void;
-  onClose: () => void;
 }) {
+  if (open) return null;
   const right = { x: node.x + NODE_W / 2 + 22, y: node.y };
   const below = { x: node.x, y: node.y + NODE_H / 2 + 22 };
   return (
     <g className="adder">
-      {!form && (
-        <>
-          <PlusButton at={right} label={`Add a step after ${fullTitle(node.id)}`} onClick={() => onOpen(false)} />
-          <PlusButton at={below} label={`Add something ${fullTitle(node.id)} sets off`} onClick={() => onOpen(true)} />
-        </>
-      )}
-      {form && (
-        <foreignObject
-          x={form.effect ? below.x - 150 : right.x - 12}
-          y={form.effect ? below.y - 10 : right.y - 120}
-          width={300}
-          height={260}
-        >
-          <BlockForm from={node.id} effect={form.effect} adding={adding} onClose={onClose} />
-        </foreignObject>
-      )}
+      <PlusButton at={right} label={`Add a step after ${fullTitle(node.id)}`} onClick={() => onOpen(false)} />
+      <PlusButton at={below} label={`Add something ${fullTitle(node.id)} sets off`} onClick={() => onOpen(true)} />
     </g>
   );
 }
@@ -313,41 +321,45 @@ function BlockForm({
       }}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
     >
-      <input
-        autoFocus
-        placeholder={effect ? "What it sets off, e.g. Review email" : "Next step, e.g. Ask for a review"}
-        aria-label="Name"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <textarea
-        placeholder="What happens, in one checkable sentence"
-        aria-label="What happens"
-        value={statement}
-        onChange={(event) => setStatement(event.target.value)}
-      />
-      <div className="block-row">
+      <h3>{effect ? `Something ${fullTitle(from)} sets off` : `A step after ${fullTitle(from)}`}</h3>
+      <label>
+        Name
+        <input
+          autoFocus
+          placeholder={effect ? "e.g. Review email" : "e.g. Ask for a review"}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label>
+        What happens
+        <textarea
+          placeholder="One checkable sentence"
+          value={statement}
+          onChange={(event) => setStatement(event.target.value)}
+        />
+      </label>
+      <div className="block-pair">
         <label>
           {fullTitle(from)}
-          <select aria-label="How it connects" value={kind} onChange={(event) => setKind(event.target.value)}>
+          <select value={kind} onChange={(event) => setKind(event.target.value)}>
             {adding.kinds.map((each) => (
               <option key={each}>{each}</option>
             ))}
           </select>
-          it
+        </label>
+        <label>
+          Area
+          <select value={area} onChange={(event) => setArea(event.target.value)}>
+            <option value="">Its own</option>
+            {adding.areas.map((each) => (
+              <option key={each} value={each}>
+                {fullTitle(each)}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
-      <label className="block-row">
-        In
-        <select aria-label="Area" value={area} onChange={(event) => setArea(event.target.value)}>
-          <option value="">Its own area</option>
-          {adding.areas.map((each) => (
-            <option key={each} value={each}>
-              {fullTitle(each)}
-            </option>
-          ))}
-        </select>
-      </label>
       <div className="block-row">
         <button type="submit" className="button primary small">
           Add
