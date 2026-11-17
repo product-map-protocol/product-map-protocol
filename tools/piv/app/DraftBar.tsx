@@ -14,8 +14,11 @@ interface Props {
   onCreate: (title: string) => void;
   onDelete: () => void;
   onLink: (finding: Finding) => void;
+  onNotAffected: (finding: Finding) => void;
+  onWhy: (why: string) => void;
   onSelect: (id: Id) => void;
   onCompare?: (() => void) | undefined;
+  onRequirements: () => void;
   plan: Plan | undefined;
   onConfirm: () => Promise<string | undefined>;
 }
@@ -35,8 +38,11 @@ export function DraftBar({
   onCreate,
   onDelete,
   onLink,
+  onNotAffected,
+  onWhy,
   onSelect,
   onCompare,
+  onRequirements,
   plan,
   onConfirm,
 }: Props) {
@@ -90,6 +96,11 @@ export function DraftBar({
           </button>
         )}
         {active && (
+          <button type="button" className="button small" onClick={onRequirements}>
+            Requirements
+          </button>
+        )}
+        {active && (
           <button type="button" className="button small" onClick={() => setConfirming(true)}>
             Confirm draft
           </button>
@@ -120,6 +131,17 @@ export function DraftBar({
           }}
         />
       )}
+      {active && (
+        <label className="field why">
+          Why
+          <textarea
+            key={active.name}
+            defaultValue={active.why ?? ""}
+            placeholder="The problem this solves, and for whom"
+            onBlur={(event) => event.target.value.trim() !== (active.why ?? "") && onWhy(event.target.value.trim())}
+          />
+        </label>
+      )}
       {active && stale && (
         <p className="warning">This draft was made against an older version of the spec. Check its steps still fit.</p>
       )}
@@ -147,9 +169,14 @@ export function DraftBar({
                         : flag.message}
                     </span>
                     {flag.code === "unlinked-downstream-effect" && (
-                      <button type="button" className="button small" onClick={() => onLink(flag)}>
-                        Link it
-                      </button>
+                      <>
+                        <button type="button" className="button small" onClick={() => onLink(flag)}>
+                          Link it
+                        </button>
+                        <button type="button" className="button small" onClick={() => onNotAffected(flag)}>
+                          Doesn't affect it
+                        </button>
+                      </>
                     )}
                   </li>
                 ))}

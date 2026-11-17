@@ -20,6 +20,7 @@ Then, from the project:
 | `piv view` | Opens the visualizer at http://localhost:4747. The page reloads whenever a file in the product changes |
 | `piv check` | Schema errors and lints. Exits 1 on any error. `--json` prints them as JSON |
 | `piv diff [base]` | What a change to the product misses, against a git ref (default `origin/master`) |
+| `piv requirements <draft>` | A draft as a requirements document for people and agents to build from |
 | `piv states`, `piv flags` | Where a build stands, and what needs a look (JSON) |
 | `piv describe <subject>` | One subject's intent, claims, links and states (JSON) |
 | `piv search <words>` | Subjects whose ID or statements contain every word (JSON) |
@@ -65,6 +66,13 @@ removes links. It's not part of the standard and nothing else reads it.
 - The draft bar shows what the change misses, live: every effect further on
   that a new or changed step doesn't link to. **Link it** adds the link if the
   step affects it.
+- **Doesn't affect it** records that a flagged effect doesn't apply. That
+  decision is kept in the draft and becomes part of its requirements.
+- **Requirements** turns the draft into a document to hand to whoever builds
+  it, person or agent: what and why, each requirement with an ID, given and
+  within, what it won't affect, what's still open, acceptance checks, and the
+  exact definition in the spec format. **Copy** or **Download** it, or get it
+  with `piv requirements <draft>` or the MCP `requirements` tool.
 - **Compare drafts** puts several drafts of the same idea side by side: what
   comes before and after the new steps, what reaches them, and how much they
   leave unaccounted for.

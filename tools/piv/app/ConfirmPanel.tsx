@@ -25,7 +25,8 @@ export function ConfirmPanel({ plan, error, onConfirm, onCancel }: Props) {
           <ul>
             {intents.map((subject) => (
               <li key={subject.id}>
-                <strong>{fullTitle(subject.id)}</strong>: {subject.intent}
+                <strong>{fullTitle(subject.id)}</strong>:{" "}
+                {typeof subject.intent === "string" ? subject.intent : subject.intent?.text}
               </li>
             ))}
           </ul>

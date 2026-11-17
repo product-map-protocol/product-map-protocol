@@ -1,12 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { load, queries, type Link } from "core";
+import { load, queries, type Link, type Statement } from "core";
 import { directorySource } from "core/node";
 import { isMap, isSeq, parseDocument, YAMLMap, YAMLSeq, type Document } from "yaml";
 
 export interface ConfirmedSubject {
   id: string;
-  intent?: string;
+  intent?: string | Statement;
   links?: Link[];
   removeLinks?: Link[];
 }
@@ -79,7 +79,11 @@ export async function confirm(product: string, confirmation: Confirmation): Prom
     }
     const { document, item } = entry;
     changed.add(document);
-    if (subject.intent) item.set("intent", subject.intent);
+    if (subject.intent) {
+      const intent = typeof subject.intent === "string" ? { text: subject.intent } : subject.intent;
+      const short = !intent.given?.length && !intent.within && !intent.examples;
+      item.set("intent", short ? intent.text : document.createNode(intent));
+    }
     const additions = subject.links ?? [];
     const removals = subject.removeLinks ?? [];
     if (additions.length === 0 && removals.length === 0) continue;

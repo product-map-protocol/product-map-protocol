@@ -1012,3 +1012,33 @@ ul {
   align-items: center;
   gap: 0.35rem;
 }
+
+.field.why textarea {
+  min-height: 2.6rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+  font: inherit;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.requirements {
+  max-width: 56rem;
+}
+
+.document {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font:
+    400 0.9rem / 1.55 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

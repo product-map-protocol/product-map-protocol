@@ -6,12 +6,13 @@ import type { Draft } from "../app/drafts.ts";
 
 const snapshot = await load(directorySource(new URL("../../../examples/timed-tickets/", import.meta.url).pathname));
 
-const draft = (overrides: Partial<Draft>): Draft => ({
+const draft = (overrides: Partial<Omit<Draft, "why">>): Draft => ({
   name: "d",
   title: "d",
   specVersion: "1.0.0",
   steps: [],
   removeLinks: [],
+  notAffected: [],
   ...overrides,
 });
 

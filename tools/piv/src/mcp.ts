@@ -2,6 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { load, queries, type Snapshot } from "core";
 import { directorySource } from "core/node";
 import { z } from "zod";
+import { requirements } from "../app/requirements.ts";
+import { readDraft } from "./draft-file.ts";
 
 const folder = z.string().describe("Path to the product's folder: the one holding product.spec.yaml");
 const build = z.string().describe("The build to read claims and observations from");
@@ -105,6 +107,37 @@ export function createServer(): McpServer {
       const [before, after] = await Promise.all([open(args.before), open(args.after)]);
       if (!before.spec || !after.spec) return failure("Both folders need a root spec file.");
       return reply(queries.compare(before, after, args.build));
+    },
+  );
+
+  server.registerTool(
+    "requirements",
+    {
+      description:
+        "A draft as a requirements document: what to build, conditions and time bounds, what it must not affect, what's still undecided, and acceptance checks, each with a stable ID. Build to it; never write or confirm intents.",
+      inputSchema: {
+        folder,
+        draft: z.string().describe("The draft's name, as in drafts/<name>.draft.yaml"),
+        build: build.optional(),
+      },
+      annotations: READ_ONLY,
+    },
+    async (args) => {
+      const snapshot = await open(args.folder);
+      try {
+        const draft = readDraft(args.folder, args.draft);
+        const builds = [...snapshot.builds.keys()];
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: requirements(snapshot, draft, args.build ?? (builds.length === 1 ? builds[0] : undefined)),
+            },
+          ],
+        };
+      } catch (error) {
+        return failure(error instanceof Error ? error.message : String(error));
+      }
     },
   );
 

@@ -11,10 +11,14 @@ interface Props {
   kinds: string[];
   onAddAfter: (title: string, statement: string, slotBefore: Id | undefined) => void;
   onLink: (kind: string, to: Id) => void;
-  onIntent: (text: string) => void;
+  given: string[];
+  within: string | undefined;
+  onIntent: (text: string, given: string[], within: string | undefined) => void;
 }
 
-export function DraftTools({ selected, intent, next, ids, kinds, onAddAfter, onLink, onIntent }: Props) {
+export function DraftTools({ selected, intent, given, within, next, ids, kinds, onAddAfter, onLink, onIntent }: Props) {
+  const [givenText, setGivenText] = useState(given.join("\n"));
+  const [withinText, setWithinText] = useState(within ?? "");
   const [mode, setMode] = useState<"add" | "link" | "intent" | undefined>();
   const [title, setTitle] = useState("");
   const [statement, setStatement] = useState("");
@@ -140,11 +144,40 @@ export function DraftTools({ selected, intent, next, ids, kinds, onAddAfter, onL
           onSubmit={(event) => {
             event.preventDefault();
             if (!text.trim()) return;
-            onIntent(text.trim());
+            const lines = givenText
+              .split("\n")
+              .map((line) => line.trim())
+              .filter(Boolean);
+            onIntent(text.trim(), lines, withinText.trim() || undefined);
             close();
           }}
         >
-          <textarea autoFocus aria-label="Intent" value={text} onChange={(event) => setText(event.target.value)} />
+          <textarea
+            autoFocus
+            aria-label="Intent"
+            placeholder="What happens, in one checkable sentence"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          <label className="stack">
+            <span className="quiet">Given (one condition per line)</span>
+            <textarea
+              aria-label="Given"
+              placeholder="The order has been collected."
+              value={givenText}
+              onChange={(event) => setGivenText(event.target.value)}
+            />
+          </label>
+          <label className="stack">
+            <span className="quiet">Within (for something that happens later)</span>
+            <input
+              className="search"
+              aria-label="Within"
+              placeholder="e.g. 1 day"
+              value={withinText}
+              onChange={(event) => setWithinText(event.target.value)}
+            />
+          </label>
           <div className="draft-row">
             <button type="submit" className="button primary small">
               Save intent

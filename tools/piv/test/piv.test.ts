@@ -67,3 +67,20 @@ test("diff compares the product with a git ref", async () => {
 test("missing arguments print usage", async () => {
   expect((await piv()).code).toBe(2);
 });
+
+test("requirements prints a draft as a requirements document, and names the drafts when one is missing", async () => {
+  const product = join(mkdtempSync(join(tmpdir(), "piv-req-")), "product");
+  cpSync(EXAMPLE, product, { recursive: true });
+  const drafts = join(product, "drafts");
+  (await import("node:fs")).mkdirSync(drafts);
+  writeFileSync(
+    join(drafts, "gift-note.draft.yaml"),
+    "title: Gift notes\nspec-version: 1.0.0\nsteps:\n  - id: checkout/gift-note\n    intent: The visitor can add a note for the person the tickets are for.\n",
+  );
+  const { out } = await piv("requirements", "gift-note", "--product", product, "--build", "legacy-web");
+  expect(out).toContain("# Requirements: Gift notes");
+  expect(out).toContain("### R-checkout/gift-note");
+  await expect(piv("requirements", "nope", "--product", product)).rejects.toThrow(
+    "No draft called nope. Drafts: gift-note.",
+  );
+});

@@ -1,6 +1,6 @@
 import type { Id, Link, Snapshot } from "core";
 import type { ConfirmedSubject } from "../src/confirm.ts";
-import type { Draft } from "./drafts.ts";
+import { statementOf, type Draft } from "./drafts.ts";
 
 export interface Plan {
   subjects: ConfirmedSubject[];
@@ -22,12 +22,12 @@ export function planConfirmation(snapshot: Snapshot, draft: Draft, build: Id | u
 
   for (const step of draft.steps) {
     const existing = spec.subjects.get(step.id);
-    let intent = step.intent;
-    if (existing?.intent && intent && intent !== existing.intent.text) major = true;
+    let intent = statementOf(step);
+    if (existing?.intent && intent && intent.text !== existing.intent.text) major = true;
     if (!existing && !intent) {
       const claimed = claims?.subjects.get(step.id)?.statement?.text;
       if (claimed) {
-        intent = claimed;
+        intent = { text: claimed };
         adopted.push({ id: step.id, text: claimed });
       }
     }

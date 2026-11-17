@@ -7,6 +7,8 @@ import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { load, queries, type FindingAnswer, type Snapshot } from "core";
 import { directorySource } from "core/node";
+import { requirements } from "../app/requirements.ts";
+import { readDraft, UsageError } from "./draft-file.ts";
 import { createServer as createMcpServer } from "./mcp.ts";
 import { serve } from "./serve.ts";
 
@@ -16,6 +18,7 @@ Looking at a product:
   view                      Open the product in the visualizer. It reloads as the files change.
   check                     Schema errors and lints. Exits 1 on any error.
   diff [base]               What a change to the product misses, against a git ref (default origin/master).
+  requirements <draft>      A draft as a requirements document, for people and for agents to build from.
 
 Asking about a product (JSON answers, RFC 0007):
   states                    The state of every subject, row, invariant and link in --build.
@@ -34,7 +37,7 @@ Options:
   --code <folder>      For view: the product's code, to show what no claim describes yet.
   --json               For check: print findings as JSON.`;
 
-export class UsageError extends Error {}
+export { UsageError };
 
 export async function run(argv: string[], print: (text: string) => void): Promise<number> {
   const { positionals, values } = parseArgs({
@@ -102,6 +105,10 @@ export async function run(argv: string[], print: (text: string) => void): Promis
           ? `Nothing missed against ${base}.`
           : [`Against ${base}:`, ...findings.map(format)].join("\n"),
       );
+      return 0;
+    }
+    case "requirements": {
+      print(requirements(snapshot, readDraft(folder, rest[0]), build));
       return 0;
     }
     case "states":

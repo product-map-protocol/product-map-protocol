@@ -24,6 +24,7 @@ test("every tool is listed, read-only", async () => {
     "describe",
     "downstream",
     "flags",
+    "requirements",
     "search",
     "states",
     "validate",
