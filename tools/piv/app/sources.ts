@@ -48,6 +48,7 @@ export interface DraftStore {
   list(): Promise<Record<string, string>>;
   save(name: string, text: string): Promise<void>;
   remove(name: string): Promise<void>;
+  confirm(confirmation: unknown): Promise<string | undefined>;
 }
 
 export async function servedDrafts(): Promise<DraftStore | undefined> {
@@ -65,6 +66,10 @@ export async function servedDrafts(): Promise<DraftStore | undefined> {
     },
     remove: async (name) => {
       await fetch(`/@product/drafts/${name}`, { method: "DELETE" });
+    },
+    confirm: async (confirmation) => {
+      const response = await fetch("/@product/confirm", { method: "POST", body: JSON.stringify(confirmation) });
+      return response.ok ? undefined : await response.text();
     },
   };
 }

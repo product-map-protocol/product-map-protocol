@@ -20,6 +20,8 @@ import { Missing } from "./Missing.tsx";
 import { DraftBar, slug } from "./DraftBar.tsx";
 import { DraftTools } from "./DraftTools.tsx";
 import { CompareDrafts } from "./CompareDrafts.tsx";
+import { ConfirmClaim } from "./ConfirmClaim.tsx";
+import { planConfirmation } from "./confirming.ts";
 import { applyDraft, draftToYaml, editStep, parseDraft, removeLink, type Draft } from "./drafts.ts";
 import { exampleSource, folderSource, servedCode, servedDrafts, servedSource, type DraftStore } from "./sources.ts";
 
@@ -310,6 +312,17 @@ export function App() {
             }}
             onSelect={setSelected}
             onCompare={Object.keys(drafts).length > 1 ? () => setView("compare") : undefined}
+            plan={active ? planConfirmation(snapshot, active, build) : undefined}
+            onConfirm={async () => {
+              if (!active) return undefined;
+              const { subjects, bump } = planConfirmation(snapshot, active, build);
+              const problem = await store.confirm({ subjects, bump });
+              if (problem) return problem;
+              await store.remove(active.name);
+              setDrafts(({ [active.name]: _, ...rest }) => rest);
+              setActiveName(undefined);
+              return undefined;
+            }}
           />
         )}
         {journey && selected && (
@@ -392,6 +405,41 @@ export function App() {
             onIntent={(text) => save(editStep(active, selected, (step) => (step.intent = text)))}
           />
         )}
+        {subject &&
+          store &&
+          !active &&
+          !snapshot.spec?.subjects.get(subject.id)?.intent &&
+          (() => {
+            const claim = subject.claims.find((each) => each.build === build)?.statement?.text;
+            const claimed = subject.linksOut.filter((link) => link.records.includes("claimed"));
+            return claim ? (
+              <ConfirmClaim
+                key={subject.id}
+                claim={claim}
+                linkCount={claimed.length}
+                onConfirm={(withLinks) =>
+                  store.confirm({
+                    subjects: [
+                      {
+                        id: subject.id,
+                        intent: claim,
+                        ...(withLinks &&
+                          claimed.length > 0 && {
+                            links: claimed.map(({ from, kind, to, within }) => ({
+                              from,
+                              kind,
+                              to,
+                              ...(within && { within }),
+                            })),
+                          }),
+                      },
+                    ],
+                    bump: "minor",
+                  })
+                }
+              />
+            ) : null;
+          })()}
         {subject ? (
           <Details
             view={subject}

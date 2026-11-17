@@ -1,5 +1,7 @@
 import type { Finding, Id } from "core";
 import { useState } from "react";
+import type { Plan } from "./confirming.ts";
+import { ConfirmPanel } from "./ConfirmPanel.tsx";
 import type { Draft } from "./drafts.ts";
 import { fullTitle } from "./model.ts";
 
@@ -14,6 +16,8 @@ interface Props {
   onLink: (finding: Finding) => void;
   onSelect: (id: Id) => void;
   onCompare?: (() => void) | undefined;
+  plan: Plan | undefined;
+  onConfirm: () => Promise<string | undefined>;
 }
 
 const slug = (title: string) =>
@@ -33,7 +37,11 @@ export function DraftBar({
   onLink,
   onSelect,
   onCompare,
+  plan,
+  onConfirm,
 }: Props) {
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string>();
   const [naming, setNaming] = useState(false);
   const [title, setTitle] = useState("");
   const missed = flags.filter((flag) => flag.code === "unlinked-downstream-effect");
@@ -82,6 +90,11 @@ export function DraftBar({
           </button>
         )}
         {active && (
+          <button type="button" className="button small" onClick={() => setConfirming(true)}>
+            Confirm draft
+          </button>
+        )}
+        {active && (
           <button type="button" className="button small" onClick={onDelete}>
             Delete draft
           </button>
@@ -92,6 +105,21 @@ export function DraftBar({
           </button>
         )}
       </div>
+      {active && confirming && plan && (
+        <ConfirmPanel
+          plan={plan}
+          error={error}
+          onConfirm={async () => {
+            const problem = await onConfirm();
+            setError(problem);
+            if (!problem) setConfirming(false);
+          }}
+          onCancel={() => {
+            setConfirming(false);
+            setError(undefined);
+          }}
+        />
+      )}
       {active && stale && (
         <p className="warning">This draft was made against an older version of the spec. Check its steps still fit.</p>
       )}

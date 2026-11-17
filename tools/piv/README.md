@@ -58,6 +58,15 @@ removes links. It's not part of the standard and nothing else reads it.
 - **Compare drafts** puts several drafts of the same idea side by side: what
   comes before and after the new steps, what reaches them, and how much they
   leave unaccounted for.
+- **Confirm draft** writes the draft into the spec as intents. It says first
+  what it will write, including any step whose claim it confirms as its intent
+  (a step in the spec needs one), and any link only the code has, which the
+  spec can't remove. The spec's version goes up: a minor version for
+  additions, a major one for changes or removals. Comments and layout in the
+  spec files are kept, and nothing is written if it would make the product
+  invalid.
+- On a step the build claims but nobody has intended, **Confirm as intended**
+  makes the claim its intent, optionally with its links.
 - **What's missing** shows how complete the product's description is. With
   `--code <folder>`, it also lists the code no claim describes yet.
 

@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join, relative, sep } from "node:path";
 import type { Plugin } from "vite";
+import { confirm } from "./confirm.ts";
 
 const FILE = /\.(spec|claims|observations)\.ya?ml$/;
 
@@ -10,6 +11,7 @@ export const PRODUCT_ENDPOINT = "/@product";
 export const EVENTS_ENDPOINT = "/@product/events";
 export const CODE_ENDPOINT = "/@product/code";
 export const DRAFTS_ENDPOINT = "/@product/drafts";
+export const CONFIRM_ENDPOINT = "/@product/confirm";
 const DRAFT_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 async function readDrafts(folder: string): Promise<Record<string, string>> {
@@ -86,6 +88,16 @@ export function productHandler(
       response.write(": connected\n\n");
       listeners.add(response);
       request.on("close", () => listeners.delete(response));
+      return true;
+    }
+    if (path === CONFIRM_ENDPOINT && request.method === "POST") {
+      try {
+        await confirm(root, JSON.parse(await body(request)));
+        response.writeHead(204).end();
+      } catch (error) {
+        response.writeHead(422, { "Content-Type": "text/plain; charset=utf-8" });
+        response.end(error instanceof Error ? error.message : String(error));
+      }
       return true;
     }
     if (path === DRAFTS_ENDPOINT || path.startsWith(`${DRAFTS_ENDPOINT}/`)) {
