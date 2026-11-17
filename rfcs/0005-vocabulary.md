@@ -1,6 +1,6 @@
 # RFC 0005: Vocabulary — terms, field names, file extensions and schema IDs
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Authors:** Project maintainers
 - **Created:** 2026-11-11
 - **Requires:** [RFC 0001](0001-foundation.md), [RFC 0002](0002-spec-and-claims-format.md), [RFC 0003](0003-observations-and-verification.md)

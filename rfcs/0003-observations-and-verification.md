@@ -1,6 +1,6 @@
 # RFC 0003: Observations and verification
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Authors:** Project maintainers
 - **Created:** 2026-11-11 — split out of RFC 0001
 - **Requires:** [RFC 0001](0001-foundation.md); the ID scheme from [RFC 0002](0002-spec-and-claims-format.md)

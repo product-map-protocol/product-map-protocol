@@ -1,6 +1,6 @@
 # RFC 0007: Queries
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Authors:** Project maintainers
 - **Created:** 2026-11-17
 - **Requires:** [RFC 0005](0005-vocabulary.md), [RFC 0006](0006-links-and-effects.md)

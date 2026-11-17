@@ -1,6 +1,6 @@
 # RFC 0002: Spec and claims format
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Authors:** Project maintainers
 - **Created:** 2026-11-11 — split out of RFC 0001
 - **Requires:** [RFC 0001](0001-foundation.md)

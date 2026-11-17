@@ -1,6 +1,6 @@
 # RFC 0006: Links and effects
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Authors:** Project maintainers
 - **Created:** 2026-11-17
 - **Requires:** [RFC 0001](0001-foundation.md), [RFC 0003](0003-observations-and-verification.md), [RFC 0005](0005-vocabulary.md)
