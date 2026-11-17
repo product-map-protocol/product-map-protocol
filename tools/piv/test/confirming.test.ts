@@ -51,3 +51,8 @@ test("removing an intended link is a major change; a link only the code has is k
   ]);
   expect(plan.kept).toEqual([{ from: "checkout/confirmation", kind: "triggers", to: "notifications/booking-email" }]);
 });
+
+test("a new step without an intent can't be confirmed until it has one", () => {
+  const plan = planConfirmation(snapshot, draft({ steps: [{ id: "checkout/gift-note", links: [] }] }), "rewrite");
+  expect(plan.needIntent).toEqual(["checkout/gift-note"]);
+});

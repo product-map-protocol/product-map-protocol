@@ -13,6 +13,14 @@
   --unverified: #7c8794;
   --wanted: #7c8794;
   --unconstrained: #9aa5ae;
+  --j0: #2a9d8f;
+  --j1: #e07a5f;
+  --j2: #6a7fdb;
+  --j3: #d4a017;
+  --j4: #c45a9a;
+  --j5: #4c9a2a;
+  --j6: #8d6e63;
+  --j7: #3f8fc5;
   --step: 15px;
   color-scheme: light;
 }
@@ -33,6 +41,14 @@
     --unverified: #8e9ba6;
     --wanted: #8e9ba6;
     --unconstrained: #6f7d87;
+    --j0: #4fc1b2;
+    --j1: #f29a80;
+    --j2: #93a3f0;
+    --j3: #e8c04a;
+    --j4: #e083ba;
+    --j5: #79c25a;
+    --j6: #b59a8f;
+    --j7: #6cb3e6;
     color-scheme: dark;
   }
 }
@@ -864,4 +880,134 @@ ul {
 .confirm-panel ul {
   display: grid;
   gap: 0.25rem;
+}
+
+/* Journey colours: a fill tint, so state keeps the dot and outline */
+
+.journey-0 {
+  --journey: var(--j0);
+}
+.journey-1 {
+  --journey: var(--j1);
+}
+.journey-2 {
+  --journey: var(--j2);
+}
+.journey-3 {
+  --journey: var(--j3);
+}
+.journey-4 {
+  --journey: var(--j4);
+}
+.journey-5 {
+  --journey: var(--j5);
+}
+.journey-6 {
+  --journey: var(--j6);
+}
+.journey-7 {
+  --journey: var(--j7);
+}
+
+.node.journey rect {
+  fill: color-mix(in oklab, var(--journey) 22%, var(--surface));
+}
+
+.journey-item {
+  align-items: center;
+}
+
+.journey-item .journey-name {
+  flex: 1;
+}
+
+.swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 3px;
+  background: var(--journey);
+  flex: none;
+}
+
+.journey-strip button {
+  border-color: color-mix(in oklab, var(--journey) 60%, var(--line));
+  background: color-mix(in oklab, var(--journey) 14%, var(--surface));
+}
+
+.journey-strip button[aria-current="step"] {
+  border-color: var(--journey);
+  background: var(--journey);
+  color: #fff;
+}
+
+/* Adding blocks on the map */
+
+.plus {
+  cursor: pointer;
+}
+
+.plus circle {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.plus path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.plus:hover circle,
+.plus:focus-visible circle {
+  fill: var(--ink);
+}
+
+.plus:hover path,
+.plus:focus-visible path {
+  stroke: var(--ground);
+}
+
+.plus:focus-visible {
+  outline: none;
+}
+
+.block-form {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.block-form input,
+.block-form textarea,
+.block-form select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ground);
+  font: inherit;
+  color: inherit;
+}
+
+.block-form textarea {
+  min-height: 3.2rem;
+  resize: none;
+}
+
+.block-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.block-row label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
 }

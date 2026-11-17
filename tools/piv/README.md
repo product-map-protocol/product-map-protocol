@@ -38,6 +38,12 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 - **Its flow** lays out the chain of steps the selected subject is part of,
   in the order they lead to each other, wherever they sit in the tree.
   Effects that land outside the chain get a column of their own.
+- Selecting an area, such as one with steps under it but no links of its own,
+  shows the whole area: its parts, the steps between them, and what they set
+  off outside it.
+- Each journey has a colour, shown as a tint on its steps everywhere, a swatch
+  in the journeys list, and on the journey strip. The dot and outline keep
+  showing state.
 - Colours show each subject's and link's state in the chosen build. A red
   dotted link was seen happening but nobody recorded it.
 - The address bar keeps the subject, view and build, so a view can be shared.
@@ -48,6 +54,10 @@ With `piv view`, the visualizer can draft changes. A draft is a file in the
 product's `drafts/` folder that adds steps, changes intents, and adds or
 removes links. It's not part of the standard and nothing else reads it.
 
+- The quickest way in is on the map: select a step and use **+** to add the
+  next step, or something it sets off. Name it, say what happens, choose how
+  it connects and which area it belongs to. If no draft is open, the first
+  block starts one.
 - Choose **New draft** and name what you're trying out. Select a step, then
   **Add a step after this** (optionally slotting it in before the next step),
   **Link to another part**, or **Write its intent**. Links can be removed in

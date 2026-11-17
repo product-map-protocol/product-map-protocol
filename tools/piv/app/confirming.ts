@@ -7,6 +7,7 @@ export interface Plan {
   bump: "minor" | "major";
   adopted: { id: Id; text: string }[];
   kept: Link[];
+  needIntent: Id[];
 }
 
 const sameLink = (a: Link, b: Link) => a.from === b.from && a.kind === b.kind && a.to === b.to;
@@ -16,6 +17,7 @@ export function planConfirmation(snapshot: Snapshot, draft: Draft, build: Id | u
   const claims = build ? snapshot.builds.get(build)?.claims : undefined;
   const subjects = new Map<Id, ConfirmedSubject>();
   const adopted: Plan["adopted"] = [];
+  const needIntent: Id[] = [];
   let major = false;
 
   for (const step of draft.steps) {
@@ -29,6 +31,7 @@ export function planConfirmation(snapshot: Snapshot, draft: Draft, build: Id | u
         adopted.push({ id: step.id, text: claimed });
       }
     }
+    if (!existing && !intent) needIntent.push(step.id);
     subjects.set(step.id, {
       id: step.id,
       ...(intent && { intent }),
@@ -47,5 +50,5 @@ export function planConfirmation(snapshot: Snapshot, draft: Draft, build: Id | u
     entry.removeLinks = [...(entry.removeLinks ?? []), link];
     subjects.set(link.from, entry);
   }
-  return { subjects: [...subjects.values()], bump: major ? "major" : "minor", adopted, kept };
+  return { subjects: [...subjects.values()], bump: major ? "major" : "minor", adopted, kept, needIntent };
 }

@@ -57,9 +57,20 @@ export function ConfirmPanel({ plan, error, onConfirm, onCancel }: Props) {
           </ul>
         </>
       )}
+      {plan.needIntent.length > 0 && (
+        <p className="warning">
+          Say what happens first: {plan.needIntent.map(fullTitle).join(", ")}{" "}
+          {plan.needIntent.length === 1 ? "has" : "have"} no intent yet. Select it and choose Write its intent.
+        </p>
+      )}
       {error && <p className="warning">{error}</p>}
       <div className="draft-row">
-        <button type="button" className="button primary small" onClick={onConfirm}>
+        <button
+          type="button"
+          className="button primary small"
+          onClick={onConfirm}
+          disabled={plan.needIntent.length > 0}
+        >
           Confirm as intended
         </button>
         <button type="button" className="button small" onClick={onCancel}>

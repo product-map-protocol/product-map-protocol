@@ -1,10 +1,11 @@
 import type { GraphLink, Id, State } from "core";
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import { RING, type Layout, type Placed } from "./layout.ts";
-import { title } from "./model.ts";
+import { fullTitle, title } from "./model.ts";
 
 const NODE_W = 188;
 const NODE_H = 58;
+export const JOURNEY_COLOURS = 8;
 
 interface Props {
   layout: Layout;
@@ -14,10 +15,38 @@ interface Props {
   linkStateOf: (link: GraphLink) => State | undefined;
   isEffect: (kind: string) => boolean;
   onSelect: (id: Id) => void;
+  journeyOf?: (id: Id) => number | undefined;
+  adding?: Adding | undefined;
 }
 
-export function Canvas({ layout, selected, stateOf, marked, linkStateOf, isEffect, onSelect }: Props) {
+export interface NewBlock {
+  name: string;
+  statement: string;
+  kind: string;
+  area: Id | undefined;
+}
+
+export interface Adding {
+  kinds: string[];
+  areas: Id[];
+  defaultArea: (from: Id, effect: boolean) => Id | undefined;
+  onAdd: (from: Id, block: NewBlock) => void;
+}
+
+export function Canvas({
+  layout,
+  selected,
+  stateOf,
+  marked,
+  linkStateOf,
+  isEffect,
+  onSelect,
+  journeyOf,
+  adding,
+}: Props) {
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  const [form, setForm] = useState<{ effect: boolean } | undefined>();
+  useEffect(() => setForm(undefined), [selected]);
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
 
@@ -35,7 +64,7 @@ export function Canvas({ layout, selected, stateOf, marked, linkStateOf, isEffec
     setView({ ...view, k });
   };
   const onPointerDown = (event: PointerEvent) => {
-    if ((event.target as Element).closest(".node")) return;
+    if ((event.target as Element).closest(".node, .adder")) return;
     drag.current = { x: event.clientX - view.x, y: event.clientY - view.y };
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
   };
@@ -96,9 +125,19 @@ export function Canvas({ layout, selected, stateOf, marked, linkStateOf, isEffec
             state={stateOf(node.id)}
             selected={node.id === selected}
             marked={marked?.has(node.id) ?? false}
+            journey={journeyOf?.(node.id)}
             onSelect={() => onSelect(node.id)}
           />
         ))}
+        {adding && at.get(selected) && (
+          <Adder
+            node={at.get(selected)!}
+            adding={adding}
+            form={form}
+            onOpen={(effect) => setForm({ effect })}
+            onClose={() => setForm(undefined)}
+          />
+        )}
       </g>
     </svg>
   );
@@ -109,12 +148,14 @@ function Node({
   state,
   selected,
   marked,
+  journey,
   onSelect,
 }: {
   node: Placed;
   state: State | undefined;
   selected: boolean;
   marked: boolean;
+  journey: number | undefined;
   onSelect: () => void;
 }) {
   const parent = node.id.includes("/") ? node.id.slice(0, node.id.lastIndexOf("/")) : "";
@@ -125,6 +166,7 @@ function Node({
         state ? `state-${state}` : "state-none",
         selected && "selected",
         marked && "marked",
+        journey !== undefined && `journey journey-${journey % JOURNEY_COLOURS}`,
         node.outside && "outside",
       ]
         .filter(Boolean)
@@ -178,4 +220,134 @@ function boundary(node: Placed, toward: Placed): { x: number; y: number } {
 
 function clip(text: string, length: number): string {
   return text.length > length ? `${text.slice(0, length - 1)}…` : text;
+}
+
+function Adder({
+  node,
+  adding,
+  form,
+  onOpen,
+  onClose,
+}: {
+  node: Placed;
+  adding: Adding;
+  form: { effect: boolean } | undefined;
+  onOpen: (effect: boolean) => void;
+  onClose: () => void;
+}) {
+  const right = { x: node.x + NODE_W / 2 + 22, y: node.y };
+  const below = { x: node.x, y: node.y + NODE_H / 2 + 22 };
+  return (
+    <g className="adder">
+      {!form && (
+        <>
+          <PlusButton at={right} label={`Add a step after ${fullTitle(node.id)}`} onClick={() => onOpen(false)} />
+          <PlusButton at={below} label={`Add something ${fullTitle(node.id)} sets off`} onClick={() => onOpen(true)} />
+        </>
+      )}
+      {form && (
+        <foreignObject
+          x={form.effect ? below.x - 150 : right.x - 12}
+          y={form.effect ? below.y - 10 : right.y - 120}
+          width={300}
+          height={260}
+        >
+          <BlockForm from={node.id} effect={form.effect} adding={adding} onClose={onClose} />
+        </foreignObject>
+      )}
+    </g>
+  );
+}
+
+function PlusButton({ at, label, onClick }: { at: { x: number; y: number }; label: string; onClick: () => void }) {
+  return (
+    <g
+      className="plus"
+      transform={`translate(${at.x} ${at.y})`}
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      onClick={onClick}
+      onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && (event.preventDefault(), onClick())}
+    >
+      <title>{label}</title>
+      <circle r={12} />
+      <path d="M-5 0 H5 M0 -5 V5" />
+    </g>
+  );
+}
+
+function BlockForm({
+  from,
+  effect,
+  adding,
+  onClose,
+}: {
+  from: Id;
+  effect: boolean;
+  adding: Adding;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [statement, setStatement] = useState("");
+  const [kind, setKind] = useState(
+    effect ? (adding.kinds.find((each) => each === "triggers") ?? adding.kinds[0]!) : "leads-to",
+  );
+  const [area, setArea] = useState(adding.defaultArea(from, effect) ?? "");
+  return (
+    <form
+      className="block-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!name.trim()) return;
+        adding.onAdd(from, { name: name.trim(), statement: statement.trim(), kind, area: area || undefined });
+        onClose();
+      }}
+      onKeyDown={(event) => event.key === "Escape" && onClose()}
+    >
+      <input
+        autoFocus
+        placeholder={effect ? "What it sets off, e.g. Review email" : "Next step, e.g. Ask for a review"}
+        aria-label="Name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <textarea
+        placeholder="What happens, in one checkable sentence"
+        aria-label="What happens"
+        value={statement}
+        onChange={(event) => setStatement(event.target.value)}
+      />
+      <div className="block-row">
+        <label>
+          {fullTitle(from)}
+          <select aria-label="How it connects" value={kind} onChange={(event) => setKind(event.target.value)}>
+            {adding.kinds.map((each) => (
+              <option key={each}>{each}</option>
+            ))}
+          </select>
+          it
+        </label>
+      </div>
+      <label className="block-row">
+        In
+        <select aria-label="Area" value={area} onChange={(event) => setArea(event.target.value)}>
+          <option value="">Its own area</option>
+          {adding.areas.map((each) => (
+            <option key={each} value={each}>
+              {fullTitle(each)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="block-row">
+        <button type="submit" className="button primary small">
+          Add
+        </button>
+        <button type="button" className="button small" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
 }
