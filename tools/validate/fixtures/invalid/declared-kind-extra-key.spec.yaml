@@ -1,6 +1,0 @@
-# expect: is not valid under any of the given schemas
-spec: "0.1"
-link-kinds:
-  notifies:
-    meaning: A person outside the flow is told about this.
-    colour: blue

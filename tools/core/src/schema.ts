@@ -1,4 +1,4 @@
-import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
+import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import spec from "../../../schema/v0.1/spec.schema.json" with { type: "json" };
 import claims from "../../../schema/v0.1/claims.schema.json" with { type: "json" };
 import observations from "../../../schema/v0.1/observations.schema.json" with { type: "json" };
@@ -19,5 +19,14 @@ const validators: Record<FileKind, ValidateFunction> = {
 export function validate(kind: FileKind, data: unknown): string[] {
   const check = validators[kind];
   if (check(data)) return [];
-  return (check.errors ?? []).map((error) => `${error.instancePath || "(root)"}: ${error.message}`);
+  return (check.errors ?? []).filter((error) => error.keyword !== "if").map(describe);
+}
+
+function describe(error: ErrorObject): string {
+  const at = error.instancePath || "(root)";
+  const key = error.params.additionalProperty ?? error.params.unevaluatedProperty;
+  if (key !== undefined) return `${at}: unknown key '${key}'`;
+  if (error.keyword === "const") return `${at}: must be ${JSON.stringify(error.params.allowedValue)}`;
+  if (error.keyword === "propertyNames") return `${at}: '${error.params.propertyName}' isn't allowed as a key here`;
+  return `${at}: ${error.message}`;
 }

@@ -50,6 +50,15 @@ export async function load(source: Source): Promise<Snapshot> {
       });
       continue;
     }
+    if (FILE.exec(path)![1] !== kind) {
+      findings.push({
+        code: "kind-mismatch",
+        level: "error",
+        file: path,
+        message: `The first key is ${kind}, but the file name says otherwise.`,
+      });
+      continue;
+    }
     const errors = validate(kind, data);
     for (const message of errors) findings.push({ code: "schema", level: "error", file: path, message });
     if (errors.length === 0) files.set(path, { kind, data: data as Raw });

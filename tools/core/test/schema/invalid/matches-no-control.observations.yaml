@@ -1,0 +1,15 @@
+# expect: /results/0: must have required property 'negative-control'
+observations: "0.1"
+build: web
+spec-version: "1.0.0"
+verifier: {agent: example-observer}
+selection: checkout/**
+started: 2026-11-11T09:00:00Z
+finished: 2026-11-11T09:01:00Z
+results:
+  - id: checkout
+    checked: both
+    at: 2026-11-11T09:00:30Z
+    result: matches
+    evidence:
+      - text: Tickets were bought for the 10:00 slot.

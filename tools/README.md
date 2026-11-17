@@ -3,14 +3,14 @@
 | Path | Does |
 |---|---|
 | [`core/`](core/) | Loads a product's files, builds the graph of subjects and links, and works out states, flags and lints |
-| [`validate/`](validate/) | Validates files against the JSON Schemas |
+| [`cli/`](cli/) | Runs `core` from the command line, with JSON output for agents and CI |
 
-`core` is a TypeScript package. Node 24 and pnpm 11 run it with no build
-step:
+Both are TypeScript. Node 24 and pnpm 11 run them with no build step:
 
 ```sh
 cd tools
 pnpm install
 pnpm typecheck
 pnpm test
+node cli/src/main.ts validate ../examples/timed-tickets
 ```

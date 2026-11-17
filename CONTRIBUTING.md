@@ -57,11 +57,11 @@ Apache-2.0. There is no CLA and no DCO sign-off.
 ## Running validation
 
 ```sh
-pip install -r tools/validate/requirements.txt
-yamllint .
-python -m unittest discover -s tools/validate
-python tools/validate/validate.py
-(cd tools && pnpm install && pnpm format:check && pnpm typecheck && pnpm test)
+pipx run yamllint --strict .
+cd tools
+pnpm install
+pnpm format:check && pnpm typecheck && pnpm test
+node cli/src/main.ts validate ../examples/timed-tickets
 ```
 
 ## Code of Conduct

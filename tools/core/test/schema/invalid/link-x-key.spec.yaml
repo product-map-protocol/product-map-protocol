@@ -1,0 +1,7 @@
+# expect: 'x-colour' isn't allowed as a key here
+spec: "0.1"
+subjects:
+  - id: checkout/pay
+    intent: The visitor pays the total.
+    links:
+      - x-colour: red

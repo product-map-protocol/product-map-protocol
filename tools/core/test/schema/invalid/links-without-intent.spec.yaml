@@ -1,0 +1,7 @@
+# expect: must have property intent when property links is present
+spec: "0.1"
+subjects:
+  - id: checkout/pay
+    retired: true
+    links:
+      - leads-to: checkout/confirmation

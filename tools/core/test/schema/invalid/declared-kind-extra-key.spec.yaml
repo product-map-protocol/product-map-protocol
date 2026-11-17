@@ -1,0 +1,6 @@
+# expect: unknown key 'colour'
+spec: "0.1"
+link-kinds:
+  notifies:
+    meaning: A person outside the flow is told about this.
+    colour: blue

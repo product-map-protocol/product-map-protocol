@@ -1,0 +1,5 @@
+# expect: must have required property 'intent'
+spec: "0.1"
+subjects:
+  - id: checkout
+    tags: [core]

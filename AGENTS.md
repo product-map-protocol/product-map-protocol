@@ -71,9 +71,9 @@ model, schema or governance start as an RFC.
 ## Validation
 
 ```sh
-pip install -r tools/validate/requirements.txt
-yamllint .
-python -m unittest discover -s tools/validate
-python tools/validate/validate.py
-(cd tools && pnpm install && pnpm format:check && pnpm typecheck && pnpm test)
+pipx run yamllint --strict .
+cd tools
+pnpm install
+pnpm format:check && pnpm typecheck && pnpm test
+node cli/src/main.ts validate ../examples/timed-tickets
 ```

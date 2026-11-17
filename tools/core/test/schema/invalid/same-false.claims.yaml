@@ -1,0 +1,7 @@
+# expect: /same-as-intent: must be true
+claims: "0.1"
+build: web
+spec-version: "1.0.0"
+subjects:
+  - id: checkout
+    same-as-intent: false

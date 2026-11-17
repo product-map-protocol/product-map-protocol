@@ -1,7 +1,0 @@
-# expect: 'intent' is a dependency of 'links'
-spec: "0.1"
-subjects:
-  - id: checkout/pay
-    retired: true
-    links:
-      - leads-to: checkout/confirmation

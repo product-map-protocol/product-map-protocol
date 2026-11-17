@@ -1,0 +1,6 @@
+# expect: unknown key 'parent'
+spec: "0.1"
+subjects:
+  - id: checkout/full-slot
+    parent: checkout
+    intent: You can't buy a ticket for a full slot.

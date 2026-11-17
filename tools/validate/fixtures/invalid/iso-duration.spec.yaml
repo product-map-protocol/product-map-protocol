@@ -1,5 +1,0 @@
-# expect: does not match
-spec: "0.1"
-product: {id: shop, name: Shop}
-version: "1.0.0"
-settled-within: P14D

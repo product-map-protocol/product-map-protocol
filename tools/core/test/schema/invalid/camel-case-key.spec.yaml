@@ -1,0 +1,6 @@
+# expect: unknown key 'appliesTo'
+spec: "0.1"
+invariants:
+  - id: never-oversell
+    appliesTo: [checkout/**]
+    intent: Tickets sold never exceed capacity.

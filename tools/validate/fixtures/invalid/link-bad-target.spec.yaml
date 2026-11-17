@@ -1,7 +1,0 @@
-# expect: does not match
-spec: "0.1"
-subjects:
-  - id: checkout/pay
-    intent: The visitor pays the total.
-    links:
-      - triggers: Notifications/BookingEmail

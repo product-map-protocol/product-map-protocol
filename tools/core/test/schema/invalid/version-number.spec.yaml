@@ -1,0 +1,2 @@
+# expect: /spec: must be "0.1"
+spec: 0.1

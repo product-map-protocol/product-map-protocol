@@ -1,0 +1,7 @@
+# expect: must NOT have fewer than 2 properties
+spec: "0.1"
+subjects:
+  - id: checkout/pay
+    intent: The visitor pays the total.
+    links:
+      - within: 5 minutes

@@ -38,7 +38,7 @@ That gives autocomplete, field descriptions and inline errors.
 ## What the schemas don't check
 
 These rules need more than one file, or more than structure, so the schemas
-can't express them:
+can't express them. [`tools/core`](../../tools/core/) checks them:
 
 - every prefix of a subject ID is itself a subject;
 - IDs, terms and tags are unique across all spec files, and only declared

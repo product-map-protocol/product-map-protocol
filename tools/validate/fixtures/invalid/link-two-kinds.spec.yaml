@@ -1,8 +1,0 @@
-# expect: has too many properties
-spec: "0.1"
-subjects:
-  - id: checkout/pay
-    intent: The visitor pays the total.
-    links:
-      - leads-to: checkout/confirmation
-        triggers: notifications/booking-email

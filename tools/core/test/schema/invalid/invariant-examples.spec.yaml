@@ -1,0 +1,10 @@
+# expect: /invariants/0/intent: must NOT be valid
+spec: "0.1"
+invariants:
+  - id: refund-cap
+    applies-to: [checkout/**]
+    intent:
+      text: A refund by {method} never exceeds what was paid.
+      examples:
+        - id: card
+          method: card

@@ -1,0 +1,8 @@
+# expect: /subjects/0: must match exactly one schema in oneOf
+claims: "0.1"
+build: web
+spec-version: "1.0.0"
+subjects:
+  - id: checkout
+    claim: A visitor can buy tickets.
+    same-as-intent: true

@@ -1,0 +1,4 @@
+# expect: 'triggers' isn't allowed as a key here
+spec: "0.1"
+link-kinds:
+  triggers: When this happens, that happens too.

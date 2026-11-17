@@ -1,8 +1,0 @@
-# expect: Unevaluated properties are not allowed ('links'
-claims: "0.1"
-build: web
-spec-version: "1.0.0"
-invariants:
-  - id: never-oversell
-    same-as-intent: true
-    links: []

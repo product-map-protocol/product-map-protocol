@@ -1,0 +1,4 @@
+# expect: must have required property 'settled-within'
+spec: "0.1"
+product: {id: shop, name: Shop}
+version: "1.0.0"

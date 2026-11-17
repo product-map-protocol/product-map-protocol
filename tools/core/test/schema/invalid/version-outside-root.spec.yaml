@@ -1,0 +1,3 @@
+# expect: (root): must NOT be valid
+spec: "0.1"
+version: "1.0.0"

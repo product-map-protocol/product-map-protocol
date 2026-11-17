@@ -1,3 +1,0 @@
-# expect: 'spec-version' is a required property
-claims: "0.1"
-build: web

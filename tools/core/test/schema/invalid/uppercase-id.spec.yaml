@@ -1,0 +1,5 @@
+# expect: /subjects/0/id: must match pattern
+spec: "0.1"
+subjects:
+  - id: Checkout/fullSlot
+    intent: You can't buy a ticket for a full slot.

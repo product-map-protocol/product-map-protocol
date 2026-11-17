@@ -1,0 +1,8 @@
+# expect: must NOT have more than 1 properties
+spec: "0.1"
+subjects:
+  - id: checkout/pay
+    intent: The visitor pays the total.
+    links:
+      - leads-to: checkout/confirmation
+        triggers: notifications/booking-email
