@@ -57,6 +57,11 @@ A change compares two snapshots: two versions of the spec, or two versions of
 one build's claims set. A subject is **touched** when the change adds it, or
 alters its statement or its links.
 
+Downstream is traced as the [model](model.md#links) defines it. Given a build,
+a spec change is traced through that build's claimed links as well as the
+intended ones, so planning a step in a product whose links are only claimed
+still shows what the step comes before.
+
 | Code | Level | Raised when |
 |---|---|---|
 | `unlinked-downstream-effect` | warning | A touched subject has an effect downstream that it doesn't link to itself, and that the change makes relevant |
