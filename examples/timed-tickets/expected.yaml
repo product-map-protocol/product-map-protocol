@@ -1,0 +1,86 @@
+as-of: 2026-11-17T12:00:00Z
+builds:
+  legacy-web:
+    states:
+      checkout: unverified
+      checkout/choose-slot: unverified
+      checkout/full-slot: unverified
+      checkout/full-slot/feedback: improvement
+      checkout/pay: settled
+      checkout/confirmation: settled
+      bookings: unverified
+      bookings/cancel: settled
+      payments: unverified
+      payments/refund#card: stale-claim
+      payments/refund#voucher: mismatch
+      loyalty: unverified
+      loyalty/points: mismatch
+      slots: unverified
+      slots/capacity: unverified
+      waitlist: unverified
+      waitlist/offer: unverified
+      notifications: unverified
+      notifications/booking-email: unverified
+      notifications/cancellation-email: bug
+      notifications/waitlist-email: unverified
+      never-oversell: unverified
+    links:
+      - {from: checkout/choose-slot, leads-to: checkout/pay, state: unverified}
+      - {from: checkout/pay, requires: checkout/choose-slot, state: unverified}
+      - {from: checkout/pay, leads-to: checkout/confirmation, state: unverified}
+      - {from: checkout/pay, triggers: notifications/booking-email, state: settled}
+      - {from: checkout/pay, changes: slots/capacity, state: settled}
+      - {from: checkout/pay, changes: loyalty/points, state: settled}
+      - {from: bookings/cancel, triggers: payments/refund, state: unverified}
+      - {from: bookings/cancel, triggers: notifications/cancellation-email, state: settled}
+      - {from: bookings/cancel, changes: slots/capacity, state: settled}
+      - {from: bookings/cancel, changes: loyalty/points, state: improvement}
+      - {from: slots/capacity, triggers: waitlist/offer, state: unverified}
+      - {from: waitlist/offer, triggers: notifications/waitlist-email, state: unverified}
+      - {from: waitlist/offer, leads-to: checkout/pay, state: unverified}
+    flags:
+      - {code: link-mismatch, level: warning, from: bookings/cancel, changes: loyalty/points}
+  rewrite:
+    states:
+      checkout: unverified
+      checkout/choose-slot: unverified
+      checkout/full-slot: unverified
+      checkout/full-slot/feedback: settled
+      checkout/pay: settled
+      checkout/pay/saved-cards: unconstrained
+      checkout/confirmation: settled
+      bookings: wanted-not-built
+      bookings/cancel: wanted-not-built
+      payments: wanted-not-built
+      payments/refund#card: wanted-not-built
+      payments/refund#voucher: wanted-not-built
+      loyalty: unverified
+      loyalty/points: unverified
+      slots: unverified
+      slots/capacity: unverified
+      waitlist: wanted-not-built
+      waitlist/offer: wanted-not-built
+      notifications: unverified
+      notifications/booking-email: unverified
+      notifications/cancellation-email: wanted-not-built
+      notifications/waitlist-email: wanted-not-built
+      never-oversell: wanted-not-built
+    links:
+      - {from: checkout/choose-slot, leads-to: checkout/pay, state: unverified}
+      - {from: checkout/pay, requires: checkout/choose-slot, state: unverified}
+      - {from: checkout/pay, leads-to: checkout/confirmation, state: unverified}
+      - {from: checkout/pay, triggers: notifications/booking-email, state: settled}
+      - {from: checkout/pay, changes: slots/capacity, state: settled}
+      - {from: checkout/pay, changes: loyalty/points, state: settled}
+      - {from: bookings/cancel, triggers: payments/refund, state: wanted-not-built}
+      - {from: bookings/cancel, triggers: notifications/cancellation-email, state: wanted-not-built}
+      - {from: bookings/cancel, changes: slots/capacity, state: wanted-not-built}
+      - {from: bookings/cancel, changes: loyalty/points, state: wanted-not-built}
+      - {from: slots/capacity, triggers: waitlist/offer, state: wanted-not-built}
+      - {from: waitlist/offer, triggers: notifications/waitlist-email, state: wanted-not-built}
+      - {from: waitlist/offer, leads-to: checkout/pay, state: wanted-not-built}
+    flags:
+      - code: unrecorded-link
+        level: warning
+        from: checkout/confirmation
+        triggers: notifications/booking-email

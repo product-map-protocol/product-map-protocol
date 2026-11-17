@@ -1,0 +1,25 @@
+spec: "0.1"
+subjects:
+  - id: checkout
+    intent: A visitor can buy tickets for a chosen slot.
+  - id: checkout/choose-slot
+    intent: The visitor picks a slot that still has tickets left.
+    links:
+      - leads-to: checkout/pay
+  - id: checkout/full-slot
+    intent: You can't buy a ticket for a full slot.
+    tags: [release-blocker]
+  - id: checkout/full-slot/feedback
+    intent: When a slot is full, 'Buy' is disabled and 'Sold out' is shown.
+  - id: checkout/pay
+    intent: The visitor pays the total for the chosen tickets.
+    side-effects: [Charges the visitor's card.]
+    links:
+      - requires: checkout/choose-slot
+      - leads-to: checkout/confirmation
+      - triggers: notifications/booking-email
+        within: 5 minutes
+      - changes: slots/capacity
+      - changes: loyalty/points
+  - id: checkout/confirmation
+    intent: After paying, the visitor sees their booking reference and slot time.

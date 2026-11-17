@@ -1,0 +1,41 @@
+claims: "0.1"
+build: rewrite
+spec-version: "1.0.0"
+subjects:
+  - id: checkout
+    same-as-intent: true
+  - id: checkout/choose-slot
+    same-as-intent: true
+    links:
+      - leads-to: checkout/pay
+  - id: checkout/full-slot
+    same-as-intent: true
+  - id: checkout/full-slot/feedback
+    same-as-intent: true
+  - id: checkout/pay
+    same-as-intent: true
+    links:
+      - requires: checkout/choose-slot
+      - leads-to: checkout/confirmation
+      - triggers: notifications/booking-email
+        within: 5 minutes
+      - changes: slots/capacity
+      - changes: loyalty/points
+  - id: checkout/pay/saved-cards
+    claim: A returning visitor can pay with a card saved on an earlier booking.
+    source: found in the rewrite's checkout
+  - id: checkout/confirmation
+    same-as-intent: true
+    links: []
+  - id: slots
+    same-as-intent: true
+  - id: slots/capacity
+    same-as-intent: true
+  - id: loyalty
+    same-as-intent: true
+  - id: loyalty/points
+    same-as-intent: true
+  - id: notifications
+    same-as-intent: true
+  - id: notifications/booking-email
+    same-as-intent: true

@@ -1,0 +1,80 @@
+claims: "0.1"
+build: legacy-web
+spec-version: "1.0.0"
+subjects:
+  - id: checkout
+    same-as-intent: true
+  - id: checkout/choose-slot
+    same-as-intent: true
+    links:
+      - leads-to: checkout/pay
+  - id: checkout/full-slot
+    same-as-intent: true
+  - id: checkout/full-slot/feedback
+    claim: When a slot is full, 'Buy' is hidden.
+    source: observed on the legacy site
+  - id: checkout/pay
+    same-as-intent: true
+    links:
+      - requires: checkout/choose-slot
+      - leads-to: checkout/confirmation
+      - triggers: notifications/booking-email
+        within: 5 minutes
+      - changes: slots/capacity
+      - changes: loyalty/points
+  - id: checkout/confirmation
+    same-as-intent: true
+    links: []
+  - id: bookings
+    same-as-intent: true
+  - id: bookings/cancel
+    same-as-intent: true
+    links:
+      - triggers: payments/refund
+      - triggers: notifications/cancellation-email
+        within: 5 minutes
+      - changes: slots/capacity
+  - id: payments
+    same-as-intent: true
+  - id: payments/refund
+    source: read from the payment provider's settings
+    claim:
+      text: A refund for a booking paid by {method} reaches the payer as a voucher.
+      given:
+        - The booking was paid in full by {method}.
+        - The booking has been cancelled.
+      within: 3 days
+      examples:
+        - id: card
+          method: card
+        - id: voucher
+          method: voucher
+  - id: loyalty
+    same-as-intent: true
+  - id: loyalty/points
+    claim: A paid booking earns 10 points per ticket.
+  - id: slots
+    same-as-intent: true
+  - id: slots/capacity
+    same-as-intent: true
+    links:
+      - triggers: waitlist/offer
+  - id: waitlist
+    same-as-intent: true
+  - id: waitlist/offer
+    same-as-intent: true
+    links:
+      - triggers: notifications/waitlist-email
+        within: 5 minutes
+      - leads-to: checkout/pay
+  - id: notifications
+    same-as-intent: true
+  - id: notifications/booking-email
+    same-as-intent: true
+  - id: notifications/cancellation-email
+    claim: A cancellation email states the refunded amount.
+  - id: notifications/waitlist-email
+    same-as-intent: true
+invariants:
+  - id: never-oversell
+    same-as-intent: true

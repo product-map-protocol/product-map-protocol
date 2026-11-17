@@ -1,0 +1,24 @@
+spec: "0.1"
+product:
+  id: timed-tickets
+  name: Timed Tickets
+version: "1.0.0"
+settled-within: 14 days
+files:
+  - checkout.spec.yaml
+  - bookings.spec.yaml
+  - slots.spec.yaml
+  - notifications.spec.yaml
+terms:
+  slot: A fixed entry time with a capacity.
+  sold out: A slot with no tickets left to buy.
+  booking: The tickets one visitor bought for one slot, under one reference.
+  points: Loyalty credit a visitor earns on paid bookings.
+tags:
+  release-blocker: Must be settled before a release ships.
+link-kinds:
+  requires: You can't do this until that holds.
+invariants:
+  - id: never-oversell
+    applies-to: [checkout/**, slots/**]
+    intent: Tickets sold for a slot never exceed its capacity.

@@ -1,0 +1,131 @@
+observations: "0.1"
+build: legacy-web
+spec-version: "1.0.0"
+verifier:
+  agent: example-observer 0.3
+  model: example-model-2
+  configuration: staging, read-write
+selection: "**"
+started: 2026-11-16T09:00:00Z
+finished: 2026-11-16T09:40:00Z
+results:
+  - id: checkout/full-slot/feedback
+    checked: intent
+    at: 2026-11-16T09:02:00Z
+    result: does-not-match
+    evidence:
+      - text: On a full slot, 'Buy' was not on the page, so it couldn't be disabled.
+  - id: checkout/full-slot/feedback
+    checked: claim
+    at: 2026-11-16T09:02:30Z
+    result: matches
+    evidence:
+      - ref: https://ci.example.test/runs/301/screens/2
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: On a slot with tickets left, 'Buy' was shown.
+  - id: checkout/pay
+    checked: both
+    at: 2026-11-16T09:05:00Z
+    result: matches
+    evidence:
+      - ref: https://ci.example.test/runs/301/steps/7
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: A declined card left the total unpaid.
+    links:
+      - triggers: notifications/booking-email
+        result: matches
+        evidence:
+          - ref: https://mail.example.test/messages/1201
+        negative-control:
+          result: does-not-match
+          evidence:
+            - text: No booking email was sent when the card was declined.
+      - changes: slots/capacity
+        result: matches
+        evidence:
+          - text: Tickets left for the 10:00 slot went from 40 to 38.
+        negative-control:
+          result: does-not-match
+          evidence:
+            - text: Tickets left stayed at 38 when the card was declined.
+      - changes: loyalty/points
+        result: matches
+        evidence:
+          - text: The visitor's points went from 0 to 20.
+        negative-control:
+          result: does-not-match
+          evidence:
+            - text: Points stayed at 20 when the card was declined.
+  - id: checkout/confirmation
+    checked: both
+    at: 2026-11-16T09:06:00Z
+    result: matches
+    evidence:
+      - ref: https://ci.example.test/runs/301/screens/8
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: With no payment, no booking reference was shown.
+  - id: bookings/cancel
+    checked: both
+    at: 2026-11-16T09:20:00Z
+    result: matches
+    evidence:
+      - ref: https://ci.example.test/runs/301/steps/14
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: A booking for a slot 2 hours away couldn't be cancelled.
+    links:
+      - triggers: notifications/cancellation-email
+        result: matches
+        evidence:
+          - ref: https://mail.example.test/messages/1207
+        negative-control:
+          result: does-not-match
+          evidence:
+            - text: No cancellation email was sent for a booking that wasn't cancelled.
+      - changes: slots/capacity
+        result: matches
+        evidence:
+          - text: Tickets left for the 10:00 slot went from 38 to 40.
+        negative-control:
+          result: does-not-match
+          evidence:
+            - text: Tickets left stayed at 38 for a booking that wasn't cancelled.
+      - changes: loyalty/points
+        result: does-not-match
+        evidence:
+          - text: The visitor's points stayed at 20 after cancelling.
+  - id: payments/refund#card
+    checked: intent
+    at: 2026-11-16T09:30:00Z
+    result: matches
+    evidence:
+      - ref: https://payments.example.test/refunds/88
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: No refund was made for a booking that wasn't cancelled.
+  - id: payments/refund#card
+    checked: claim
+    at: 2026-11-16T09:30:30Z
+    result: does-not-match
+    evidence:
+      - ref: https://payments.example.test/refunds/88
+  - id: notifications/cancellation-email
+    checked: intent
+    at: 2026-11-16T09:35:00Z
+    result: does-not-match
+    evidence:
+      - ref: https://mail.example.test/messages/1207
+  - id: notifications/cancellation-email
+    checked: claim
+    at: 2026-11-16T09:35:30Z
+    result: does-not-match
+    evidence:
+      - text: The email said the booking was cancelled, with no amount.

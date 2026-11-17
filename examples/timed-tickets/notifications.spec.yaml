@@ -1,0 +1,10 @@
+spec: "0.1"
+subjects:
+  - id: notifications
+    intent: Visitors are told by email about changes to their bookings.
+  - id: notifications/booking-email
+    intent: A booking email states the booking reference, slot time and number of tickets.
+  - id: notifications/cancellation-email
+    intent: A cancellation email states the refunded amount and when it will arrive.
+  - id: notifications/waitlist-email
+    intent: A waitlist email states the slot time and when the offer expires.

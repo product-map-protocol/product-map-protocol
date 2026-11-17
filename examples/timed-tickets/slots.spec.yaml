@@ -1,0 +1,20 @@
+spec: "0.1"
+subjects:
+  - id: slots
+    intent: Each slot has a fixed capacity, set by the venue.
+  - id: slots/capacity
+    intent: >-
+      A slot's tickets left go down when tickets are bought, and back up when
+      a booking is cancelled.
+    links:
+      - triggers: waitlist/offer
+  - id: waitlist
+    intent: A visitor can join the waitlist for a sold out slot.
+  - id: waitlist/offer
+    intent: >-
+      When tickets free up in a sold out slot, the first visitor on its
+      waitlist is offered them for 30 minutes.
+    links:
+      - triggers: notifications/waitlist-email
+        within: 5 minutes
+      - leads-to: checkout/pay
