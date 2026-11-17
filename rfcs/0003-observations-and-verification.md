@@ -88,7 +88,9 @@ ground moves.
   stale claim, bug); a variant whose data changes mid-run; and a variant whose
   checks cannot fail. A verifier is conformant when it reproduces the expected
   observations, and the expected mismatch readings, across repeated runs, and
-  never reports `matches` for the variant whose checks cannot fail.
+  never reports `matches` for the variant whose checks cannot fail. Each
+  product in `examples/` carries an `expected.yaml` with the states and flags
+  a conforming tool works out ([RFC 0007](0007-queries.md)).
 
 ## Safety
 

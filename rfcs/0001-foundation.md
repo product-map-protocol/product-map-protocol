@@ -38,10 +38,11 @@ depends on it.
 | **[0004 Bootstrapping](0004-bootstrapping.md)** | Claims from an existing build, storing candidate intents, reconciling mismatches, reference skills | The bootstrap and reconcile skills |
 | **[0005 Vocabulary](0005-vocabulary.md)** | Terms, field names, value formats, file extensions, schema `$id`s, how a claim says "same as intent" | The schemas |
 | **[0006 Links and effects](0006-links-and-effects.md)** | Typed links between subjects, effects, downstream, flags for unaccounted effects | Links in the schemas, the library and the visualiser |
+| **[0007 Queries](0007-queries.md)** | The questions any tool can ask of a definition, the shape of each answer, and how they're offered over MCP | Interchangeable tools and agents |
 
 0002 and 0003 can be drafted in parallel: 0003 only needs 0002's ID scheme.
 0004 builds on both. 0005 names what 0002 and 0003 describe. 0006 adds links
-across the tree.
+across the tree. 0007 defines the questions tools ask of all of it.
 
 ## Motivation
 
@@ -375,7 +376,8 @@ possible.
 │   ├── 0003-observations-and-verification.md
 │   ├── 0004-bootstrapping.md
 │   ├── 0005-vocabulary.md
-│   └── 0006-links-and-effects.md
+│   ├── 0006-links-and-effects.md
+│   └── 0007-queries.md
 ├── adr/
 ├── agents/                    # Reference skills (non-normative)
 │   ├── bootstrap/
