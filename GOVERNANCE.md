@@ -18,9 +18,10 @@ merge PRs, decide on RFCs, and look after the project's process.
 ## Until there are two maintainers
 
 While there is only one maintainer, the review rule in
-[CONTRIBUTING.md](CONTRIBUTING.md) can't be met. During that time the
-maintainer may merge their own PRs once CI passes and the time box above has
-ended. This section is removed when a second maintainer joins.
+[CONTRIBUTING.md](CONTRIBUTING.md) can't be met and there is no one to wait
+for. During that time the maintainer may merge their own PRs once CI passes,
+and the time boxes above don't apply. This section is removed when a second
+maintainer joins, and before the repository goes public.
 
 ## Changing maintainers
 
