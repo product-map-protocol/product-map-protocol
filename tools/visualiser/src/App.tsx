@@ -4,7 +4,7 @@ import { Canvas } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
 import { flow, ripple, stepsAround } from "./layout.ts";
 import { model, STATE_LABEL, title } from "./model.ts";
-import { exampleSource, folderSource } from "./sources.ts";
+import { exampleSource, folderSource, servedSource } from "./sources.ts";
 
 type View = "ripple" | "flow";
 
@@ -31,7 +31,11 @@ export function App() {
   };
 
   useEffect(() => {
-    if (params.has("example")) openExample();
+    if (params.has("example")) {
+      openExample();
+      return;
+    }
+    servedSource().then(async (source) => source && open(await load(source)));
   }, []);
 
   useEffect(() => {

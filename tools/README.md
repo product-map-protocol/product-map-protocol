@@ -15,4 +15,5 @@ pnpm install
 pnpm typecheck
 pnpm test
 node cli/src/main.ts validate ../examples/timed-tickets
+PRODUCT=../examples/timed-tickets pnpm visualise
 ```

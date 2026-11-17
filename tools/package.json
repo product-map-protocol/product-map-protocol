@@ -5,6 +5,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "visualise": "pnpm --filter visualiser dev",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "format": "prettier --write \"**/*.{ts,tsx,json,css}\" \"../schema/**/*.json\"",

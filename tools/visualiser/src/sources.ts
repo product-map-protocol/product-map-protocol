@@ -22,3 +22,14 @@ export async function folderSource(files: FileList): Promise<Source> {
   );
   return memorySource(Object.fromEntries(entries));
 }
+
+export async function servedSource(): Promise<Source | undefined> {
+  try {
+    const response = await fetch("/@product", { cache: "no-store" });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return undefined;
+    const files = (await response.json()) as Record<string, string>;
+    return Object.keys(files).length > 0 ? memorySource(files) : undefined;
+  } catch {
+    return undefined;
+  }
+}
