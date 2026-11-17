@@ -374,14 +374,18 @@ possible.
 │   ├── 0002-spec-and-claims-format.md
 │   ├── 0003-observations-and-verification.md
 │   ├── 0004-bootstrapping.md
-│   └── 0005-vocabulary.md
+│   ├── 0005-vocabulary.md
+│   └── 0006-links-and-effects.md
 ├── adr/
 ├── agents/                    # Reference skills (non-normative)
 │   ├── bootstrap/
 │   ├── observe/
 │   └── reconcile/
-├── tools/
-│   └── validate/              # Schema, canonical form, leakage and cross-level lint
+├── tools/                     # TypeScript, run by Node with no build step
+│   ├── core/                  # Loading, the link graph, states, flags and lints
+│   ├── cli/                   # core from the command line, with JSON output
+│   ├── mcp/                   # An MCP server over core, for agents
+│   └── visualiser/            # A web app for exploring flows, effects and states
 └── docs/                      # Mintlify site; presents spec/, schema/, examples/
     └── docs.json
 ```
@@ -394,8 +398,9 @@ Principles:
 - `examples/` always shows **at least two builds** against one set of intents,
   with one mismatch of each kind, so the model is visible from the first
   example anyone opens.
-- Until RFC 0002 lands, `spec/`, `schema/` and `examples/` hold placeholders
-  and CI passes on an empty set.
+- Every tool reads files through `tools/core`, so they all apply the
+  standard's rules the same way.
+- `spec/` and `agents/` hold placeholders until their content is written.
 
 ## Process
 
