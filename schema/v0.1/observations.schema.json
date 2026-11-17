@@ -14,7 +14,10 @@
     "results"
   ],
   "properties": {
-    "observations": { "description": "The version of the standard this file uses.", "const": "0.1" },
+    "observations": {
+      "description": "The version of the standard this file uses.",
+      "const": "0.1"
+    },
     "build": { "$ref": "spec.schema.json#/$defs/segment" },
     "spec-version": { "$ref": "spec.schema.json#/$defs/semver" },
     "verifier": {
@@ -91,7 +94,9 @@
       "patternProperties": { "^x-": true },
       "unevaluatedProperties": false
     },
-    "result-value": { "enum": ["matches", "does-not-match", "inconclusive", "unstable"] },
+    "result-value": {
+      "enum": ["matches", "does-not-match", "inconclusive", "unstable"]
+    },
     "result": {
       "type": "object",
       "required": ["id", "checked", "at", "result"],
@@ -121,15 +126,23 @@
         }
       },
       "patternProperties": { "^x-": true },
-      "allOf": [{ "$ref": "#/$defs/checked-fields" }, { "$ref": "#/$defs/checked-rules" }],
+      "allOf": [
+        { "$ref": "#/$defs/checked-fields" },
+        { "$ref": "#/$defs/checked-rules" }
+      ],
       "unevaluatedProperties": false
     },
     "observed-link": {
       "description": "A link seen leaving the subject: one kind key whose value is the target subject's ID, with a result and evidence.",
       "type": "object",
       "required": ["result"],
-      "allOf": [{ "$ref": "#/$defs/checked-fields" }, { "$ref": "#/$defs/checked-rules" }],
-      "properties": { "within": { "$ref": "spec.schema.json#/$defs/duration" } },
+      "allOf": [
+        { "$ref": "#/$defs/checked-fields" },
+        { "$ref": "#/$defs/checked-rules" }
+      ],
+      "properties": {
+        "within": { "$ref": "spec.schema.json#/$defs/duration" }
+      },
       "patternProperties": { "^x-": true },
       "propertyNames": {
         "anyOf": [
@@ -161,7 +174,11 @@
       "description": "A result with its evidence. `matches` and `does-not-match` need evidence; `matches` needs a negative control that didn't match.",
       "allOf": [
         {
-          "if": { "properties": { "result": { "enum": ["matches", "does-not-match"] } } },
+          "if": {
+            "properties": {
+              "result": { "enum": ["matches", "does-not-match"] }
+            }
+          },
           "then": { "required": ["evidence"] }
         },
         {
@@ -169,7 +186,9 @@
           "then": {
             "required": ["negative-control"],
             "properties": {
-              "negative-control": { "properties": { "result": { "const": "does-not-match" } } }
+              "negative-control": {
+                "properties": { "result": { "const": "does-not-match" } }
+              }
             }
           }
         }

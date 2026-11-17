@@ -3,6 +3,7 @@ extends: default
 ignore: |
   node_modules/
   .venv/
+  pnpm-lock.yaml
 
 rules:
   document-start: disable
