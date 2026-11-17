@@ -23,8 +23,12 @@ export function compareSpecs(before: Spec, after: Spec, build?: Build): Finding[
         .filter((subject) => !subject.retired)
         .map((subject) => [subject.id, { statement: subject.intent, links: subject.links }]),
     );
+  const baseline = entries(before);
+  for (const id of build?.claims?.subjects.keys() ?? []) {
+    if (!baseline.has(id)) baseline.set(id, { statement: undefined, links: [] });
+  }
   return compare(
-    entries(before),
+    baseline,
     entries(after),
     linkGraph(before, build),
     linkGraph(after, build),

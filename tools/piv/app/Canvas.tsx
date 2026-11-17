@@ -10,12 +10,13 @@ interface Props {
   layout: Layout;
   selected: Id;
   stateOf: (id: Id) => State | undefined;
+  marked?: Set<Id>;
   linkStateOf: (link: GraphLink) => State | undefined;
   isEffect: (kind: string) => boolean;
   onSelect: (id: Id) => void;
 }
 
-export function Canvas({ layout, selected, stateOf, linkStateOf, isEffect, onSelect }: Props) {
+export function Canvas({ layout, selected, stateOf, marked, linkStateOf, isEffect, onSelect }: Props) {
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
@@ -94,6 +95,7 @@ export function Canvas({ layout, selected, stateOf, linkStateOf, isEffect, onSel
             node={node}
             state={stateOf(node.id)}
             selected={node.id === selected}
+            marked={marked?.has(node.id) ?? false}
             onSelect={() => onSelect(node.id)}
           />
         ))}
@@ -106,17 +108,25 @@ function Node({
   node,
   state,
   selected,
+  marked,
   onSelect,
 }: {
   node: Placed;
   state: State | undefined;
   selected: boolean;
+  marked: boolean;
   onSelect: () => void;
 }) {
   const parent = node.id.includes("/") ? node.id.slice(0, node.id.lastIndexOf("/")) : "";
   return (
     <g
-      className={["node", state ? `state-${state}` : "state-none", selected && "selected", node.outside && "outside"]
+      className={[
+        "node",
+        state ? `state-${state}` : "state-none",
+        selected && "selected",
+        marked && "marked",
+        node.outside && "outside",
+      ]
         .filter(Boolean)
         .join(" ")}
       transform={`translate(${node.x} ${node.y})`}

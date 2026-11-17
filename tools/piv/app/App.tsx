@@ -1,4 +1,15 @@
-import { downstream, linkGraph, load, search, type Id, type Snapshot } from "core";
+import {
+  compareSnapshots,
+  CORE_KINDS,
+  downstream,
+  linkGraph,
+  load,
+  search,
+  type Finding,
+  type Id,
+  type Link,
+  type Snapshot,
+} from "core";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Canvas } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
@@ -6,9 +17,14 @@ import { flow, journeys, ripple, stepsAround } from "./layout.ts";
 import { fullTitle, model, STATE_LABEL, title } from "./model.ts";
 import { completeness, sourcePaths, undescribedFiles } from "./coverage.ts";
 import { Missing } from "./Missing.tsx";
-import { exampleSource, folderSource, servedCode, servedSource } from "./sources.ts";
+import { DraftBar, slug } from "./DraftBar.tsx";
+import { DraftTools } from "./DraftTools.tsx";
+import { CompareDrafts } from "./CompareDrafts.tsx";
+import { applyDraft, draftToYaml, editStep, parseDraft, removeLink, type Draft } from "./drafts.ts";
+import { exampleSource, folderSource, servedCode, servedDrafts, servedSource, type DraftStore } from "./sources.ts";
 
-type View = "ripple" | "flow" | "missing";
+const VIEWS = ["ripple", "flow", "missing", "compare"] as const;
+type View = (typeof VIEWS)[number];
 
 const params = new URLSearchParams(location.search);
 
@@ -16,10 +32,11 @@ export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [build, setBuild] = useState<Id>();
   const [selected, setSelected] = useState<Id>();
-  const [view, setView] = useState<View>(
-    params.get("view") === "flow" ? "flow" : params.get("view") === "missing" ? "missing" : "ripple",
-  );
+  const [view, setView] = useState<View>(VIEWS.find((each) => each === params.get("view")) ?? "ripple");
   const [code, setCode] = useState<string[]>();
+  const [store, setStore] = useState<DraftStore>();
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [activeName, setActiveName] = useState<string | undefined>(params.get("draft") ?? undefined);
   const [query, setQuery] = useState("");
   const [asOf] = useState(() => Date.now());
 
@@ -44,6 +61,12 @@ export function App() {
       if (!source) return;
       await open(await load(source));
       setCode(await servedCode());
+      const draftStore = await servedDrafts();
+      if (draftStore) {
+        setStore(draftStore);
+        const texts = await draftStore.list();
+        setDrafts(Object.fromEntries(Object.entries(texts).map(([name, text]) => [name, parseDraft(name, text)])));
+      }
       new EventSource("/@product/events").onmessage = () => location.reload();
     });
   }, []);
@@ -55,13 +78,25 @@ export function App() {
     next.set("view", view);
     if (build) next.set("build", build);
     else next.delete("build");
+    if (activeName) next.set("draft", activeName);
+    else next.delete("draft");
     history.replaceState(null, "", `?${next}`);
-  }, [snapshot, selected, view, build]);
+  }, [snapshot, selected, view, build, activeName]);
 
-  const current = useMemo(() => snapshot && model(snapshot, build, asOf), [snapshot, build, asOf]);
+  const active = activeName ? drafts[activeName] : undefined;
+  const drafted = useMemo(() => (snapshot && active ? applyDraft(snapshot, active) : snapshot), [snapshot, active]);
+  const draftFlags = useMemo<Finding[]>(
+    () => (snapshot?.spec && drafted && active ? compareSnapshots(snapshot, drafted, build) : []),
+    [snapshot, drafted, active, build],
+  );
+  const current = useMemo(() => drafted && model(drafted, build, asOf), [drafted, build, asOf]);
+  const save = (draft: Draft) => {
+    setDrafts((all) => ({ ...all, [draft.name]: draft }));
+    void store?.save(draft.name, draftToYaml(draft));
+  };
   const layout = useMemo(() => {
     if (!current || !selected) return undefined;
-    if (view === "missing") return undefined;
+    if (view === "missing" || view === "compare") return undefined;
     if (view === "ripple") return ripple(current.links, selected);
     const isStep = (kind: string) => !current.isEffect(kind);
     return flow(current.links, stepsAround(current.links, selected, isStep), isStep);
@@ -249,6 +284,34 @@ export function App() {
           </div>
           <Legend />
         </div>
+        {store && snapshot.spec && (
+          <DraftBar
+            drafts={drafts}
+            active={active}
+            stale={Boolean(active && active.specVersion !== snapshot.spec.version)}
+            flags={draftFlags}
+            onPick={setActiveName}
+            onCreate={(title) => {
+              let name = slug(title);
+              for (let n = 2; drafts[name]; n++) name = `${slug(title)}-${n}`;
+              save({ name, title, specVersion: snapshot.spec!.version, steps: [], removeLinks: [] });
+              setActiveName(name);
+            }}
+            onDelete={() => {
+              if (!active) return;
+              void store.remove(active.name);
+              setDrafts(({ [active.name]: _, ...rest }) => rest);
+              setActiveName(undefined);
+            }}
+            onLink={(flag) => {
+              if (!active || !flag.subject || !flag.link) return;
+              const { kind, to } = flag.link;
+              save(editStep(active, flag.subject, (step) => step.links.push({ from: flag.subject!, kind, to })));
+            }}
+            onSelect={setSelected}
+            onCompare={Object.keys(drafts).length > 1 ? () => setView("compare") : undefined}
+          />
+        )}
         {journey && selected && (
           <ol className="journey-strip" aria-label="This journey">
             {journey.steps.map((step) => (
@@ -264,7 +327,18 @@ export function App() {
             ))}
           </ol>
         )}
-        {view === "missing" && complete ? (
+        {view === "compare" && snapshot ? (
+          <CompareDrafts
+            snapshot={snapshot}
+            drafts={Object.values(drafts)}
+            build={build}
+            isStep={(kind) => !current.isEffect(kind)}
+            onOpen={(name) => {
+              setActiveName(name);
+              setView("flow");
+            }}
+          />
+        ) : view === "missing" && complete ? (
           <Missing
             completeness={complete}
             undescribed={undescribed}
@@ -278,6 +352,7 @@ export function App() {
             layout={layout}
             selected={selected}
             stateOf={current.subjectState}
+            marked={new Set(active?.steps.map((step) => step.id))}
             linkStateOf={current.linkState}
             isEffect={current.isEffect}
             onSelect={setSelected}
@@ -288,11 +363,41 @@ export function App() {
       </main>
 
       <aside className="inspector">
+        {subject && active && selected && (
+          <DraftTools
+            key={`${active.name} ${selected}`}
+            selected={selected}
+            intent={drafted?.spec?.subjects.get(selected)?.intent?.text}
+            next={subject.linksOut.filter((link) => !current.isEffect(link.kind)).map((link) => link.to)}
+            ids={current.ids}
+            kinds={[...CORE_KINDS.keys(), ...(snapshot.spec?.linkKinds.keys() ?? [])]}
+            onAddAfter={(title, statement, before) => {
+              const parent = selected.includes("/") ? selected.slice(0, selected.lastIndexOf("/")) : undefined;
+              let id = parent ? `${parent}/${slug(title)}` : slug(title);
+              for (let n = 2; current.ids.includes(id); n++) id = `${parent ? `${parent}/` : ""}${slug(title)}-${n}`;
+              let draft = editStep(active, id, (step) => {
+                step.intent = statement;
+                if (before) step.links.push({ from: id, kind: "leads-to", to: before });
+              });
+              draft = editStep(draft, selected, (step) =>
+                step.links.push({ from: selected, kind: "leads-to", to: id }),
+              );
+              if (before) draft = removeLink(draft, { from: selected, kind: "leads-to", to: before });
+              save(draft);
+              setSelected(id);
+            }}
+            onLink={(kind, to) =>
+              save(editStep(active, selected, (step) => step.links.push({ from: selected, kind, to })))
+            }
+            onIntent={(text) => save(editStep(active, selected, (step) => (step.intent = text)))}
+          />
+        )}
         {subject ? (
           <Details
             view={subject}
             build={build}
-            findings={current.findings}
+            findings={[...current.findings, ...draftFlags]}
+            onRemoveLink={active ? (link: Link) => save(removeLink(active, link)) : undefined}
             isStep={(kind) => !current.isEffect(kind)}
             onSelect={setSelected}
           />

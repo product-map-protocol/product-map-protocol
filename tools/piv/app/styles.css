@@ -709,3 +709,134 @@ ul {
   font-size: 0.9rem;
   color: var(--ink-soft);
 }
+
+/* Drafts */
+
+.draft-bar {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 1.25rem 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.draft-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field.inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field.inline select {
+  width: auto;
+}
+
+.button.small {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.draft-flags {
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.draft-flags p {
+  margin: 0 0 0.4rem;
+}
+
+.draft-flags li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.3rem 0 0.3rem 0.6rem;
+  border-inline-start: 3px solid var(--mismatch);
+  margin-bottom: 0.3rem;
+}
+
+.draft-flags li.level-info {
+  border-color: var(--line);
+}
+
+.warning {
+  margin: 0;
+  color: var(--mismatch);
+}
+
+.draft-tools {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.stack textarea {
+  min-height: 4.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+
+.check {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.link.remove {
+  margin-inline-start: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.node.marked rect {
+  stroke: var(--improvement);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.compare table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.compare th,
+.compare td {
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  min-width: 12rem;
+}
+
+.compare tbody th {
+  min-width: 10rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}

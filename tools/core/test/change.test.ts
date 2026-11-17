@@ -104,3 +104,39 @@ test("a spec change is checked against the build's claimed links when the spec h
   ]);
   expect(compareSnapshots(before, after)).toEqual([]);
 });
+
+test("adding only links to a subject the build already claims flags only what the links newly reach", async () => {
+  const root = `spec: "0.1"\nproduct: {id: shop, name: Shop}\nversion: "1.0.0"\nsettled-within: 14 days\n`;
+  const claims = `claims: "0.1"\nbuild: web\nspec-version: "1.0.0"\nsubjects:
+  - id: order
+    claim: The customer sees their order.
+    links: [{leads-to: pay}]
+  - id: pay
+    claim: The customer pays.
+    links: [{triggers: receipt}]
+  - id: receipt
+    claim: A receipt is emailed.
+    links: []
+  - id: review
+    claim: The customer can review the order.
+    links: [{triggers: thanks}]
+  - id: thanks
+    claim: The owner is told about the review.
+    links: []
+`;
+  const before = await load(memorySource({ "product.spec.yaml": root, "web.claims.yaml": claims }));
+  const after = structuredClone(before);
+  after.spec!.subjects.set("order", {
+    id: "order",
+    file: "draft",
+    tags: [],
+    tolerances: [],
+    sideEffects: [],
+    needsIsolation: false,
+    retired: false,
+    links: [{ from: "order", kind: "leads-to", to: "review" }],
+  });
+  expect(summary(compareSnapshots(before, after, "web"))).toEqual([
+    "unlinked-downstream-effect order: review triggers thanks",
+  ]);
+});

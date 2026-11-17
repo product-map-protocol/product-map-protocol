@@ -42,6 +42,25 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
   dotted link was seen happening but nobody recorded it.
 - The address bar keeps the subject, view and build, so a view can be shared.
 
+## Drafts
+
+With `piv view`, the visualizer can draft changes. A draft is a file in the
+product's `drafts/` folder that adds steps, changes intents, and adds or
+removes links. It's not part of the standard and nothing else reads it.
+
+- Choose **New draft** and name what you're trying out. Select a step, then
+  **Add a step after this** (optionally slotting it in before the next step),
+  **Link to another part**, or **Write its intent**. Links can be removed in
+  the details panel.
+- The draft bar shows what the change misses, live: every effect further on
+  that a new or changed step doesn't link to. **Link it** adds the link if the
+  step affects it.
+- **Compare drafts** puts several drafts of the same idea side by side: what
+  comes before and after the new steps, what reaches them, and how much they
+  leave unaccounted for.
+- **What's missing** shows how complete the product's description is. With
+  `--code <folder>`, it also lists the code no claim describes yet.
+
 Without a product folder, the page offers **Open a product folder** and
 **Open the example**. Files never leave your machine.
 

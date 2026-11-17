@@ -7,9 +7,10 @@ interface Props {
   findings: Finding[];
   isStep: (kind: string) => boolean;
   onSelect: (id: Id) => void;
+  onRemoveLink?: ((link: GraphLink) => void) | undefined;
 }
 
-export function Details({ view, build, findings, isStep, onSelect }: Props) {
+export function Details({ view, build, findings, isStep, onSelect, onRemoveLink }: Props) {
   const before = view.linksIn.filter((link) => isStep(link.kind)).map((link) => link.from);
   const next = view.linksOut.filter((link) => isStep(link.kind)).map((link) => link.to);
   const crumbs = view.id
@@ -94,6 +95,7 @@ export function Details({ view, build, findings, isStep, onSelect }: Props) {
         build={build}
         intended={Boolean(view.intent)}
         onSelect={onSelect}
+        onRemove={onRemoveLink}
       />
       <Links
         heading="Reached from"
@@ -144,6 +146,7 @@ function Links({
   build,
   intended,
   onSelect,
+  onRemove,
 }: {
   heading: string;
   links: GraphLink[];
@@ -151,6 +154,7 @@ function Links({
   build: Id | undefined;
   intended: boolean;
   onSelect: (id: Id) => void;
+  onRemove?: ((link: GraphLink) => void) | undefined;
 }) {
   if (links.length === 0) return null;
   return (
@@ -171,6 +175,16 @@ function Links({
               )}
               {build && !link.records.includes("claimed") && link.records.length > 0 && (
                 <span className="quiet"> (not claimed)</span>
+              )}
+              {onRemove && (
+                <button
+                  type="button"
+                  className="link remove"
+                  onClick={() => onRemove(link)}
+                  aria-label={`Remove ${link.kind} ${title(other)} in this draft`}
+                >
+                  remove
+                </button>
               )}
             </li>
           );

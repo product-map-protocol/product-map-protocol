@@ -43,3 +43,28 @@ export async function servedCode(): Promise<string[] | undefined> {
     return undefined;
   }
 }
+
+export interface DraftStore {
+  list(): Promise<Record<string, string>>;
+  save(name: string, text: string): Promise<void>;
+  remove(name: string): Promise<void>;
+}
+
+export async function servedDrafts(): Promise<DraftStore | undefined> {
+  const list = async () =>
+    (await (await fetch("/@product/drafts", { cache: "no-store" })).json()) as Record<string, string>;
+  try {
+    await list();
+  } catch {
+    return undefined;
+  }
+  return {
+    list,
+    save: async (name, text) => {
+      await fetch(`/@product/drafts/${name}`, { method: "PUT", body: text });
+    },
+    remove: async (name) => {
+      await fetch(`/@product/drafts/${name}`, { method: "DELETE" });
+    },
+  };
+}

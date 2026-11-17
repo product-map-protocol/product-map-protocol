@@ -1,5 +1,5 @@
 import { watch } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join, relative, sep } from "node:path";
 import type { Plugin } from "vite";
@@ -9,6 +9,28 @@ const FILE = /\.(spec|claims|observations)\.ya?ml$/;
 export const PRODUCT_ENDPOINT = "/@product";
 export const EVENTS_ENDPOINT = "/@product/events";
 export const CODE_ENDPOINT = "/@product/code";
+export const DRAFTS_ENDPOINT = "/@product/drafts";
+const DRAFT_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+async function readDrafts(folder: string): Promise<Record<string, string>> {
+  const drafts: Record<string, string> = {};
+  const entries = await readdir(folder).catch(() => [] as string[]);
+  for (const entry of entries) {
+    const name = entry.replace(/\.draft\.yaml$/, "");
+    if (name !== entry && DRAFT_NAME.test(name)) drafts[name] = await readFile(join(folder, entry), "utf8");
+  }
+  return drafts;
+}
+
+function body(request: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let text = "";
+    request.setEncoding("utf8");
+    request.on("data", (chunk: string) => (text += chunk));
+    request.on("end", () => resolve(text));
+    request.on("error", reject);
+  });
+}
 
 const SKIP = new Set(["node_modules", "dist", "build", "coverage"]);
 
@@ -58,12 +80,34 @@ export function productHandler(
   });
 
   return async (request, response) => {
-    const path = (request.url ?? "").split("?")[0];
+    const path = (request.url ?? "").split("?")[0] ?? "";
     if (path === EVENTS_ENDPOINT) {
       response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
       response.write(": connected\n\n");
       listeners.add(response);
       request.on("close", () => listeners.delete(response));
+      return true;
+    }
+    if (path === DRAFTS_ENDPOINT || path.startsWith(`${DRAFTS_ENDPOINT}/`)) {
+      const drafts = join(root, "drafts");
+      const name = path.slice(DRAFTS_ENDPOINT.length + 1);
+      if (request.method === "GET" && !name) {
+        response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+        response.end(JSON.stringify(await readDrafts(drafts)));
+        return true;
+      }
+      if (!DRAFT_NAME.test(name) || (request.method !== "PUT" && request.method !== "DELETE")) {
+        response.writeHead(400).end();
+        return true;
+      }
+      const file = join(drafts, `${name}.draft.yaml`);
+      if (request.method === "PUT") {
+        await mkdir(drafts, { recursive: true });
+        await writeFile(file, await body(request));
+      } else {
+        await rm(file, { force: true });
+      }
+      response.writeHead(204).end();
       return true;
     }
     if (path === CODE_ENDPOINT) {
