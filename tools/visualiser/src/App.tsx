@@ -2,7 +2,7 @@ import { downstream, linkGraph, load, search, type Id, type Snapshot } from "cor
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Canvas } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
-import { flow, ripple } from "./layout.ts";
+import { flow, ripple, stepsAround } from "./layout.ts";
 import { model, STATE_LABEL, title } from "./model.ts";
 import { exampleSource, folderSource } from "./sources.ts";
 
@@ -48,12 +48,8 @@ export function App() {
   const layout = useMemo(() => {
     if (!current || !selected) return undefined;
     if (view === "ripple") return ripple(current.links, selected);
-    const area = selected.split("/")[0]!;
-    return flow(
-      current.links,
-      current.ids.filter((id) => id === area || id.startsWith(`${area}/`)),
-      (kind) => !current.isEffect(kind),
-    );
+    const isStep = (kind: string) => !current.isEffect(kind);
+    return flow(current.links, stepsAround(current.links, selected, isStep), isStep);
   }, [current, selected, view]);
 
   if (!snapshot || !current) {

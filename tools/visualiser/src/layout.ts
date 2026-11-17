@@ -61,15 +61,35 @@ export function ripple(links: GraphLink[], center: Id): Layout {
   };
 }
 
-export function flow(links: GraphLink[], area: Id[], leadsTo: (kind: string) => boolean): Layout {
-  const inside = new Set(area);
+export function stepsAround(links: GraphLink[], start: Id, isStep: (kind: string) => boolean): Id[] {
+  const neighbours = new Map<Id, Id[]>();
+  for (const link of links) {
+    if (!isStep(link.kind)) continue;
+    (neighbours.get(link.from) ?? neighbours.set(link.from, []).get(link.from)!).push(link.to);
+    (neighbours.get(link.to) ?? neighbours.set(link.to, []).get(link.to)!).push(link.from);
+  }
+  const reached = new Set<Id>([start]);
+  const queue = [start];
+  for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+    for (const next of neighbours.get(id) ?? []) {
+      if (!reached.has(next)) {
+        reached.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return [...reached];
+}
+
+export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) => boolean): Layout {
+  const inside = new Set(chain);
   const steps = links.filter((link) => leadsTo(link.kind) && inside.has(link.from) && inside.has(link.to));
-  const rank = new Map<Id, number>(area.map((id) => [id, 0]));
-  for (let pass = 0; pass < area.length; pass++) {
+  const rank = new Map<Id, number>(chain.map((id) => [id, 0]));
+  for (let pass = 0; pass < chain.length; pass++) {
     let moved = false;
     for (const link of steps) {
       const next = rank.get(link.from)! + 1;
-      if (next > rank.get(link.to)! && next < area.length) {
+      if (next > rank.get(link.to)! && next < chain.length) {
         rank.set(link.to, next);
         moved = true;
       }
@@ -82,7 +102,7 @@ export function flow(links: GraphLink[], area: Id[], leadsTo: (kind: string) => 
   ];
   const lastColumn = Math.max(0, ...rank.values()) + 1;
   const columns = new Map<number, Id[]>();
-  for (const id of area) (columns.get(rank.get(id)!) ?? columns.set(rank.get(id)!, []).get(rank.get(id)!)!).push(id);
+  for (const id of chain) (columns.get(rank.get(id)!) ?? columns.set(rank.get(id)!, []).get(rank.get(id)!)!).push(id);
   if (outside.length > 0) columns.set(lastColumn, outside);
 
   const nodes: Placed[] = [];

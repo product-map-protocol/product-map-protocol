@@ -1,6 +1,6 @@
 import type { GraphLink } from "core";
 import { expect, test } from "vitest";
-import { flow, ripple, RING } from "../src/layout.ts";
+import { flow, ripple, RING, stepsAround } from "../src/layout.ts";
 
 const link = (from: string, kind: string, to: string): GraphLink => ({ from, kind, to, records: ["intended"] });
 
@@ -50,4 +50,22 @@ test("flow orders an area by its steps and sets effects outside it apart", () =>
   expect(at["checkout/pay"]!.depth).toBe(1);
   expect(at["checkout/done"]!.depth).toBe(2);
   expect(at.email).toMatchObject({ depth: 3, outside: true });
+});
+
+test("a flow is the chain of steps around a subject, wherever they sit in the tree", () => {
+  const isStep = (kind: string) => kind === "leads-to";
+  const chain = [
+    link("platform/signup", "leads-to", "owner/onboarding"),
+    link("owner/onboarding", "leads-to", "owner/submit"),
+    link("owner/submit", "leads-to", "platform/review"),
+    link("owner/submit", "triggers", "notifications/admin"),
+    link("platform/takedown", "changes", "storefront/closed"),
+  ];
+  expect(stepsAround(chain, "owner/submit", isStep).sort()).toEqual([
+    "owner/onboarding",
+    "owner/submit",
+    "platform/review",
+    "platform/signup",
+  ]);
+  expect(stepsAround(chain, "platform/takedown", isStep)).toEqual(["platform/takedown"]);
 });

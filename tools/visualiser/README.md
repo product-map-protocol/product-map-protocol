@@ -15,9 +15,9 @@ the browser.
 
 - **What it affects** puts the selected subject in the middle, and everything
   downstream of it on rings, one ring per step away.
-- **Its flow** lays out the selected subject's area of the product in the
-  order its steps lead to each other, with effects that land elsewhere in a
-  column of their own.
+- **Its flow** lays out the chain of steps the selected subject is part of,
+  in the order they lead to each other, wherever they sit in the tree. Effects
+  that land outside the chain get a column of their own.
 - Colours show each subject's and link's state in the chosen build. A red
   dotted link was seen happening but nobody recorded it.
 - The address bar keeps the subject, view and build, so a view can be shared.
