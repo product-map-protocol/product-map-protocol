@@ -353,6 +353,37 @@ Per result:
 `ref` only names the field. What a valid reference looks like is still an open
 question in RFC 0003.
 
+## States
+
+Tools work out a state for every subject, examples row, invariant and link
+(RFC 0006) in a build, as of a moment. States are computed, never written in
+a spec, claims set or report. Their names:
+
+| State | When |
+|---|---|
+| `wanted-not-built` | There's an intent and no claim |
+| `unconstrained` | There's a claim and no intent |
+| `settled` | Intent and claim are the same statement, and it `matches` |
+| `bug` | Intent and claim are the same statement, and it `does-not-match`; or they differ and both `does-not-match` |
+| `unverified` | Intent and claim are the same statement, with no `matches` or `does-not-match` |
+| `stale-claim` | Intent and claim differ, and the intent `matches` |
+| `improvement` | Intent and claim differ, the intent `does-not-match` and the claim `matches` |
+| `mismatch` | Intent and claim differ, and the results don't decide any of the above |
+
+Each rule reads the latest recent observation of the intent, the claim, or
+both (`checked: both`).
+
+- "Recent" is the spec's `settled-within`, counted back from the moment the
+  state is worked out (RFC 0001).
+- For a subject with an examples table, each row has its own state, and the
+  subject has none of its own.
+- If the intent `matches`, the claim is stale whatever its own result: the
+  build does what's wanted, so the description is what's out of date.
+- **Links.** An intended link that's missing from a subject's claimed links
+  is a claim that the link doesn't exist, so intent and claim differ. An
+  observed `does-not-match` for it is the claim matching. An intended link on
+  a subject whose links aren't claimed yet is `wanted-not-built`.
+
 ## Schemas
 
 | Schema | Validates | `$id` path |
