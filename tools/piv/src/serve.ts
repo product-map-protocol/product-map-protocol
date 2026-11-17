@@ -1,7 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
-import { productHandler } from "./product-files.ts";
+import { productHandler, type Code } from "./product-files.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -12,8 +12,8 @@ const TYPES: Record<string, string> = {
   ".json": "application/json",
 };
 
-export function serve(appDir: string, productDir: string, port: number): Promise<Server> {
-  const handleProduct = productHandler(productDir);
+export function serve(appDir: string, productDir: string, port: number, code?: Code): Promise<Server> {
+  const handleProduct = productHandler(productDir, code);
   const server = createServer(async (request, response) => {
     if (await handleProduct(request, response)) return;
     const path = normalize(decodeURIComponent((request.url ?? "/").split("?")[0]!));

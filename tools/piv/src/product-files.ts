@@ -8,6 +8,26 @@ const FILE = /\.(spec|claims|observations)\.ya?ml$/;
 
 export const PRODUCT_ENDPOINT = "/@product";
 export const EVENTS_ENDPOINT = "/@product/events";
+export const CODE_ENDPOINT = "/@product/code";
+
+const SKIP = new Set(["node_modules", "dist", "build", "coverage"]);
+
+export interface Code {
+  folder: string;
+  base: string;
+}
+
+export async function listCode({ folder, base }: Code): Promise<string[]> {
+  const files: string[] = [];
+  for (const entry of await readdir(folder, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const path = join(entry.parentPath, entry.name);
+    const inside = relative(folder, path).split(sep);
+    if (inside.some((part) => SKIP.has(part) || part.startsWith("."))) continue;
+    files.push(relative(base, path).split(sep).join("/"));
+  }
+  return files.sort();
+}
 
 export async function readProduct(root: string): Promise<Record<string, string>> {
   const files: Record<string, string> = {};
@@ -19,7 +39,10 @@ export async function readProduct(root: string): Promise<Record<string, string>>
   return files;
 }
 
-export function productHandler(root: string): (request: IncomingMessage, response: ServerResponse) => Promise<boolean> {
+export function productHandler(
+  root: string,
+  code?: Code,
+): (request: IncomingMessage, response: ServerResponse) => Promise<boolean> {
   const listeners = new Set<ServerResponse>();
   let served = readProduct(root).then((files) => JSON.stringify(files));
   let timer: NodeJS.Timeout | undefined;
@@ -43,6 +66,11 @@ export function productHandler(root: string): (request: IncomingMessage, respons
       request.on("close", () => listeners.delete(response));
       return true;
     }
+    if (path === CODE_ENDPOINT) {
+      response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      response.end(JSON.stringify(code ? await listCode(code) : null));
+      return true;
+    }
     if (path === PRODUCT_ENDPOINT) {
       response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
       response.end(JSON.stringify(await readProduct(root)));
@@ -52,12 +80,12 @@ export function productHandler(root: string): (request: IncomingMessage, respons
   };
 }
 
-export function productFolder(root: string | undefined): Plugin {
+export function productFolder(root: string | undefined, code?: Code): Plugin {
   return {
     name: "product-folder",
     configureServer(server) {
       if (!root) return;
-      const handle = productHandler(root);
+      const handle = productHandler(root, code);
       server.middlewares.use((request, response, next) => {
         handle(request, response).then((handled) => handled || next(), next);
       });

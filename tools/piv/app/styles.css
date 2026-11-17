@@ -636,3 +636,76 @@ ul {
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
 }
+
+/* Completeness */
+
+.complete {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+  font-size: 0.85rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.meter {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.meter meter {
+  width: 100%;
+  height: 0.4rem;
+}
+
+.missing {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 1.25rem 2rem;
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+  max-width: 60rem;
+}
+
+.missing section {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.missing p {
+  margin: 0;
+  max-width: 38rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chips button {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.missing details {
+  border-block-end: 1px solid var(--line);
+  padding: 0.35rem 0;
+}
+
+.missing summary {
+  cursor: pointer;
+}
+
+.missing details ul {
+  padding: 0.35rem 0 0.35rem 1rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}

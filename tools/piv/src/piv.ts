@@ -31,6 +31,7 @@ Options:
   --build <id>         The build to read claims and observations from. Defaults to the only one, if there's one.
   --as-of <time>       An RFC 3339 timestamp. Defaults to now.
   --port <number>      For view. Defaults to 4747.
+  --code <folder>      For view: the product's code, to show what no claim describes yet.
   --json               For check: print findings as JSON.`;
 
 export class UsageError extends Error {}
@@ -44,6 +45,7 @@ export async function run(argv: string[], print: (text: string) => void): Promis
       build: { type: "string" },
       "as-of": { type: "string" },
       port: { type: "string", default: "4747" },
+      code: { type: "string" },
       json: { type: "boolean" },
     },
   });
@@ -70,7 +72,8 @@ export async function run(argv: string[], print: (text: string) => void): Promis
 
   switch (command) {
     case "view": {
-      const server = await serve(appFolder(), folder, Number(values.port));
+      const code = values.code ? { folder: resolve(values.code), base: process.cwd() } : undefined;
+      const server = await serve(appFolder(), folder, Number(values.port), code);
       const address = server.address();
       print(
         `Showing ${folder} at http://localhost:${typeof address === "object" && address ? address.port : values.port}/`,

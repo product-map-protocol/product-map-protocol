@@ -33,3 +33,13 @@ export async function servedSource(): Promise<Source | undefined> {
     return undefined;
   }
 }
+
+export async function servedCode(): Promise<string[] | undefined> {
+  try {
+    const response = await fetch("/@product/code", { cache: "no-store" });
+    if (!response.ok) return undefined;
+    return ((await response.json()) as string[] | null) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}

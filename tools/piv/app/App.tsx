@@ -4,9 +4,11 @@ import { Canvas } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
 import { flow, journeys, ripple, stepsAround } from "./layout.ts";
 import { fullTitle, model, STATE_LABEL, title } from "./model.ts";
-import { exampleSource, folderSource, servedSource } from "./sources.ts";
+import { completeness, sourcePaths, undescribedFiles } from "./coverage.ts";
+import { Missing } from "./Missing.tsx";
+import { exampleSource, folderSource, servedCode, servedSource } from "./sources.ts";
 
-type View = "ripple" | "flow";
+type View = "ripple" | "flow" | "missing";
 
 const params = new URLSearchParams(location.search);
 
@@ -14,7 +16,10 @@ export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [build, setBuild] = useState<Id>();
   const [selected, setSelected] = useState<Id>();
-  const [view, setView] = useState<View>(params.get("view") === "flow" ? "flow" : "ripple");
+  const [view, setView] = useState<View>(
+    params.get("view") === "flow" ? "flow" : params.get("view") === "missing" ? "missing" : "ripple",
+  );
+  const [code, setCode] = useState<string[]>();
   const [query, setQuery] = useState("");
   const [asOf] = useState(() => Date.now());
 
@@ -38,6 +43,7 @@ export function App() {
     servedSource().then(async (source) => {
       if (!source) return;
       await open(await load(source));
+      setCode(await servedCode());
       new EventSource("/@product/events").onmessage = () => location.reload();
     });
   }, []);
@@ -55,6 +61,7 @@ export function App() {
   const current = useMemo(() => snapshot && model(snapshot, build, asOf), [snapshot, build, asOf]);
   const layout = useMemo(() => {
     if (!current || !selected) return undefined;
+    if (view === "missing") return undefined;
     if (view === "ripple") return ripple(current.links, selected);
     const isStep = (kind: string) => !current.isEffect(kind);
     return flow(current.links, stepsAround(current.links, selected, isStep), isStep);
@@ -63,6 +70,11 @@ export function App() {
   const journeyList = useMemo(
     () => (current ? journeys(current.links, (kind) => !current.isEffect(kind)) : []),
     [current],
+  );
+  const complete = useMemo(() => current && completeness(current.snapshot, current.ids, current.build), [current]);
+  const undescribed = useMemo(
+    () => (code && snapshot ? undescribedFiles(code, sourcePaths(snapshot)) : undefined),
+    [code, snapshot],
   );
   const journey = selected ? journeyList.find((each) => each.steps.includes(selected)) : undefined;
 
@@ -137,6 +149,17 @@ export function App() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
+          {complete && (
+            <button type="button" className="complete" onClick={() => setView("missing")}>
+              <Meter label="have an intent" value={complete.withIntent} total={complete.parts} />
+              <Meter label="have their effects traced" value={complete.traced} total={complete.parts} />
+              {undescribed && (
+                <span className="quiet">
+                  {undescribed.length} code {undescribed.length === 1 ? "file" : "files"} not described yet
+                </span>
+              )}
+            </button>
+          )}
         </header>
 
         {journeyList.length > 0 && !query.trim() && (
@@ -220,6 +243,9 @@ export function App() {
             <button type="button" aria-pressed={view === "flow"} onClick={() => setView("flow")}>
               Its flow
             </button>
+            <button type="button" aria-pressed={view === "missing"} onClick={() => setView("missing")}>
+              What's missing
+            </button>
           </div>
           <Legend />
         </div>
@@ -238,7 +264,16 @@ export function App() {
             ))}
           </ol>
         )}
-        {layout && selected ? (
+        {view === "missing" && complete ? (
+          <Missing
+            completeness={complete}
+            undescribed={undescribed}
+            onSelect={(id) => {
+              setSelected(id);
+              setView("ripple");
+            }}
+          />
+        ) : layout && selected ? (
           <Canvas
             layout={layout}
             selected={selected}
@@ -277,6 +312,17 @@ function widestReach(snapshot: Snapshot, build: Id | undefined): Id | undefined 
     if (!best || size > best.size) best = { id, size };
   }
   return best?.id;
+}
+
+function Meter({ label, value, total }: { label: string; value: number; total: number }) {
+  return (
+    <span className="meter">
+      <span>
+        {value} of {total} {label}
+      </span>
+      <meter min={0} max={total || 1} value={value} />
+    </span>
+  );
 }
 
 function Legend() {
