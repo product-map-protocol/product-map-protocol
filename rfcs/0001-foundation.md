@@ -6,6 +6,7 @@
 - **Revised:** 2026-11-10 — reworked around intents, claims and observations
 - **Revised:** 2026-11-11 — negative controls, evidence by reference, `unstable` on disagreement, candidate intents outside the spec
 - **Revised:** 2026-11-11 — split into RFCs 0001–0004; this RFC keeps the foundation only
+- **Amended by:** [RFC 0006](0006-links-and-effects.md) — links between subjects
 - **Working name:** Product Intents Protocol (PIP) — naming is still open, see [Naming](#naming)
 
 ## Summary
@@ -36,9 +37,11 @@ depends on it.
 | **[0003 Observations and verification](0003-observations-and-verification.md)** | Report format, results, evidence and references, negative controls, verifying a system that's changing while you check it, stability across runs, the conformance kit, safety | Verifiers and the observe skill |
 | **[0004 Bootstrapping](0004-bootstrapping.md)** | Claims from an existing build, storing candidate intents, reconciling mismatches, reference skills | The bootstrap and reconcile skills |
 | **[0005 Vocabulary](0005-vocabulary.md)** | Terms, field names, value formats, file extensions, schema `$id`s, how a claim says "same as intent" | The schemas |
+| **[0006 Links and effects](0006-links-and-effects.md)** | Typed links between subjects, effects, downstream, flags for unaccounted effects | Links in the schemas, the library and the visualiser |
 
 0002 and 0003 can be drafted in parallel: 0003 only needs 0002's ID scheme.
-0004 builds on both. 0005 names what 0002 and 0003 describe.
+0004 builds on both. 0005 names what 0002 and 0003 describe. 0006 adds links
+across the tree.
 
 ## Motivation
 
@@ -175,6 +178,16 @@ they apply to. They can be intents or claims like any other statement. An
 invariant that only exists as a claim ("we've never seen a negative balance")
 is weak and is the first thing worth getting confirmed.
 
+### Links between subjects
+
+The tree says how behaviour refines into detail. **Links** say how subjects
+connect across it: one step leads to another, an action triggers an email,
+a cancellation changes a balance. Links are records like statements:
+intended in the spec, claimed per build, observed in reports. Following a
+subject's links shows what's downstream of it, which is how a change is
+checked for effects it doesn't account for. [RFC 0006](0006-links-and-effects.md)
+defines them.
+
 ### One product, many builds
 
 Intents belong to the product. Claims and observations belong to a build. So:
@@ -236,7 +249,9 @@ definition; claims and observations are the record of one implementation.
   calls or fixtures belongs to verifiers.
 - **Not a generic domain model.** The tree is one product's design, not a
   shared taxonomy for an industry.
-- **No renderer in this repo yet.**
+- **No format features for one tool.** A reference visualiser may live in
+  this repository, as a consumer of the standard. It never adds fields of
+  its own, and no presentation data goes in spec files.
 - **Not tailored to any single company.** Examples are generic.
 
 ## Anti-goals (failure even if it "works")

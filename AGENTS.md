@@ -51,6 +51,9 @@ problem you have:
   selectors.
 - Never compare statements at different levels of detail. More detail goes in
   a child subject.
+- Keep claimed links current, and record every link you observe, including
+  ones nobody asked about. Never remove a claimed link to make a flag go
+  away ([RFC 0006](rfcs/0006-links-and-effects.md)).
 - Examples use fictional, generic products and domains.
 
 ## Layout

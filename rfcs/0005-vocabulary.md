@@ -38,6 +38,10 @@ the schemas and the docs.
 | **Verifier** | Whatever produces observations: an agent, a test runner, a person. |
 | **Term** | A domain word declared in the spec with a plain-language definition. |
 | **Candidate intent** | A proposed intent with a source, kept outside the spec until confirmed (RFC 0004). |
+| **Link** | A typed connection from one subject to another, across the tree (RFC 0006). |
+| **Effect** | A link whose kind marks it as something the product does or changes as a consequence. |
+| **Downstream** | Everything reachable from a subject by following its links. |
+| **Flag** | A finding a person should look at, with a code and a level (RFC 0006). |
 
 Words to avoid in spec text and docs, because they blur the records apart:
 *requirement*, *expectation* and *acceptance criterion* (say intent);
@@ -105,7 +109,7 @@ files:
 | `version` | yes | The spec's semver, as a string |
 | `settled-within` | yes | Duration. The "recent" window from RFC 0001. No default: every spec states it |
 | `files` | no | Other spec files, as paths relative to the root file |
-| `terms`, `tags`, `subjects`, `invariants` | no | As in any spec file, below |
+| `terms`, `tags`, `link-kinds`, `subjects`, `invariants` | no | As in any spec file, below |
 
 `files` is the only place in the standard that uses a file path.
 Cross-references always use IDs (RFC 0002).
@@ -136,7 +140,10 @@ invariants:
 - `terms` maps a term to its definition. Terms may contain spaces. A term is
   declared once across all spec files.
 - `tags` maps a tag ID to what it means. Only declared tags may be used.
-- Keys from different files are merged. A duplicate ID, term or tag is an
+- `link-kinds` maps a link kind ID to its meaning, or to a map with
+  `meaning` and `effect` (RFC 0006). Core kinds aren't declared.
+- Keys from different files are merged. A duplicate ID, term, tag or link
+  kind is an
   error.
 
 ### Subjects
@@ -150,6 +157,7 @@ invariants:
 | `side-effects` | List of plain-language effects outside the product: "sends an email", "charges a card" |
 | `needs-isolation` | `true` if the subject can only be checked on a quiet system (RFC 0003) |
 | `retired` | See [Retiring](#retiring) |
+| `links` | List of links leaving this subject: one kind key whose value is the target ID, and an optional `within` (RFC 0006) |
 
 **There is no `parent` key.** The parent is the ID with its last segment
 removed, so a `parent` key could only repeat the ID or contradict it. Every
@@ -256,6 +264,7 @@ Per entry:
 | `claim` | A statement |
 | `same-as-intent` | `true`. The claim is the intent's statement, with nothing restated |
 | `source` | Free text: where the claim came from (RFC 0001: provenance never goes in the statement) |
+| `links` | The build's links from this subject. Leaving it out means not claimed yet; `[]` claims none |
 
 ### How a claim says "same as intent"
 
@@ -339,6 +348,7 @@ Per result:
 | `negative-control` | Required with `matches`: the inverted check's `result` and `evidence` |
 | `evidence-kind` | Invariants only: `sampled`, `generated`, `proven` or `enforced` |
 | `before`, `after` | Optional evidence items for state either side of the action (RFC 0003) |
+| `links` | Links seen leaving the subject: each a link, plus `result`, `evidence` and, with `matches`, `negative-control` |
 
 `ref` only names the field. What a valid reference looks like is still an open
 question in RFC 0003.

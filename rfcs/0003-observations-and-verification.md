@@ -35,6 +35,10 @@ when they are the same), the build, the time, the verifier, and a result:
 Every report also records the selection it ran over (RFC 0002), so a partial
 run is never mistaken for a full one.
 
+Each result also records the links seen leaving the checked subject, with
+their own results and evidence, including links nobody asked about
+([RFC 0006](0006-links-and-effects.md)).
+
 ## Results
 
 | Result | Means | Settles a subject? |
