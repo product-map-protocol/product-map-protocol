@@ -1,0 +1,74 @@
+# AGENTS.md
+
+Essentials for AI agents working in this repository. Humans: see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What this is
+
+A standard for describing product behaviour, independent of any technology.
+It is a format, not a test framework, a code generator or a domain model.
+Read [RFC 0001](rfcs/0001-foundation.md) before changing anything normative.
+
+## The three records
+
+| Record | Says | Belongs to |
+|---|---|---|
+| **Intent** | How we want it to behave | The product |
+| **Claim** | How we believe it currently behaves | One build |
+| **Observation** | It was seen true or false, at this time, with this evidence | One build, one moment |
+
+When intent and claim differ, the latest observation tells you what kind of
+problem you have:
+
+| Observation matches | Meaning |
+|---|---|
+| The claim | **Improvement** to build |
+| The intent | **Stale claim**: update it |
+| Neither | **Bug**, or our understanding is wrong |
+
+## Hard rules
+
+1. **Agents never confirm intents.** Never turn a claim into an intent, and
+   never mark an intent confirmed. Propose; a human confirms.
+2. **No personal information.** No names, emails, employers, customers or
+   locations anywhere, including commits, branches, PRs, issues and comments.
+   The only exceptions are GitHub handles in `MAINTAINERS.md` and
+   `.github/CODEOWNERS`. Refer to people by role.
+3. **No AI attribution.** No `Co-Authored-By:` trailers for AI tools and no
+   "Generated with" footers in commits, PRs, issues or docs.
+4. **GitHub noreply emails only** for commit author and committer. CI rejects
+   anything else.
+5. **Never commit local agent or editor state** (`.remember/`, `*.local.*`,
+   `.env*`).
+6. **Evidence with personal or customer data is stored by reference**, never
+   inline in an observation, the repository or its history.
+
+## Writing statements and examples
+
+- Statements stay technology agnostic: no languages, frameworks, selectors,
+  endpoints or databases.
+- Claims describe the product, not the code: no function names, routes or
+  selectors.
+- Never compare statements at different levels of detail. More detail goes in
+  a child subject.
+- Examples use fictional, generic products and domains.
+
+## Layout
+
+See the table in [README.md](README.md#layout). Each normative fact has one
+home: `spec/` for rules, `schema/` for structure. `docs/` presents them and
+never restates them.
+
+## Pull requests
+
+Title: `<type>: <summary>`, where type is one of `rfc`, `spec`, `schema`,
+`examples`, `docs`, `tools` or `meta`. Fill in the PR template. Changes to the
+model, schema or governance start as an RFC.
+
+## Validation
+
+```sh
+pip install -r tools/validate/requirements.txt
+yamllint .
+python tools/validate/validate.py
+```

@@ -1,0 +1,36 @@
+name: commits
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Noreply emails and no AI attribution
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          for sha in $(git rev-list "$BASE..$HEAD"); do
+            for email in $(git log -1 --format='%ae %ce' "$sha"); do
+              case "$email" in
+                *@users.noreply.github.com|noreply@github.com) ;;
+                *) echo "::error::$sha uses a non-noreply email"; status=1 ;;
+              esac
+            done
+            ai='claude|anthropic|copilot|openai|chatgpt|codex|cursor|gemini'
+            pattern="^co-authored-by:.*($ai)|generated with"
+            if git log -1 --format=%B "$sha" | grep -qiE "$pattern"; then
+              echo "::error::$sha has an AI attribution trailer or footer"
+              status=1
+            fi
+          done
+          exit $status

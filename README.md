@@ -2,4 +2,37 @@
 
 A technology-agnostic, human-readable standard for describing product behaviour.
 
-Status: pre-draft. See [`rfcs/`](rfcs/) for proposals.
+A product is described as a tree of subjects. Each subject can carry three kinds
+of record:
+
+- an **intent**: how we want it to behave;
+- a **claim**: how we believe a particular build behaves;
+- **observations**: timestamped evidence of how a build was seen to behave.
+
+Comparing the three tells you whether a disagreement is a bug, a stale
+description, or an improvement still to build. See
+[RFC 0001](rfcs/0001-foundation.md) for the model.
+
+Status: pre-draft. The format is being decided in [`rfcs/`](rfcs/).
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| [`rfcs/`](rfcs/) | Proposals for the model, format, schema and governance |
+| [`spec/`](spec/) | Normative spec text, one folder per version |
+| [`schema/`](schema/) | JSON Schemas for spec files, claims sets and reports, versioned with `spec/` |
+| [`examples/`](examples/) | A generic product with two builds |
+| [`agents/`](agents/) | Reference skills for agents (non-normative) |
+| [`tools/`](tools/) | The validator |
+| [`docs/`](docs/) | The documentation site, which presents `spec/`, `schema/` and `examples/` |
+| [`adr/`](adr/) | Decisions about the repository and tooling that don't need an RFC |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
+
+## Licence
+
+Schema, tooling and examples: [Apache-2.0](LICENSE). Spec text and docs:
+[CC BY 4.0](LICENSE-docs).

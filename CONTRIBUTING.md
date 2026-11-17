@@ -1,0 +1,67 @@
+# Contributing
+
+Thanks for helping. This project is pre-draft: the model and format are still
+being decided in [`rfcs/`](rfcs/).
+
+## What needs an RFC
+
+Anything that changes the model, the schema or governance starts as an RFC.
+Copy [`rfcs/0000-template.md`](rfcs/0000-template.md) to the next free number
+and open a PR. Typos, docs, examples and tooling don't need one.
+
+## Pull requests
+
+- **Title:** `<type>: <summary>`, with a lowercase type:
+
+  | Type | For |
+  |---|---|
+  | `rfc` | A new RFC or a change to one |
+  | `spec` | Normative spec text in `spec/` |
+  | `schema` | JSON Schemas in `schema/` |
+  | `examples` | `examples/` |
+  | `docs` | The docs site and other prose |
+  | `tools` | `tools/`, `agents/` and CI |
+  | `meta` | Repository setup, governance and community files |
+
+- Fill in the PR template.
+- Every change goes through a PR. A PR needs one approving review from a
+  maintainer other than the author, and passing CI. PRs are squash merged.
+- Every spec or schema change adds an entry to [CHANGELOG.md](CHANGELOG.md).
+
+## Privacy
+
+These are enforced, not suggestions:
+
+- Commit with your GitHub noreply email
+  (`<id>+<handle>@users.noreply.github.com`). CI checks every commit.
+- No personal names, emails, employers, customers or locations anywhere in the
+  repository, its history, PRs or issues. GitHub handles in `MAINTAINERS.md`
+  and `.github/CODEOWNERS` are the only exception.
+- No AI co-author trailers or tool attribution footers.
+- Examples use fictional, generic products.
+- Evidence that contains personal or customer data is stored by reference to
+  the system that produced it, never inline.
+- Report security issues privately; see [SECURITY.md](SECURITY.md).
+
+## Licensing
+
+Inbound licensing is the same as outbound:
+
+- Schema, tooling and examples: [Apache-2.0](LICENSE).
+- Spec text and docs: [CC BY 4.0](LICENSE-docs).
+
+By contributing to normative text (`spec/`, `schema/`, or RFCs once accepted),
+you also grant a royalty-free patent licence on the terms of section 3 of
+Apache-2.0. There is no CLA and no DCO sign-off.
+
+## Running validation
+
+```sh
+pip install -r tools/validate/requirements.txt
+yamllint .
+python tools/validate/validate.py
+```
+
+## Code of Conduct
+
+Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md).
