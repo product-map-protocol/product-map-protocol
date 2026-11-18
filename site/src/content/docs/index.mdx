@@ -1,0 +1,79 @@
+---
+title: Product Intents Protocol
+description: An open format for how a product behaves, and what each change to it touches.
+template: splash
+hero:
+  title: Know what a change touches before it ships
+  tagline: >-
+    An open format for how a product behaves: what it should do, what the
+    build does, and what was seen. The parts are linked, so every effect a
+    change doesn't account for is flagged.
+  actions:
+    - text: Try the live demo
+      link: /playground/
+      icon: right-arrow
+    - text: Read the specification
+      link: /spec/
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+<iframe
+  class="demo-frame"
+  src="/demo/?example=wordpress&subject=site/server-timer&draft=run-scheduled-work-on-time"
+  title="The WordPress example, open on a planned fix"
+></iframe>
+
+<div class="wide">
+
+<p class="demo-caption">
+  The live visualizer, running in your browser, on WordPress 7.1.4. Changes you
+  make stay in this tab.{" "}
+  <a href="/demo/?example=wordpress&subject=site/server-timer&draft=run-scheduled-work-on-time">Open it full screen</a>,
+  or press <strong>Requirements</strong> for the hand-off to whoever builds it.
+</p>
+
+## A gap in WordPress, and the plan to fix it
+
+WordPress is meant to publish a scheduled post at its time. It publishes it
+when someone next visits the site, because all of its scheduled work waits for
+a visit. A [verification run](/examples/#wordpress) scheduled a post, made no
+visits, and found it unpublished 91 seconds after it was due.
+
+The map above shows the fix as a draft: a server timer that runs scheduled
+work every minute. The same wait holds back emptying the trash, deleting old
+exports and automatic updates, and the draft accounts for each of them.
+
+## Three records
+
+<CardGrid>
+  <Card title="Intents" icon="pencil">
+    How the product should behave, in plain sentences a product person can
+    check. Decided by people, never by agents.
+  </Card>
+  <Card title="Claims" icon="document">
+    What a particular build is believed to do, each pointing at the code it
+    was read from.
+  </Card>
+  <Card title="Observations" icon="magnifier">
+    What a verification run saw, with evidence. They settle whether a claim
+    or an intent holds.
+  </Card>
+  <Card title="Links" icon="random">
+    One step leads to another, triggers an email, or changes a count. Follow
+    them and you see everything a change reaches.
+  </Card>
+</CardGrid>
+
+## Built to stay true
+
+Subjects are named by what the product does, not by files or functions, so a
+refactor doesn't break the map. A check fails when a claim's code moves, and
+`pipviz diff` lists every effect further on that a change doesn't link to.
+
+The standard is at version 0.1, a draft. It has two examples: a fictional
+ticketing product that shows every rule, and [WordPress](/examples/#wordpress),
+read from its code and checked against a running site.
+
+</div>

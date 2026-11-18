@@ -39,3 +39,22 @@ jobs:
           for product in ../examples/*/; do
             node pipviz/dist/pipviz.js check --product "$product"
           done
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: tools/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: pnpm install --frozen-lockfile
+        working-directory: tools
+      - run: pnpm --filter product-intents-visualizer build
+        working-directory: tools
+      - run: pnpm install --frozen-lockfile
+        working-directory: site
+      - run: pnpm build
+        working-directory: site

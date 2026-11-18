@@ -386,15 +386,14 @@ possible.
 ├── tools/                     # TypeScript, run by Node with no build step
 │   ├── core/                  # Loading, the link graph, states, flags and lints
 │   └── pipviz/                # The pipviz command: visualizer, checks, diffs, queries, MCP
-└── docs/                      # Mintlify site; presents spec/, schema/, examples/
-    └── docs.json
+└── site/                      # The website; presents spec/, rfcs/ and examples/
 ```
 
 Principles:
 
 - `spec/` and `schema/` are versioned in lockstep. A released version is
   immutable except for errata.
-- `docs/` presents, never duplicates, normative content.
+- `site/` presents, never duplicates, normative content.
 - `examples/` always shows **at least two builds** against one set of intents,
   with one mismatch of each kind, so the model is visible from the first
   example anyone opens.
@@ -460,7 +459,7 @@ run validation; keep statements technology agnostic and examples generic.
 ## Left to the builder
 
 - Validator language and runtime (keep it thin).
-- Mintlify theme, navigation, and how spec content is included into `docs/`.
+- The website's theme and navigation, and how spec content is included into `site/`.
 - Wording of templates and community files.
 - Whether `adr/` is created now or on first use.
 

@@ -1,0 +1,41 @@
+import starlight from "@astrojs/starlight";
+import { defineConfig, passthroughImageService } from "astro/config";
+
+export default defineConfig({
+  image: { service: passthroughImageService() },
+  integrations: [
+    starlight({
+      title: "Product Intents Protocol",
+      description: "A living definition of a product: what it should do, what it does, and what each change touches.",
+      customCss: ["./src/styles/theme.css"],
+      head: [
+        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
+        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: true } },
+        {
+          tag: "link",
+          attrs: {
+            rel: "stylesheet",
+            href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+          },
+        },
+      ],
+      social: [
+        { icon: "github", label: "GitHub", href: "https://github.com/linearza/product-intents-protocol" },
+      ],
+      sidebar: [
+        {
+          label: "Get started",
+          items: [
+            { label: "Overview", link: "/" },
+            { label: "Playground", link: "/playground/" },
+            { label: "Why not something else?", link: "/why-not/" },
+          ],
+        },
+        { label: "Specification", items: [{ autogenerate: { directory: "spec" } }] },
+        { label: "Examples", items: [{ label: "Timed Tickets and WordPress", link: "/examples/" }] },
+        { label: "Tools", items: [{ label: "pipviz", link: "/tools/pipviz/" }] },
+        { label: "RFCs", items: [{ autogenerate: { directory: "rfcs" } }] },
+      ],
+    }),
+  ],
+});

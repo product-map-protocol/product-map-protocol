@@ -59,7 +59,7 @@ problem you have:
 ## Layout
 
 See the table in [README.md](README.md#layout). Each normative fact has one
-home: `spec/` for rules, `schema/` for structure. `docs/` presents them and
+home: `spec/` for rules, `schema/` for structure. `site/` presents them and
 never restates them.
 
 ## Pull requests
