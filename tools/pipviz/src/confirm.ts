@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { load, queries, type Link, type Statement } from "core";
 import { directorySource } from "core/node";
 import { isMap, isSeq, parseDocument, YAMLMap, YAMLSeq, type Document } from "yaml";
@@ -27,7 +27,12 @@ function bumped(version: string, bump: Confirmation["bump"]): string {
   return bump === "major" ? `${major + 1}.0.0` : `${major}.${minor + 1}.0`;
 }
 
-export async function confirm(product: string, confirmation: Confirmation): Promise<void> {
+export interface Confirmed {
+  files: string[];
+  version: string;
+}
+
+export async function confirm(product: string, confirmation: Confirmation): Promise<Confirmed> {
   const errors = async () =>
     new Set(
       queries
@@ -95,7 +100,8 @@ export async function confirm(product: string, confirmation: Confirmation): Prom
     }
     if (links.items.length === 0) item.delete("links");
   }
-  root.set("version", bumped(String(root.get("version")), confirmation.bump));
+  const version = bumped(String(root.get("version")), confirmation.bump);
+  root.set("version", version);
 
   for (const [path, document] of documents) if (changed.has(document)) await writeFile(path, String(document));
   const added = [...(await errors())].filter((error) => !existing.has(error));
@@ -103,4 +109,6 @@ export async function confirm(product: string, confirmation: Confirmation): Prom
     for (const [path, text] of originals) await writeFile(path, text);
     throw new Error(`Confirming would make the product invalid: ${added.join("; ")}`);
   }
+  const files = [...documents].filter(([, document]) => changed.has(document)).map(([path]) => relative(product, path));
+  return { files: files.sort(), version };
 }

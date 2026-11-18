@@ -1,14 +1,15 @@
-import type { Plan } from "./confirming.ts";
 import { fullTitle } from "./model.ts";
+import type { Review } from "./review.ts";
 
 interface Props {
-  plan: Plan;
+  review: Review;
   error: string | undefined;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmPanel({ plan, error, onConfirm, onCancel }: Props) {
+export function ConfirmPanel({ review, error, onConfirm, onCancel }: Props) {
+  const { plan } = review;
   const intents = plan.subjects.filter(
     (subject) => subject.intent && !plan.adopted.some((each) => each.id === subject.id),
   );
@@ -58,20 +59,19 @@ export function ConfirmPanel({ plan, error, onConfirm, onCancel }: Props) {
           </ul>
         </>
       )}
-      {plan.needIntent.length > 0 && (
-        <p className="warning">
-          Say what happens first: {plan.needIntent.map(fullTitle).join(", ")}{" "}
-          {plan.needIntent.length === 1 ? "has" : "have"} no intent yet. Select it and choose Write its intent.
-        </p>
+      {review.blockers.length > 0 && (
+        <>
+          <h4>Before it can be confirmed</h4>
+          <ul className="warning">
+            {review.blockers.map((blocker) => (
+              <li key={blocker}>{blocker}</li>
+            ))}
+          </ul>
+        </>
       )}
       {error && <p className="warning">{error}</p>}
       <div className="draft-row">
-        <button
-          type="button"
-          className="button primary small"
-          onClick={onConfirm}
-          disabled={plan.needIntent.length > 0}
-        >
+        <button type="button" className="button primary small" onClick={onConfirm} disabled={!review.ready}>
           Confirm as intended
         </button>
         <button type="button" className="button small" onClick={onCancel}>

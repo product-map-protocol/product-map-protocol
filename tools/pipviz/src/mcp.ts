@@ -2,12 +2,17 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { load, queries, type Snapshot } from "core";
 import { directorySource } from "core/node";
 import { z } from "zod";
+import { readFileSync, rmSync } from "node:fs";
+import { parseDraft } from "../app/drafts.ts";
 import { requirements } from "../app/requirements.ts";
-import { readDraft } from "./draft-file.ts";
+import { reviewDraftFile, touched } from "../app/review.ts";
+import { confirm } from "./confirm.ts";
+import { draftFile, readDraft } from "./draft-file.ts";
 
 const folder = z.string().describe("Path to the product's folder: the one holding product.spec.yaml");
 const build = z.string().describe("The build to read claims and observations from");
 const subject = z.string().describe("A subject or invariant ID, such as checkout/pay");
+const draftName = z.string().describe("The draft's name, as in drafts/<name>.draft.yaml");
 const asOf = z.string().optional().describe("RFC 3339 timestamp states are worked out for. Defaults to now");
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
@@ -16,6 +21,17 @@ const reply = (value: unknown) => ({ content: [{ type: "text" as const, text: JS
 const failure = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
 const moment = (value: string | undefined) => (value ? Date.parse(value) : Date.now());
 const open = (path: string): Promise<Snapshot> => load(directorySource(path));
+const only = (snapshot: Snapshot, build: string | undefined) => {
+  const builds = [...snapshot.builds.keys()];
+  return build ?? (builds.length === 1 ? builds[0] : undefined);
+};
+const attempt = async (work: () => Promise<ReturnType<typeof reply>>) => {
+  try {
+    return await work();
+  } catch (error) {
+    return failure(error instanceof Error ? error.message : String(error));
+  }
+};
 
 export function createServer(): McpServer {
   const server = new McpServer({ name: "product-definition", version: "0.1.0" });
@@ -114,31 +130,66 @@ export function createServer(): McpServer {
     "requirements",
     {
       description:
-        "A draft as a requirements document: what to build, conditions and time bounds, what it must not affect, what's still undecided, and acceptance checks, each with a stable ID. Build to it; never write or confirm intents.",
+        "A draft as a requirements document: what to build, conditions and time bounds, what it must not affect, what's still undecided, and acceptance checks, each with a stable ID. Build to it, then observe each check.",
       inputSchema: {
         folder,
-        draft: z.string().describe("The draft's name, as in drafts/<name>.draft.yaml"),
+        draft: draftName,
         build: build.optional(),
       },
       annotations: READ_ONLY,
     },
-    async (args) => {
-      const snapshot = await open(args.folder);
-      try {
+    async (args) =>
+      attempt(async () => {
+        const snapshot = await open(args.folder);
         const draft = readDraft(args.folder, args.draft);
-        const builds = [...snapshot.builds.keys()];
         return {
-          content: [
-            {
-              type: "text" as const,
-              text: requirements(snapshot, draft, args.build ?? (builds.length === 1 ? builds[0] : undefined)),
-            },
-          ],
+          content: [{ type: "text" as const, text: requirements(snapshot, draft, only(snapshot, args.build)) }],
         };
-      } catch (error) {
-        return failure(error instanceof Error ? error.message : String(error));
-      }
+      }),
+  );
+
+  server.registerTool(
+    "review-draft",
+    {
+      description:
+        "What a draft would change, before it's confirmed: effects further on it doesn't link to yet, what it newly reaches (with side effects), what confirming would write, and whether it's ready. Ask the person about every open effect and every side effect that reaches people or anything outside the product.",
+      inputSchema: { folder, draft: draftName, build: build.optional() },
+      annotations: READ_ONLY,
     },
+    async (args) =>
+      attempt(async () => {
+        const snapshot = await open(args.folder);
+        const text = readFileSync(draftFile(args.folder, args.draft), "utf8");
+        return reply(reviewDraftFile(snapshot, args.draft, text, only(snapshot, args.build)));
+      }),
+  );
+
+  server.registerTool(
+    "confirm-draft",
+    {
+      description:
+        "Writes a ready draft into the spec as intents, raises the spec's version and removes the draft. Only on a person's explicit instruction, after showing them review-draft's plan and open effects (RFC 0008). Returns the files written, the new version, what to verify, and the requirements.",
+      inputSchema: {
+        folder,
+        draft: draftName,
+        instructed: z.literal(true).describe("True only when a person has explicitly told you to confirm this draft"),
+        build: build.optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+    },
+    async (args) =>
+      attempt(async () => {
+        const snapshot = await open(args.folder);
+        const path = draftFile(args.folder, args.draft);
+        const text = readFileSync(path, "utf8");
+        const target = only(snapshot, args.build);
+        const review = reviewDraftFile(snapshot, args.draft, text, target);
+        if (!review.ready) return failure(`Not ready to confirm. ${review.blockers.join(" ")}`);
+        const draft = parseDraft(args.draft, text);
+        const written = await confirm(args.folder, { subjects: review.plan.subjects, bump: review.plan.bump });
+        rmSync(path);
+        return reply({ ...written, touched: touched(draft), requirements: requirements(snapshot, draft, target) });
+      }),
   );
 
   return server;

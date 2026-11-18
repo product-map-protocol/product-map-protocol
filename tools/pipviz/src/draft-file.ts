@@ -4,7 +4,7 @@ import { parseDraft } from "../app/drafts.ts";
 
 export class UsageError extends Error {}
 
-export function readDraft(folder: string, name: string | undefined): ReturnType<typeof parseDraft> {
+export function draftFile(folder: string, name: string | undefined): string {
   const drafts = join(folder, "drafts");
   const available = existsSync(drafts)
     ? readdirSync(drafts)
@@ -18,5 +18,9 @@ export function readDraft(folder: string, name: string | undefined): ReturnType<
         : `${name ? `No draft called ${name}. ` : "Name a draft. "}Drafts: ${available.join(", ")}.`,
     );
   }
-  return parseDraft(name, readFileSync(join(drafts, `${name}.draft.yaml`), "utf8"));
+  return join(drafts, `${name}.draft.yaml`);
+}
+
+export function readDraft(folder: string, name: string | undefined): ReturnType<typeof parseDraft> {
+  return parseDraft(name!, readFileSync(draftFile(folder, name), "utf8"));
 }

@@ -20,10 +20,10 @@ import { Missing } from "./Missing.tsx";
 import { DraftBar, slug } from "./DraftBar.tsx";
 import { DraftTools } from "./DraftTools.tsx";
 import { CompareDrafts } from "./CompareDrafts.tsx";
+import { reviewDraft } from "./review.ts";
 import { requirements } from "./requirements.ts";
 import { RequirementsView } from "./RequirementsView.tsx";
 import { ConfirmClaim } from "./ConfirmClaim.tsx";
-import { planConfirmation } from "./confirming.ts";
 import {
   applyDraft,
   draftToYaml,
@@ -120,6 +120,10 @@ export function App() {
     [snapshot, drafted, active, build],
   );
   const current = useMemo(() => drafted && model(drafted, build, asOf), [drafted, build, asOf]);
+  const review = useMemo(
+    () => (snapshot?.spec && active ? reviewDraft(snapshot, active, build) : undefined),
+    [snapshot, active, build],
+  );
   const save = (draft: Draft) => {
     setDrafts((all) => ({ ...all, [draft.name]: draft }));
     void store?.save(draft.name, draftToYaml(draft));
@@ -371,10 +375,11 @@ export function App() {
             onSelect={setSelected}
             onCompare={Object.keys(drafts).length > 1 ? () => setView("compare") : undefined}
             onRequirements={() => setView("requirements")}
-            plan={active ? planConfirmation(snapshot, active, build) : undefined}
+            review={review}
             onConfirm={async () => {
               if (!active) return undefined;
-              const { subjects, bump } = planConfirmation(snapshot, active, build);
+              if (!review?.ready) return review?.blockers.join(" ");
+              const { subjects, bump } = review.plan;
               const problem = await store.confirm({ subjects, bump });
               if (problem) return problem;
               await store.remove(active.name);

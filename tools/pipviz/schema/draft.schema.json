@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pipviz draft",
+  "description": "A proposed change to a product's spec: steps to add or change, links to remove, and effects decided as not affected. Read by pipviz only; not part of the standard.",
+  "type": "object",
+  "required": ["title", "spec-version"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/text" },
+    "why": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/text" },
+    "spec-version": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/semver" },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+    "remove-links": { "type": "array", "items": { "$ref": "#/$defs/link-from" } },
+    "not-affected": { "type": "array", "items": { "$ref": "#/$defs/link-from" } }
+  },
+  "$defs": {
+    "step": {
+      "description": "A subject the draft adds or changes. Without an intent, it only adds links.",
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/subject-id" },
+        "intent": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/text" },
+        "given": { "type": "array", "items": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/text" } },
+        "within": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/duration" },
+        "links": { "type": "array", "items": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/link" } }
+      }
+    },
+    "link-from": {
+      "description": "A link named by where it starts: `from`, one kind key whose value is the target, and an optional `within`.",
+      "type": "object",
+      "required": ["from"],
+      "properties": {
+        "from": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/subject-id" },
+        "within": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/duration" }
+      },
+      "propertyNames": {
+        "anyOf": [{ "enum": ["from", "within"] }, { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/kind" }]
+      },
+      "additionalProperties": { "$ref": "../../../schema/v0.1/spec.schema.json#/$defs/subject-id" },
+      "minProperties": 2,
+      "if": { "required": ["within"] },
+      "then": { "maxProperties": 3 },
+      "else": { "maxProperties": 2 }
+    }
+  }
+}

@@ -1,9 +1,9 @@
 import type { Finding, Id } from "core";
 import { useState } from "react";
-import type { Plan } from "./confirming.ts";
 import { ConfirmPanel } from "./ConfirmPanel.tsx";
 import type { Draft } from "./drafts.ts";
 import { fullTitle } from "./model.ts";
+import type { Review } from "./review.ts";
 
 interface Props {
   drafts: Record<string, Draft>;
@@ -19,7 +19,7 @@ interface Props {
   onSelect: (id: Id) => void;
   onCompare?: (() => void) | undefined;
   onRequirements: () => void;
-  plan: Plan | undefined;
+  review: Review | undefined;
   onConfirm: () => Promise<string | undefined>;
 }
 
@@ -43,7 +43,7 @@ export function DraftBar({
   onSelect,
   onCompare,
   onRequirements,
-  plan,
+  review,
   onConfirm,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
@@ -116,9 +116,9 @@ export function DraftBar({
           </button>
         )}
       </div>
-      {active && confirming && plan && (
+      {active && confirming && review && (
         <ConfirmPanel
-          plan={plan}
+          review={review}
           error={error}
           onConfirm={async () => {
             const problem = await onConfirm();
