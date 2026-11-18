@@ -38,10 +38,16 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
   downstream of it on rings, one ring per step away.
 - **Its flow** lays out the chain of steps the selected subject is part of,
   in the order they lead to each other, wherever they sit in the tree.
-  Effects that land outside the chain get a column of their own.
+  Effects that land outside the chain get a column of their own. A subject
+  that isn't a step, such as an email, is shown in the journey that sets it
+  off, with the links that reach it; one nothing reaches is shown in its area.
+- Picking a subject from the list opens it in its flow.
 - Selecting an area, such as one with steps under it but no links of its own,
   shows the whole area: its parts, the steps between them, and what they set
   off outside it.
+- Picking a block glides the map to its new view, and a dot runs along each
+  of the selected block's links in the direction they go. Neither moves with
+  reduced motion set.
 - Each journey has a colour, shown as a tint on its steps everywhere, a swatch
   in the journeys list, and on the journey strip. The dot and outline keep
   showing state.

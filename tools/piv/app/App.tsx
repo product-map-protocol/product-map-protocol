@@ -13,7 +13,7 @@ import {
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Canvas, JOURNEY_COLOURS, type NewBlock } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
-import { flow, journeys, ripple, stepsAround } from "./layout.ts";
+import { context, flow, journeys, ripple } from "./layout.ts";
 import { fullTitle, model, STATE_LABEL, title } from "./model.ts";
 import { completeness, sourcePaths, undescribedFiles } from "./coverage.ts";
 import { Missing } from "./Missing.tsx";
@@ -117,7 +117,11 @@ export function App() {
       return flow(current.links, [selected, ...children], isStep);
     }
     if (view === "ripple") return ripple(current.links, selected);
-    return flow(current.links, stepsAround(current.links, selected, isStep), isStep);
+    const around = context(current.links, selected, isStep);
+    if (around) return flow(current.links, around.chain, isStep, around.trail);
+    const area = selected.includes("/") ? selected.slice(0, selected.lastIndexOf("/")) : undefined;
+    const siblings = area ? current.ids.filter((id) => id.startsWith(`${area}/`)) : [selected];
+    return flow(current.links, area ? [area, ...siblings] : siblings, isStep);
   }, [current, selected, view]);
 
   const journeyList = useMemo(
@@ -255,7 +259,10 @@ export function App() {
                     type="button"
                     className={`tree-item state-${state ?? "none"}`}
                     aria-current={id === selected}
-                    onClick={() => setSelected(id)}
+                    onClick={() => {
+                      setSelected(id);
+                      setView("flow");
+                    }}
                     title={state ? STATE_LABEL[state] : undefined}
                   >
                     <span className="dot" aria-hidden="true" />
@@ -394,53 +401,63 @@ export function App() {
             }}
           />
         ) : layout && selected ? (
-          <Canvas
-            layout={layout}
-            selected={selected}
-            stateOf={current.subjectState}
-            marked={new Set(active?.steps.map((step) => step.id))}
-            linkStateOf={current.linkState}
-            isEffect={current.isEffect}
-            journeyOf={(id) => journeyIndex.get(id)}
-            adding={
-              store && snapshot.spec
-                ? {
-                    kinds: [...CORE_KINDS.keys(), ...snapshot.spec.linkKinds.keys()],
-                    areas: [...new Set(current.ids.map((id) => id.split("/")[0]!))],
-                    defaultArea: (from, effect) => {
-                      if (effect) return current.ids.find((id) => id === "notifications");
-                      return from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : undefined;
-                    },
-                    onAdd: (from: Id, block: NewBlock) => {
-                      const base = block.area ? `${block.area}/${slug(block.name)}` : slug(block.name);
-                      let id = base;
-                      for (let n = 2; current.ids.includes(id); n++) id = `${base}-${n}`;
-                      let draft = active;
-                      if (!draft) {
-                        let name = slug(`add ${block.name}`);
-                        for (let n = 2; drafts[name]; n++) name = `${slug(`add ${block.name}`)}-${n}`;
-                        draft = {
-                          name,
-                          title: `Add ${block.name}`,
-                          specVersion: snapshot.spec!.version,
-                          steps: [],
-                          removeLinks: [],
-                          notAffected: [],
-                        };
-                      }
-                      draft = editStep(draft, id, (step) => {
-                        if (block.statement) step.intent = block.statement;
-                      });
-                      draft = editStep(draft, from, (step) => step.links.push({ from, kind: block.kind, to: id }));
-                      save(draft);
-                      setActiveName(draft.name);
-                      setSelected(id);
-                    },
-                  }
-                : undefined
-            }
-            onSelect={setSelected}
-          />
+          <>
+            {view === "ripple" && layout.nodes.length === 1 && (
+              <p className="dead-end">
+                {fullTitle(selected)} doesn't lead to or set off anything.{" "}
+                <button type="button" className="button small" onClick={() => setView("flow")}>
+                  See where it sits
+                </button>
+              </p>
+            )}
+            <Canvas
+              layout={layout}
+              selected={selected}
+              stateOf={current.subjectState}
+              marked={new Set(active?.steps.map((step) => step.id))}
+              linkStateOf={current.linkState}
+              isEffect={current.isEffect}
+              journeyOf={(id) => journeyIndex.get(id)}
+              adding={
+                store && snapshot.spec
+                  ? {
+                      kinds: [...CORE_KINDS.keys(), ...snapshot.spec.linkKinds.keys()],
+                      areas: [...new Set(current.ids.map((id) => id.split("/")[0]!))],
+                      defaultArea: (from, effect) => {
+                        if (effect) return current.ids.find((id) => id === "notifications");
+                        return from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : undefined;
+                      },
+                      onAdd: (from: Id, block: NewBlock) => {
+                        const base = block.area ? `${block.area}/${slug(block.name)}` : slug(block.name);
+                        let id = base;
+                        for (let n = 2; current.ids.includes(id); n++) id = `${base}-${n}`;
+                        let draft = active;
+                        if (!draft) {
+                          let name = slug(`add ${block.name}`);
+                          for (let n = 2; drafts[name]; n++) name = `${slug(`add ${block.name}`)}-${n}`;
+                          draft = {
+                            name,
+                            title: `Add ${block.name}`,
+                            specVersion: snapshot.spec!.version,
+                            steps: [],
+                            removeLinks: [],
+                            notAffected: [],
+                          };
+                        }
+                        draft = editStep(draft, id, (step) => {
+                          if (block.statement) step.intent = block.statement;
+                        });
+                        draft = editStep(draft, from, (step) => step.links.push({ from, kind: block.kind, to: id }));
+                        save(draft);
+                        setActiveName(draft.name);
+                        setSelected(id);
+                      },
+                    }
+                  : undefined
+              }
+              onSelect={setSelected}
+            />
+          </>
         ) : (
           <p className="empty">Pick a subject to see what it leads to and what it sets off.</p>
         )}

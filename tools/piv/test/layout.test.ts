@@ -1,6 +1,6 @@
 import type { GraphLink } from "core";
 import { expect, test } from "vitest";
-import { flow, journeys, ripple, RING, stepsAround } from "../app/layout.ts";
+import { context, flow, journeys, ripple, RING, stepsAround } from "../app/layout.ts";
 
 const link = (from: string, kind: string, to: string): GraphLink => ({ from, kind, to, records: ["intended"] });
 
@@ -87,4 +87,33 @@ test("journeys are the chains of steps, ordered from where they start", () => {
     { start: "browse", steps: ["browse", "ask", "cart", "checkout"] },
     { start: "signup", steps: ["signup", "onboarding"] },
   ]);
+});
+
+const isStep = (kind: string) => kind === "leads-to";
+const shop = [
+  link("browse", "leads-to", "pay"),
+  link("pay", "triggers", "receipt"),
+  link("receipt", "changes", "ledger"),
+];
+
+test("a step's context is its own journey", () => {
+  expect(context(shop, "pay", isStep)).toEqual({ chain: ["pay", "browse"], trail: [] });
+});
+
+test("an effect's context is the journey that sets it off, with the links that reach it", () => {
+  expect(context(shop, "receipt", isStep)).toEqual({ chain: ["pay", "browse"], trail: ["receipt"] });
+  expect(context(shop, "ledger", isStep)).toEqual({ chain: ["pay", "browse"], trail: ["receipt", "ledger"] });
+});
+
+test("a part no journey reaches has no context", () => {
+  expect(context(shop, "alone", isStep)).toBeUndefined();
+});
+
+test("flow lays the trail out past the journey, one column a link", () => {
+  const { chain, trail } = context(shop, "ledger", isStep)!;
+  const layout = flow(shop, chain, isStep, trail);
+  const at = Object.fromEntries(layout.nodes.map((node) => [node.id, node]));
+  expect(at.receipt).toMatchObject({ depth: 2, outside: true });
+  expect(at.ledger).toMatchObject({ depth: 3, outside: true });
+  expect(layout.edges).toContainEqual(link("receipt", "changes", "ledger"));
 });

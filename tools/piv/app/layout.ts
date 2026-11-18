@@ -81,6 +81,32 @@ export function stepsAround(links: GraphLink[], start: Id, isStep: (kind: string
   return [...reached];
 }
 
+export interface Context {
+  chain: Id[];
+  trail: Id[];
+}
+
+export function context(links: GraphLink[], id: Id, isStep: (kind: string) => boolean): Context | undefined {
+  const own = stepsAround(links, id, isStep);
+  if (own.length > 1) return { chain: own, trail: [] };
+  const towards = new Map<Id, Id>();
+  const queue = [id];
+  for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
+    for (const link of links) {
+      if (link.to !== at || link.from === id || towards.has(link.from)) continue;
+      towards.set(link.from, at);
+      const chain = stepsAround(links, link.from, isStep);
+      if (chain.length > 1) {
+        const trail = [at];
+        while (trail.at(-1) !== id) trail.push(towards.get(trail.at(-1)!)!);
+        return { chain, trail };
+      }
+      queue.push(link.from);
+    }
+  }
+  return undefined;
+}
+
 export interface Journey {
   start: Id;
   steps: Id[];
@@ -127,7 +153,7 @@ export function journeys(links: GraphLink[], isStep: (kind: string) => boolean):
   return found.sort((a, b) => b.steps.length - a.steps.length || a.start.localeCompare(b.start));
 }
 
-export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) => boolean): Layout {
+export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) => boolean, trail: Id[] = []): Layout {
   const inside = new Set(chain);
   const rank = rankSteps(links, chain, leadsTo);
 
@@ -151,10 +177,21 @@ export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) =>
       }),
     );
   }
+  const row = nodes.find((node) => node.id === trail[0])?.y ?? 0;
+  trail.slice(1).forEach((id, index) => {
+    const column = lastColumn + 1 + index;
+    nodes.push({ id, depth: column, x: column * COLUMN, y: row, outside: true });
+  });
   const shown = new Set(nodes.map((node) => node.id));
+  const onTrail = new Set(trail);
   return {
     nodes,
-    edges: links.filter((link) => inside.has(link.from) && shown.has(link.to) && link.from !== link.to),
+    edges: links.filter(
+      (link) =>
+        (inside.has(link.from) || (onTrail.has(link.from) && onTrail.has(link.to))) &&
+        shown.has(link.to) &&
+        link.from !== link.to,
+    ),
     rings: [],
   };
 }
