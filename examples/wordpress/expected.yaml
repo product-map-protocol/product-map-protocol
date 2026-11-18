@@ -1,13 +1,13 @@
-as-of: 2026-11-18T12:00:00Z
+as-of: 2026-11-18T14:00:00Z
 builds:
-  7-2-rc1:
+  7-1-4:
     states:
       posts: unverified
       posts/write: unverified
       posts/edit-lock: unverified
       posts/revisions: unverified
       posts/submit-for-review: unverified
-      posts/schedule: mismatch
+      posts/schedule: improvement
       posts/publish: unverified
       posts/pings: unverified
       posts/trash: unverified
@@ -49,6 +49,7 @@ builds:
       privacy/export-expiry: unverified
       privacy/erase: unverified
       site: unverified
+      site/scheduled-work: improvement
       site/home-page: unverified
       site/change-admin-email: unverified
       site/confirm-admin-email: unverified
@@ -79,7 +80,7 @@ builds:
       - {from: posts/write, changes: posts/revisions, state: unverified}
       - {from: posts/write, changes: posts/edit-lock, state: unverified}
       - {from: posts/submit-for-review, leads-to: posts/publish, state: unverified}
-      - {from: posts/schedule, triggers: posts/publish, state: unverified}
+      - {from: posts/schedule, triggers: site/scheduled-work, state: unverified}
       - {from: posts/publish, triggers: posts/pings, state: unverified}
       - {from: posts/publish, changes: categories/post-counts, state: unverified}
       - {from: posts/publish, changes: menus/new-pages, state: unverified}
@@ -139,6 +140,11 @@ builds:
       - {from: privacy/export, triggers: privacy/export-expiry, within: 3 days, state: unverified}
       - {from: privacy/erase, changes: comments, state: unverified}
       - {from: privacy/erase, triggers: notifications/erasure-done-email, state: unverified}
+      - {from: site/scheduled-work, triggers: posts/publish, state: unverified}
+      - {from: site/scheduled-work, triggers: trash/empty, state: unverified}
+      - {from: site/scheduled-work, triggers: posts/unused-drafts, state: unverified}
+      - {from: site/scheduled-work, triggers: privacy/export-expiry, state: unverified}
+      - {from: site/scheduled-work, triggers: site/automatic-updates, state: unverified}
       - from: site/change-admin-email
         triggers: notifications/confirm-admin-email
         state: unverified

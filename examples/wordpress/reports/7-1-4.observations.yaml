@@ -1,0 +1,48 @@
+observations: "0.1"
+build: 7-1-4
+spec-version: "1.0.0"
+verifier:
+  agent: verify/run.sh
+  configuration: >-
+    WordPress 7.1.4 on PHP 8.3 with SQLite, in WordPress Playground 3.1.65,
+    with no visits other than the script's
+selection: posts/schedule and site/scheduled-work
+started: 2026-11-18T13:44:29Z
+finished: 2026-11-18T13:47:21Z
+results:
+  - id: posts/schedule
+    checked: intent
+    at: 2026-11-18T13:47:08Z
+    result: does-not-match
+    evidence:
+      - text: >-
+          A post due at 13:45:37 was still scheduled, not published, at
+          13:47:08, with its publish event overdue.
+  - id: posts/schedule
+    checked: claim
+    at: 2026-11-18T13:47:21Z
+    result: matches
+    evidence:
+      - text: >-
+          One visit to the home page at 13:47:13 published it by 13:47:21,
+          1 minute 44 seconds after it was due.
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: Before that visit, the post stayed scheduled.
+  - id: site/scheduled-work
+    checked: intent
+    at: 2026-11-18T13:47:08Z
+    result: does-not-match
+    evidence:
+      - text: The publish event due at 13:45:37 hadn't run by 13:47:08.
+  - id: site/scheduled-work
+    checked: claim
+    at: 2026-11-18T13:47:21Z
+    result: matches
+    evidence:
+      - text: The overdue event ran after the first visit at 13:47:13.
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: With no visits, the event stayed overdue for 91 seconds.

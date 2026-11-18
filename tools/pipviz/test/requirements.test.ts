@@ -95,3 +95,29 @@ test("an undecided effect two changed steps both reach is one decision, listed o
   const mentions = doc.split("\n").filter((line) => line.includes("may affect Notifications › Booking email"));
   expect(mentions).toHaveLength(1);
 });
+
+test("each link a new step makes is an acceptance check", () => {
+  const doc = requirements(snapshot, voucher(), "legacy-web");
+  expect(doc).toContain("- [ ] Checkout › Apply voucher leads to Checkout › Pay. [check: R-checkout/apply-voucher]");
+});
+
+test("a part reached several ways is one Won't affect entry and one check", () => {
+  let draft = voucher();
+  draft = markNotAffected(draft, { from: "checkout/pay", kind: "changes", to: "slots/capacity" });
+  draft = markNotAffected(draft, { from: "bookings/cancel", kind: "changes", to: "slots/capacity" });
+  const doc = requirements(snapshot, draft, "legacy-web");
+  expect(doc).toContain(
+    "- Slots › Capacity: not affected (Checkout › Pay changes Slots › Capacity; Bookings › Cancel changes Slots › Capacity).",
+  );
+  expect(doc.split("\n").filter((line) => line.includes("[check: unchanged slots/capacity]"))).toHaveLength(1);
+});
+
+test("a part the draft links to is never listed as not affected", () => {
+  let draft = editStep(voucher(), "checkout/apply-voucher", (step) =>
+    step.links.push({ from: "checkout/apply-voucher", kind: "changes", to: "loyalty/points" }),
+  );
+  draft = markNotAffected(draft, { from: "checkout/pay", kind: "changes", to: "loyalty/points" });
+  const doc = requirements(snapshot, draft, "legacy-web");
+  expect(doc).not.toContain("Loyalty › Points: not affected");
+  expect(doc).not.toContain("[check: unchanged loyalty/points]");
+});

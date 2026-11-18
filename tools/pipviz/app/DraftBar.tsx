@@ -147,8 +147,13 @@ export function DraftBar({
       )}
       {active && (
         <div className="draft-flags">
-          {flags.length === 0 ? (
+          {flags.length === 0 && active.steps.length === 0 ? (
             <p className="quiet">Nothing flagged yet. Add or move a step to see what it touches.</p>
+          ) : flags.length === 0 ? (
+            <p className="quiet">
+              Every effect further on has been decided
+              {active.notAffected.length > 0 && `, ${active.notAffected.length} of them as not affected`}.
+            </p>
           ) : (
             <>
               {missed.length > 0 && (

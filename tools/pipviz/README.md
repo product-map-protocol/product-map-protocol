@@ -42,6 +42,9 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
   that isn't a step, such as an email, is shown in the journey that sets it
   off, with the links that reach it; one nothing reaches is shown in its area.
 - Picking a subject from the list opens it in its flow.
+- **Everything** shows every subject and link at once, one column per area,
+  with areas that set things off on the left and those that receive on the
+  right. Selecting a subject highlights its links.
 - Selecting an area, such as one with steps under it but no links of its own,
   shows the whole area: its parts, the steps between them, and what they set
   off outside it.

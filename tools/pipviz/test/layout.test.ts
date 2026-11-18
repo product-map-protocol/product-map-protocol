@@ -1,6 +1,6 @@
 import type { GraphLink } from "core";
 import { expect, test } from "vitest";
-import { context, flow, journeys, ripple, RING, stepsAround } from "../app/layout.ts";
+import { context, flow, journeys, overview, ripple, RING, stepsAround } from "../app/layout.ts";
 
 const link = (from: string, kind: string, to: string): GraphLink => ({ from, kind, to, records: ["intended"] });
 
@@ -121,4 +121,19 @@ test("flow lays the trail out past the journey, one column a link", () => {
   expect(at.receipt).toMatchObject({ depth: 2, outside: true });
   expect(at.ledger).toMatchObject({ depth: 3, outside: true });
   expect(layout.edges).toContainEqual(link("receipt", "changes", "ledger"));
+});
+
+test("the overview shows every part, one column per area, in the order things happen", () => {
+  const ids = ["receipt", "browse", "pay", "ledger"].map((id) => (id === "ledger" ? "books/ledger" : `shop/${id}`));
+  const links = [
+    link("shop/browse", "leads-to", "shop/pay"),
+    link("shop/pay", "triggers", "shop/receipt"),
+    link("shop/receipt", "changes", "books/ledger"),
+  ];
+  const layout = overview(links, ["books", "books/ledger", "shop", ...ids.filter((id) => id.startsWith("shop/"))]);
+  const at = Object.fromEntries(layout.nodes.map((node) => [node.id, node]));
+  expect(layout.nodes).toHaveLength(6);
+  expect(at["shop/browse"]!.x).toBeLessThan(at["books/ledger"]!.x);
+  expect(at["shop/browse"]!.x).toBe(at["shop/pay"]!.x);
+  expect(layout.edges).toHaveLength(3);
 });

@@ -16,4 +16,4 @@ terms:
   trash: Where deleted posts and comments wait before they're deleted for good.
   moderation queue: Comments waiting for someone to approve them.
   administration email: The address in Settings › General that gets the site's notices.
-  scheduled work: Jobs WordPress runs once they're due, on the next visit to the site.
+  scheduled work: Jobs WordPress runs later, at a set time or on a repeating schedule.

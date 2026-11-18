@@ -1,0 +1,43 @@
+title: Run scheduled work on time
+why: >-
+  On a quiet site, scheduled posts go out late, because scheduled work only
+  runs when someone visits. The same delay holds back emptying the trash,
+  deleting old exports and automatic updates.
+spec-version: 1.0.0
+steps:
+  - id: site/server-timer
+    intent: >-
+      A timer on the server runs the site's scheduled work every minute,
+      whether or not anyone visits.
+    links:
+      - triggers: site/scheduled-work
+        within: 1 minute
+      - triggers: posts/publish
+        within: 1 minute
+      - triggers: trash/empty
+      - triggers: posts/unused-drafts
+      - triggers: privacy/export-expiry
+      - triggers: site/automatic-updates
+not-affected:
+  - from: posts/publish
+    triggers: posts/pings
+  - from: posts/publish
+    changes: categories/post-counts
+  - from: posts/publish
+    changes: menus/new-pages
+  - from: trash/empty
+    triggers: posts/delete
+  - from: site/automatic-updates
+    triggers: notifications/update-result-email
+  - from: posts/trash
+    changes: comments/count
+  - from: posts/trash
+    changes: categories/post-counts
+  - from: posts/trash
+    changes: site/home-page
+  - from: posts/delete
+    changes: comments/count
+  - from: posts/delete
+    changes: posts/revisions
+  - from: posts/restore
+    changes: comments/count

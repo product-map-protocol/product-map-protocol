@@ -2,6 +2,17 @@ spec: "0.1"
 subjects:
   - id: site
     intent: Settings that apply to the whole site.
+  - id: site/scheduled-work
+    intent: >-
+      Work the site schedules runs when it's due: publishing scheduled posts,
+      emptying the trash, clearing unused drafts, deleting old exports, and
+      automatic updates.
+    links:
+      - triggers: posts/publish
+      - triggers: trash/empty
+      - triggers: posts/unused-drafts
+      - triggers: privacy/export-expiry
+      - triggers: site/automatic-updates
   - id: site/home-page
     intent: >-
       The home page shows either the latest posts or a chosen page, and posts

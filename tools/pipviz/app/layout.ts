@@ -196,3 +196,33 @@ export function flow(links: GraphLink[], chain: Id[], leadsTo: (kind: string) =>
     rings: [],
   };
 }
+
+const AREA_COLUMN = 340;
+const AREA_ROW = 74;
+
+export function overview(links: GraphLink[], ids: Id[]): Layout {
+  const areaOf = (id: Id) => id.split("/")[0]!;
+  const areas = new Map<Id, Id[]>();
+  for (const id of ids) areas.set(areaOf(id), [...(areas.get(areaOf(id)) ?? []), id]);
+  const receives = new Map<Id, number>();
+  for (const link of links) {
+    if (areaOf(link.from) === areaOf(link.to)) continue;
+    receives.set(areaOf(link.to), (receives.get(areaOf(link.to)) ?? 0) + 1);
+    receives.set(areaOf(link.from), (receives.get(areaOf(link.from)) ?? 0) - 1);
+  }
+  const columns = [...areas.entries()]
+    .sort(([a], [b]) => (receives.get(a) ?? 0) - (receives.get(b) ?? 0))
+    .map(([, members]) => {
+      const rank = rankSteps(links, members, () => true);
+      return [...members].sort((a, b) => rank.get(a)! - rank.get(b)!);
+    });
+  const nodes = columns.flatMap((members, column) =>
+    members.map((id, row) => ({ id, depth: column, x: column * AREA_COLUMN, y: row * AREA_ROW })),
+  );
+  const inside = new Set(ids);
+  return {
+    nodes,
+    edges: links.filter((link) => inside.has(link.from) && inside.has(link.to) && link.from !== link.to),
+    rings: [],
+  };
+}

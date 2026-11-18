@@ -1,5 +1,5 @@
 claims: "0.1"
-build: 7-2-rc1
+build: 7-1-4
 spec-version: "1.0.0"
 subjects:
   - id: posts
@@ -34,7 +34,7 @@ subjects:
       the first visit to the site after that date and time.
     source: src/wp-includes/post.php _future_post_hook check_and_publish_future_post
     links:
-      - triggers: posts/publish
+      - triggers: site/scheduled-work
   - id: posts/publish
     same-as-intent: true
     source: src/wp-includes/post.php wp_publish_post wp_transition_post_status
@@ -258,6 +258,17 @@ subjects:
     same-as-intent: true
     source: src/wp-admin/includes/options.php
     links: []
+  - id: site/scheduled-work
+    claim: >-
+      Work the site schedules runs on the first visit to the site after it's
+      due, so on a quiet site it runs late.
+    source: src/wp-includes/cron.php wp_cron spawn_cron
+    links:
+      - triggers: posts/publish
+      - triggers: trash/empty
+      - triggers: posts/unused-drafts
+      - triggers: privacy/export-expiry
+      - triggers: site/automatic-updates
   - id: site/home-page
     same-as-intent: true
     source: src/wp-admin/options-reading.php

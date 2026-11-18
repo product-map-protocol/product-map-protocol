@@ -41,26 +41,48 @@ waitlist and earn loyalty points.
 
 ## WordPress
 
-[`wordpress/`](wordpress/) describes how WordPress core behaves: writing and
-publishing, comments and moderation, accounts, privacy requests, and the
-emails each of them sends. It shows the format on software everyone knows,
-and links between parts that live far apart in its code.
+[`wordpress/`](wordpress/) describes how **WordPress 7.1.4** core behaves:
+writing and publishing, comments and moderation, accounts, privacy
+requests, scheduled work, and the emails each of them sends. It shows the
+format on software everyone knows, and links between parts that live far
+apart in its code.
 
 | File | Shows |
 |---|---|
 | [`product.spec.yaml`](wordpress/product.spec.yaml) and the other `.spec.yaml` files | The intents, from WordPress's documented behaviour |
-| [`builds/7-2-rc1.claims.yaml`](wordpress/builds/7-2-rc1.claims.yaml) | What the code does, read from [`wordpress-develop`](https://github.com/WordPress/wordpress-develop) at commit `750136d3ec3023d77eb4488f4a07b81049cfbdcf` (7.2 RC1). Each `source` is a file and the functions in it |
+| [`builds/7-1-4.claims.yaml`](wordpress/builds/7-1-4.claims.yaml) | What WordPress 7.1.4 does, read from [`wordpress-develop`](https://github.com/WordPress/wordpress-develop) at tag `7.1.4` (commit `0afb74de8c3fe4c1869e44b62b0418d67b11aa4c`). Each `source` is a file and the functions in it |
+| [`reports/7-1-4.observations.yaml`](wordpress/reports/7-1-4.observations.yaml) | One verification run against WordPress 7.1.4, made by [`verify/run.sh`](wordpress/verify/run.sh) |
+| [`drafts/run-scheduled-work-on-time.draft.yaml`](wordpress/drafts/run-scheduled-work-on-time.draft.yaml) | A planned fix, as a `pipviz` draft. Drafts aren't part of the standard |
 | [`expected.yaml`](wordpress/expected.yaml) | Every state and flag a tool should work out, as of a fixed moment |
 
 ### What to look for
 
+- **A gap, verified.** WordPress is meant to publish a scheduled post at its
+  time (`posts/schedule`). It does so when someone next visits the site,
+  because all of its scheduled work waits for a visit
+  (`site/scheduled-work`). The verification run scheduled a post, made no
+  visits, and found it unpublished 91 seconds after it was due; one visit
+  published it. Both parts read as improvements the build still needs.
+- **What the gap reaches.** The same wait holds back emptying the trash,
+  deleting old exports, clearing unused drafts and automatic updates.
+- **The fix, planned.** The draft adds a server timer that runs scheduled
+  work every minute. Every effect further on is decided: what the timer
+  changes is linked, and what only happens sooner is marked as not
+  affected. `pipviz requirements run-scheduled-work-on-time` turns it into
+  a requirements document.
 - **Effects far from their cause:** trashing a post changes the comment
   count, the category counts, and the home page setting when the post was
-  the home page; 30 days later the trash is emptied.
-- **Timed effects:** an export file is deleted 3 days after it's made, and a
-  disallowed comment is deleted 30 days after it goes to the trash.
-- **A mismatch:** a scheduled post is meant to publish at its date, but it's
-  published by scheduled work that only runs when someone visits the site
-  (`posts/schedule`).
-- **Nothing is verified yet:** there are no reports, so every state is
-  unverified except the mismatch.
+  the home page.
+
+To see it, from this folder:
+
+```sh
+pipviz view --product wordpress
+```
+
+and open
+`http://localhost:4747/?subject=site/server-timer&draft=run-scheduled-work-on-time`
+for the fix, or `?view=all` for every part and link at once.
+
+To repeat the verification run (it needs Node 24 and takes about three
+minutes): `wordpress/verify/run.sh`.

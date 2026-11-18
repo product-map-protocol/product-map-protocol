@@ -13,7 +13,7 @@ import {
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Canvas, JOURNEY_COLOURS, type NewBlock } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
-import { context, flow, journeys, ripple } from "./layout.ts";
+import { context, flow, journeys, overview, ripple } from "./layout.ts";
 import { fullTitle, model, STATE_LABEL, title } from "./model.ts";
 import { completeness, sourcePaths, undescribedFiles } from "./coverage.ts";
 import { Missing } from "./Missing.tsx";
@@ -36,7 +36,7 @@ import {
 } from "./drafts.ts";
 import { exampleSource, folderSource, servedCode, servedDrafts, servedSource, type DraftStore } from "./sources.ts";
 
-const VIEWS = ["ripple", "flow", "missing", "compare", "requirements"] as const;
+const VIEWS = ["ripple", "flow", "all", "missing", "compare", "requirements"] as const;
 type View = (typeof VIEWS)[number];
 
 const params = new URLSearchParams(location.search);
@@ -107,8 +107,10 @@ export function App() {
     setDrafts((all) => ({ ...all, [draft.name]: draft }));
     void store?.save(draft.name, draftToYaml(draft));
   };
+  const everything = useMemo(() => current && overview(current.links, current.ids), [current]);
   const layout = useMemo(() => {
     if (!current || !selected) return undefined;
+    if (view === "all") return everything;
     if (view === "missing" || view === "compare" || view === "requirements") return undefined;
     const isStep = (kind: string) => !current.isEffect(kind);
     const children = current.ids.filter((id) => id.startsWith(`${selected}/`));
@@ -122,7 +124,7 @@ export function App() {
     const area = selected.includes("/") ? selected.slice(0, selected.lastIndexOf("/")) : undefined;
     const siblings = area ? current.ids.filter((id) => id.startsWith(`${area}/`)) : [selected];
     return flow(current.links, area ? [area, ...siblings] : siblings, isStep);
-  }, [current, selected, view]);
+  }, [current, selected, view, everything]);
 
   const journeyList = useMemo(
     () => (current ? journeys(current.links, (kind) => !current.isEffect(kind)) : []),
@@ -308,6 +310,9 @@ export function App() {
             <button type="button" aria-pressed={view === "flow"} onClick={() => setView("flow")}>
               Its flow
             </button>
+            <button type="button" aria-pressed={view === "all"} onClick={() => setView("all")}>
+              Everything
+            </button>
             <button type="button" aria-pressed={view === "missing"} onClick={() => setView("missing")}>
               What's missing
             </button>
@@ -412,6 +417,7 @@ export function App() {
             )}
             <Canvas
               layout={layout}
+              whole={view === "all"}
               selected={selected}
               stateOf={current.subjectState}
               marked={new Set(active?.steps.map((step) => step.id))}

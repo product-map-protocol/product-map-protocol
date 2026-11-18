@@ -110,6 +110,7 @@ interface Props {
   onSelect: (id: Id) => void;
   journeyOf?: (id: Id) => number | undefined;
   adding?: Adding | undefined;
+  whole?: boolean;
 }
 
 export interface NewBlock {
@@ -136,6 +137,7 @@ export function Canvas({
   onSelect,
   journeyOf,
   adding,
+  whole = false,
 }: Props) {
   const [view, setView] = useState<{ x: number; y: number; k: number; m?: number }>({ x: 0, y: 0, k: 1 });
   const svg = useRef<SVGSVGElement>(null);
@@ -169,7 +171,7 @@ export function Canvas({
   const drag = useRef<{ x: number; y: number; from: { x: number; y: number } } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
 
-  const { shown, frame, leaving, fresh, progress } = useGlide(layout.nodes, selected);
+  const { shown, frame, leaving, fresh, progress } = useGlide(layout.nodes, whole ? "" : selected);
   const settled = progress === 1;
   const { left, top, width, height, cx, cy, fx, fy } = frame;
   const spread = (node: Placed): Placed => ({
@@ -181,7 +183,7 @@ export function Canvas({
   const at = new Map(placed.map((node) => [node.id, node]));
 
   const fit = size.width ? Math.min(size.width / width, size.height / height) : 1;
-  const magnify = view.m ?? Math.min(Math.max(1, READABLE / fit), FULL_SIZE / fit);
+  const magnify = view.m ?? Math.min(whole ? 1 : Math.max(1, READABLE / fit), FULL_SIZE / fit);
   const scale = fit * magnify;
   const middle = { x: left + width / 2, y: top + height / 2 };
   const focus = { x: cx + (fx - cx) * view.k, y: cy + (fy - cy) * view.k };
