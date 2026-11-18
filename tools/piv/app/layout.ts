@@ -104,7 +104,8 @@ export function context(links: GraphLink[], id: Id, isStep: (kind: string) => bo
       queue.push(link.from);
     }
   }
-  return undefined;
+  const reachers = [...new Set(links.filter((link) => link.to === id && link.from !== id).map((link) => link.from))];
+  return reachers.length > 0 ? { chain: reachers, trail: [id] } : undefined;
 }
 
 export interface Journey {

@@ -6,6 +6,8 @@ import { fullTitle, title } from "./model.ts";
 const NODE_W = 188;
 const NODE_H = 58;
 const GLIDE_MS = 420;
+const READABLE = 0.75;
+const FULL_SIZE = 1;
 export const JOURNEY_COLOURS = 8;
 
 interface Frame {
@@ -15,9 +17,11 @@ interface Frame {
   height: number;
   cx: number;
   cy: number;
+  fx: number;
+  fy: number;
 }
 
-function frameOf(nodes: Placed[]): Frame {
+function frameOf(nodes: Placed[], focus: Id): Frame {
   const xs = nodes.map((node) => node.x);
   const ys = nodes.map((node) => node.y);
   const pad = 90;
@@ -30,6 +34,8 @@ function frameOf(nodes: Placed[]): Frame {
     height: Math.max(Math.max(...ys) + NODE_H / 2 + pad - top, 480),
     cx: (Math.min(...xs) + Math.max(...xs)) / 2,
     cy: (Math.min(...ys) + Math.max(...ys)) / 2,
+    fx: nodes.find((node) => node.id === focus)?.x ?? (Math.min(...xs) + Math.max(...xs)) / 2,
+    fy: nodes.find((node) => node.id === focus)?.y ?? (Math.min(...ys) + Math.max(...ys)) / 2,
   };
 }
 
@@ -76,7 +82,7 @@ function useGlide(nodes: Placed[], origin: Id) {
     const from = glide.from.get(node.id) ?? node;
     return { ...node, x: between(from.x, node.x), y: between(from.y, node.y) };
   });
-  const target = frameOf(nodes);
+  const target = frameOf(nodes, origin);
   const before = glide.frame ?? target;
   const frame: Frame = {
     left: between(before.left, target.left),
@@ -85,6 +91,8 @@ function useGlide(nodes: Placed[], origin: Id) {
     height: between(before.height, target.height),
     cx: between(before.cx, target.cx),
     cy: between(before.cy, target.cy),
+    fx: between(before.fx, target.fx),
+    fy: between(before.fy, target.fy),
   };
   useLayoutEffect(() => {
     last.current = { nodes: new Map(shown.map((node) => [node.id, node])), frame };
@@ -129,7 +137,16 @@ export function Canvas({
   journeyOf,
   adding,
 }: Props) {
-  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  const [view, setView] = useState<{ x: number; y: number; k: number; m?: number }>({ x: 0, y: 0, k: 1 });
+  const svg = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const element = svg.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => setSize({ width: element.clientWidth, height: element.clientHeight }));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const [form, setForm] = useState<{ effect: boolean } | undefined>();
   useEffect(() => setForm(undefined), [selected]);
   const wrap = useRef<HTMLDivElement>(null);
@@ -149,12 +166,12 @@ export function Canvas({
       top: Math.max(8, Math.min(top - box.top, box.height - height - 8)),
     });
   }, [form, selected, view, layout]);
-  const drag = useRef<{ x: number; y: number } | undefined>(undefined);
+  const drag = useRef<{ x: number; y: number; from: { x: number; y: number } } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
 
   const { shown, frame, leaving, fresh, progress } = useGlide(layout.nodes, selected);
   const settled = progress === 1;
-  const { left, top, width, height, cx, cy } = frame;
+  const { left, top, width, height, cx, cy, fx, fy } = frame;
   const spread = (node: Placed): Placed => ({
     ...node,
     x: cx + (node.x - cx) * view.k,
@@ -163,24 +180,44 @@ export function Canvas({
   const placed = shown.map(spread);
   const at = new Map(placed.map((node) => [node.id, node]));
 
+  const fit = size.width ? Math.min(size.width / width, size.height / height) : 1;
+  const magnify = view.m ?? Math.min(Math.max(1, READABLE / fit), FULL_SIZE / fit);
+  const scale = fit * magnify;
+  const middle = { x: left + width / 2, y: top + height / 2 };
+  const focus = { x: cx + (fx - cx) * view.k, y: cy + (fy - cy) * view.k };
+  const pull = 1 - 1 / magnify;
+  const box = {
+    x: middle.x + (focus.x - middle.x) * pull - width / magnify / 2,
+    y: middle.y + (focus.y - middle.y) * pull - height / magnify / 2,
+    width: width / magnify,
+    height: height / magnify,
+  };
+
   const onWheel = (event: WheelEvent) => {
-    const k = Math.min(12, Math.max(0.25, view.k * Math.exp(-event.deltaY / 400)));
-    setView({ ...view, k });
+    const factor = Math.exp(-event.deltaY / 400);
+    if (factor > 1 && scale < FULL_SIZE) setView({ ...view, m: Math.min(magnify * factor, FULL_SIZE / fit) });
+    else if (factor > 1) setView({ ...view, m: magnify, k: Math.min(12, view.k * factor) });
+    else if (view.k > 1) setView({ ...view, m: magnify, k: Math.max(1, view.k * factor) });
+    else if (magnify > 1) setView({ ...view, m: Math.max(1, magnify * factor) });
+    else setView({ ...view, m: magnify, k: Math.max(0.25, view.k * factor) });
   };
   const onPointerDown = (event: PointerEvent) => {
     if ((event.target as Element).closest(".node, .adder")) return;
-    drag.current = { x: event.clientX - view.x, y: event.clientY - view.y };
+    drag.current = { x: event.clientX, y: event.clientY, from: { x: view.x, y: view.y } };
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
   };
   const onPointerMove = (event: PointerEvent) => {
-    if (drag.current) setView({ ...view, x: event.clientX - drag.current.x, y: event.clientY - drag.current.y });
+    if (!drag.current) return;
+    const { x, y, from } = drag.current;
+    setView({ ...view, x: from.x + (event.clientX - x) / scale, y: from.y + (event.clientY - y) / scale });
   };
 
   return (
     <div className="canvas-wrap" ref={wrap}>
       <svg
+        ref={svg}
         className="canvas"
-        viewBox={`${left} ${top} ${width} ${height}`}
+        viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
         onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

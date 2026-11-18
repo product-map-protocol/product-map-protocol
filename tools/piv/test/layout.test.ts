@@ -105,7 +105,12 @@ test("an effect's context is the journey that sets it off, with the links that r
   expect(context(shop, "ledger", isStep)).toEqual({ chain: ["pay", "browse"], trail: ["receipt", "ledger"] });
 });
 
-test("a part no journey reaches has no context", () => {
+test("a part no journey reaches is shown with the parts that set it off", () => {
+  const nightly = [...shop, link("payout", "triggers", "payout-email"), link("refund", "triggers", "payout-email")];
+  expect(context(nightly, "payout-email", isStep)).toEqual({ chain: ["payout", "refund"], trail: ["payout-email"] });
+});
+
+test("a part nothing reaches has no context", () => {
   expect(context(shop, "alone", isStep)).toBeUndefined();
 });
 

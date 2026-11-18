@@ -45,6 +45,9 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 - Selecting an area, such as one with steps under it but no links of its own,
   shows the whole area: its parts, the steps between them, and what they set
   off outside it.
+- The map opens with blocks large enough to read, centred on the selected
+  one; drag to pan. Zooming in grows the blocks to full size, then spreads
+  them apart; zooming out goes back to the whole map.
 - Picking a block glides the map to its new view, and a dot runs along each
   of the selected block's links in the direction they go. Neither moves with
   reduced motion set.
