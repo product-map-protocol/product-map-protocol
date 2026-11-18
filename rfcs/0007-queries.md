@@ -196,7 +196,8 @@ above.
 
 - **Writing.** Should there be queries that write, such as recording a
   report, proposing a candidate intent (RFC 0004), or updating a claims set?
-  Agents never confirm intents, so a write query could never do that.
+  An agent writes an intent only on a person's instruction
+  ([RFC 0008](0008-confirming-on-instruction.md)).
 - **Publishing answer schemas.** Should the answer shapes be published as
   JSON Schemas beside the file schemas?
 - **Products beyond a folder.** Should the standard say how a product is

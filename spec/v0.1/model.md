@@ -51,8 +51,10 @@ to one or more subtrees, and sits beside the tree, not in it.
 - When a claim agrees with the intent, it's the same statement, and the claims
   set says so with `same-as-intent: true`. It doesn't copy the intent.
 - Observations are never edited. Newer ones supersede them.
-- **An agent must never turn a claim into an intent, or mark an intent
-  confirmed.** Agents may propose. A human confirms.
+- **An agent never decides an intent.** It may write one, or turn a claim
+  into one, only on a person's explicit instruction, after showing exactly
+  what will be written and every effect it leaves unaccounted for
+  ([RFC 0008](../../rfcs/0008-confirming-on-instruction.md)).
 - Conflicting intents are settled between the people who own them, never by a
   tool.
 

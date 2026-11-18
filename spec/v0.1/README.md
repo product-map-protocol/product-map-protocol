@@ -35,7 +35,8 @@ RFCs [0001](../../rfcs/0001-foundation.md),
 [0002](../../rfcs/0002-spec-and-claims-format.md),
 [0003](../../rfcs/0003-observations-and-verification.md),
 [0005](../../rfcs/0005-vocabulary.md),
-[0006](../../rfcs/0006-links-and-effects.md) and
-[0007](../../rfcs/0007-queries.md). How a definition is first built from an
+[0006](../../rfcs/0006-links-and-effects.md),
+[0007](../../rfcs/0007-queries.md) and
+[0008](../../rfcs/0008-confirming-on-instruction.md). How a definition is first built from an
 existing product ([RFC 0004](../../rfcs/0004-bootstrapping.md)) isn't part of
 it yet.

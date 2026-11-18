@@ -15,3 +15,9 @@ Changes to the spec and schema. Format follows
   findings, queries and conformance.
 - Links between subjects (RFC 0006): `links` on spec subjects, claims set
   entries and report results, and `link-kinds` in spec files.
+
+### Changed
+
+- An agent may write an intent on a person's explicit instruction, after
+  showing exactly what will be written and every effect it leaves
+  unaccounted for (RFC 0008). It still never decides one.

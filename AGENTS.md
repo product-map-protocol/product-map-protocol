@@ -28,8 +28,10 @@ problem you have:
 
 ## Hard rules
 
-1. **Agents never confirm intents.** Never turn a claim into an intent, and
-   never mark an intent confirmed. Propose; a human confirms.
+1. **Agents never decide intents.** Write an intent, or turn a claim into one,
+   only when a person explicitly tells you to, after showing them exactly what
+   will be written and every effect it leaves unaccounted for
+   ([RFC 0008](rfcs/0008-confirming-on-instruction.md)).
 2. **No personal information.** No names, emails, employers, customers or
    locations anywhere, including commits, branches, PRs, issues and comments.
    The only exceptions are GitHub handles in `MAINTAINERS.md` and

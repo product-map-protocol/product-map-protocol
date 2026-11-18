@@ -36,10 +36,10 @@ behaviour; they cannot tell what anyone wanted. So bootstrapping produces
    claim.
 2. **Intents are never generated into existence.** An agent may propose a
    candidate intent with its source attached; it only becomes an intent when a
-   human confirms it. Copying every claim into an intent is exactly the golden
+   person confirms it ([RFC 0008](0008-confirming-on-instruction.md)). Copying every claim into an intent is exactly the golden
    master trap.
 3. **Candidate intents don't belong in the spec.** They live outside it, each
-   with its source, and enter the spec only when a human confirms them. An
+   with its source, and enter the spec only when a person confirms them. An
    intent in the spec has no `draft` status: a draft intent would be a way for
    a claim to become an intent without a real confirmation.
 4. **Provenance is kept separate.** Claims and candidate intents may carry
@@ -81,6 +81,10 @@ with the spec:
   observation report (its rules are RFC 0003's);
 - **reconcile**: read mismatches into improvements, stale claims and bugs, and
   keep claims current. It never confirms intents.
+
+[RFC 0008](0008-confirming-on-instruction.md) adds **explain**, **change** and
+**build**, for understanding the product and carrying a change through to a
+verified build.
 
 ## Open questions
 
