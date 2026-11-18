@@ -425,13 +425,30 @@ ul {
 .edge.state-bug path,
 .edge.state-mismatch path {
   stroke: var(--state);
-  stroke-width: 2.4;
 }
 
 .edge.unrecorded path {
   stroke: var(--bug);
-  stroke-width: 2.4;
   stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.edge:not(.related) path,
+.edge:not(.related) text {
+  opacity: 0.4;
+  transition: opacity 200ms;
+}
+
+.edge .pulse {
+  fill: var(--ink-soft);
+}
+
+.edge[class*="state-"]:not(.state-settled):not(.state-unverified) .pulse {
+  fill: var(--state);
+}
+
+.edge.unrecorded .pulse {
+  fill: var(--bug);
 }
 
 .edge text {
@@ -483,9 +500,27 @@ ul {
   font-size: 12px;
 }
 
-.node.selected rect {
-  stroke: var(--ink);
-  stroke-width: 3;
+.node rect.halo {
+  fill: var(--ink);
+  stroke: none;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.node.journey rect.halo {
+  fill: var(--journey);
+}
+
+.node.selected rect.halo {
+  opacity: 0.14;
+}
+
+.node.journey.selected rect.halo {
+  opacity: 0.3;
+}
+
+.leaving {
+  pointer-events: none;
 }
 
 .node:focus,
@@ -493,10 +528,17 @@ ul {
   outline: none;
 }
 
-.node:focus-visible rect {
-  stroke: var(--focus);
-  stroke-width: 3;
-  stroke-dasharray: none;
+.node:focus-visible rect.halo {
+  fill: var(--focus);
+  opacity: 0.22;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node rect.halo,
+  .edge path,
+  .edge text {
+    transition: none;
+  }
 }
 
 /* Inspector */
@@ -828,9 +870,8 @@ ul {
   color: var(--ink-soft);
 }
 
-.node.marked rect {
+.node.marked rect:not(.halo) {
   stroke: var(--improvement);
-  stroke-width: 2.5;
   stroke-dasharray: none;
 }
 
@@ -910,7 +951,7 @@ ul {
   --journey: var(--j7);
 }
 
-.node.journey rect {
+.node.journey rect:not(.halo) {
   fill: color-mix(in oklab, var(--journey) 22%, var(--surface));
 }
 

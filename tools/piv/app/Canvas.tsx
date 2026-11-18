@@ -5,7 +5,92 @@ import { fullTitle, title } from "./model.ts";
 
 const NODE_W = 188;
 const NODE_H = 58;
+const GLIDE_MS = 420;
 export const JOURNEY_COLOURS = 8;
+
+interface Frame {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  cx: number;
+  cy: number;
+}
+
+function frameOf(nodes: Placed[]): Frame {
+  const xs = nodes.map((node) => node.x);
+  const ys = nodes.map((node) => node.y);
+  const pad = 90;
+  const left = Math.min(...xs) - NODE_W / 2 - pad;
+  const top = Math.min(...ys) - NODE_H / 2 - pad;
+  return {
+    left,
+    top,
+    width: Math.max(Math.max(...xs) + NODE_W / 2 + pad - left, 760),
+    height: Math.max(Math.max(...ys) + NODE_H / 2 + pad - top, 480),
+    cx: (Math.min(...xs) + Math.max(...xs)) / 2,
+    cy: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
+}
+
+const stillMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+interface Glide {
+  from: Map<Id, Placed>;
+  frame: Frame | undefined;
+  leaving: Placed[];
+  fresh: Set<Id>;
+  t: number;
+}
+
+const AT_REST: Glide = { from: new Map(), frame: undefined, leaving: [], fresh: new Set(), t: 1 };
+
+function useGlide(nodes: Placed[], origin: Id) {
+  const last = useRef<{ nodes: Map<Id, Placed>; frame: Frame } | undefined>(undefined);
+  const [glide, setGlide] = useState(AT_REST);
+  useLayoutEffect(() => {
+    const previous = last.current;
+    if (!previous || stillMotion()) return setGlide(AT_REST);
+    const ids = new Set(nodes.map((node) => node.id));
+    const start = previous.nodes.get(origin);
+    const glide = {
+      from: new Map(nodes.map((node) => [node.id, previous.nodes.get(node.id) ?? start ?? node])),
+      frame: previous.frame,
+      leaving: [...previous.nodes.values()].filter((node) => !ids.has(node.id)),
+      fresh: new Set([...ids].filter((id) => !previous.nodes.has(id))),
+    };
+    const began = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - began) / GLIDE_MS);
+      setGlide(t < 1 ? { ...glide, t } : AT_REST);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    setGlide({ ...glide, t: 0 });
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [nodes]);
+  const progress = 1 - (1 - glide.t) ** 3;
+  const between = (from: number, to: number) => from + (to - from) * progress;
+  const shown = nodes.map((node) => {
+    const from = glide.from.get(node.id) ?? node;
+    return { ...node, x: between(from.x, node.x), y: between(from.y, node.y) };
+  });
+  const target = frameOf(nodes);
+  const before = glide.frame ?? target;
+  const frame: Frame = {
+    left: between(before.left, target.left),
+    top: between(before.top, target.top),
+    width: between(before.width, target.width),
+    height: between(before.height, target.height),
+    cx: between(before.cx, target.cx),
+    cy: between(before.cy, target.cy),
+  };
+  useLayoutEffect(() => {
+    last.current = { nodes: new Map(shown.map((node) => [node.id, node])), frame };
+  });
+  return { shown, frame, leaving: glide.leaving, fresh: glide.fresh, progress };
+}
 
 interface Props {
   layout: Layout;
@@ -67,22 +152,16 @@ export function Canvas({
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
 
-  const xs = layout.nodes.map((node) => node.x);
-  const ys = layout.nodes.map((node) => node.y);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const { shown, frame, leaving, fresh, progress } = useGlide(layout.nodes, selected);
+  const settled = progress === 1;
+  const { left, top, width, height, cx, cy } = frame;
   const spread = (node: Placed): Placed => ({
     ...node,
     x: cx + (node.x - cx) * view.k,
     y: cy + (node.y - cy) * view.k,
   });
-  const placed = layout.nodes.map(spread);
+  const placed = shown.map(spread);
   const at = new Map(placed.map((node) => [node.id, node]));
-  const pad = 90;
-  const left = Math.min(...xs) - NODE_W / 2 - pad;
-  const top = Math.min(...ys) - NODE_H / 2 - pad;
-  const width = Math.max(Math.max(...xs) + NODE_W / 2 + pad - left, 760);
-  const height = Math.max(Math.max(...ys) + NODE_H / 2 + pad - top, 480);
 
   const onWheel = (event: WheelEvent) => {
     const k = Math.min(12, Math.max(0.25, view.k * Math.exp(-event.deltaY / 400)));
@@ -128,15 +207,19 @@ export function Canvas({
             const to = at.get(link.to)!;
             const state = linkStateOf(link);
             const observedOnly = link.records.length === 0;
+            const related = link.from === selected || link.to === selected;
             return (
               <Edge
                 key={`${link.from} ${link.kind} ${link.to}`}
                 from={from}
                 to={to}
                 kind={link.kind}
+                opacity={fresh.has(link.from) || fresh.has(link.to) ? progress : 1}
+                pulse={related && settled && !stillMotion()}
                 className={[
                   "edge",
                   isEffect(link.kind) ? "effect" : "step",
+                  related && "related",
                   observedOnly ? "unrecorded" : state && `state-${state}`,
                 ]
                   .filter(Boolean)
@@ -144,6 +227,20 @@ export function Canvas({
               />
             );
           })}
+          <g className="leaving" aria-hidden="true">
+            {leaving.map(spread).map((node) => (
+              <Node
+                key={node.id}
+                node={node}
+                state={stateOf(node.id)}
+                selected={false}
+                marked={false}
+                journey={journeyOf?.(node.id)}
+                opacity={1 - progress}
+                onSelect={() => undefined}
+              />
+            ))}
+          </g>
           {placed.map((node) => (
             <Node
               key={node.id}
@@ -152,10 +249,11 @@ export function Canvas({
               selected={node.id === selected}
               marked={marked?.has(node.id) ?? false}
               journey={journeyOf?.(node.id)}
+              opacity={fresh.has(node.id) ? progress : 1}
               onSelect={() => onSelect(node.id)}
             />
           ))}
-          {adding && at.get(selected) && (
+          {adding && settled && at.get(selected) && (
             <Adder
               node={at.get(selected)!}
               adding={adding}
@@ -180,6 +278,7 @@ function Node({
   selected,
   marked,
   journey,
+  opacity,
   onSelect,
 }: {
   node: Placed;
@@ -187,6 +286,7 @@ function Node({
   selected: boolean;
   marked: boolean;
   journey: number | undefined;
+  opacity: number;
   onSelect: () => void;
 }) {
   const parent = node.id.includes("/") ? node.id.slice(0, node.id.lastIndexOf("/")) : "";
@@ -203,6 +303,7 @@ function Node({
         .filter(Boolean)
         .join(" ")}
       transform={`translate(${node.x} ${node.y})`}
+      opacity={opacity}
       data-id={node.id}
       role="button"
       tabIndex={0}
@@ -211,6 +312,14 @@ function Node({
       onClick={onSelect}
       onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && (event.preventDefault(), onSelect())}
     >
+      <rect
+        className="halo"
+        x={-NODE_W / 2 - 7}
+        y={-NODE_H / 2 - 7}
+        width={NODE_W + 14}
+        height={NODE_H + 14}
+        rx={NODE_H / 2 + 7}
+      />
       <rect x={-NODE_W / 2} y={-NODE_H / 2} width={NODE_W} height={NODE_H} rx={NODE_H / 2} />
       <circle className="dot" cx={-NODE_W / 2 + 20} cy={0} r={6} />
       <text className="name" x={-NODE_W / 2 + 36} y={parent ? -3 : 5}>
@@ -225,16 +334,43 @@ function Node({
   );
 }
 
-function Edge({ from, to, kind, className }: { from: Placed; to: Placed; kind: string; className: string }) {
+function Edge({
+  from,
+  to,
+  kind,
+  className,
+  opacity,
+  pulse,
+}: {
+  from: Placed;
+  to: Placed;
+  kind: string;
+  className: string;
+  opacity: number;
+  pulse: boolean;
+}) {
   const start = boundary(from, to);
   const end = boundary(to, from);
   const backwards = to.x <= from.x && Math.abs(to.y - from.y) < NODE_H && from.depth !== 0 && to.depth !== 0;
   const bend = backwards ? -110 : 0;
   const mx = (start.x + end.x) / 2;
   const my = (start.y + end.y) / 2 + bend;
+  const d = `M${start.x} ${start.y} Q${mx} ${my} ${end.x} ${end.y}`;
   return (
-    <g className={className}>
-      <path d={`M${start.x} ${start.y} Q${mx} ${my} ${end.x} ${end.y}`} markerEnd="url(#arrow)" />
+    <g className={className} opacity={opacity}>
+      <path d={d} markerEnd="url(#arrow)" />
+      {pulse && (
+        <circle key={d} className="pulse" r={3.5}>
+          <animateMotion dur="2.4s" repeatCount="indefinite" path={d} />
+          <animate
+            attributeName="opacity"
+            dur="2.4s"
+            repeatCount="indefinite"
+            values="0;1;1;0"
+            keyTimes="0;0.2;0.8;1"
+          />
+        </circle>
+      )}
       <text x={mx} y={my - 6}>
         {kind}
       </text>
