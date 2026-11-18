@@ -26,7 +26,7 @@ Then, from the project:
 | `pipviz search <words>` | Subjects whose ID or statements contain every word (JSON) |
 | `pipviz downstream <subject>` | Everything reachable from a subject, nearest first (JSON) |
 | `pipviz compare <folder>` | What changed between another copy of the product and this one (JSON) |
-| `pipviz mcp` | The same questions as MCP tools, on stdio, plus `review-draft` and `confirm-draft` (below) |
+| `pipviz mcp` | The same questions as MCP tools, on stdio, plus `review-draft` and `confirm-draft` (below). The [reference skills](../../agents/) are its prompts |
 
 Every command reads `./product` unless `--product <folder>` says otherwise.
 `--build` defaults to the product's only build, if it has one. JSON answers

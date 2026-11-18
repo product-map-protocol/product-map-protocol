@@ -14,7 +14,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/pipviz.js --external:vite --banner:js=\"#!/usr/bin/env node\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "build": "vite build && esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/pipviz.js --external:vite --banner:js=\"#!/usr/bin/env node\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" && node -e \"require('node:fs').cpSync('../../agents/skills', 'dist/skills', { recursive: true })\"",
     "typecheck": "tsc -p .",
     "test": "vitest run"
   },

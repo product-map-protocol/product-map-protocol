@@ -8,6 +8,7 @@ import { requirements } from "../app/requirements.ts";
 import { reviewDraftFile, touched } from "../app/review.ts";
 import { confirm } from "./confirm.ts";
 import { draftFile, readDraft } from "./draft-file.ts";
+import { readSkills } from "./skills.ts";
 
 const folder = z.string().describe("Path to the product's folder: the one holding product.spec.yaml");
 const build = z.string().describe("The build to read claims and observations from");
@@ -191,6 +192,26 @@ export function createServer(): McpServer {
         return reply({ ...written, touched: touched(draft), requirements: requirements(snapshot, draft, target) });
       }),
   );
+
+  const said: Record<string, { key: string; describe: string }> = {
+    change: { key: "change", describe: "The change, in the person's words" },
+    explain: { key: "question", describe: "The person's question" },
+  };
+  for (const skill of readSkills()) {
+    const argument = said[skill.name];
+    server.registerPrompt(
+      skill.name,
+      {
+        description: skill.description,
+        ...(argument && { argsSchema: { [argument.key]: z.string().optional().describe(argument.describe) } }),
+      },
+      (args: Record<string, string | undefined>) => {
+        const words = argument && args[argument.key];
+        const text = words ? `${skill.body}\n\nThe person said: ${words}` : skill.body;
+        return { messages: [{ role: "user" as const, content: { type: "text" as const, text } }] };
+      },
+    );
+  }
 
   return server;
 }

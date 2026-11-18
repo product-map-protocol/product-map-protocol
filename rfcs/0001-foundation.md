@@ -382,10 +382,8 @@ possible.
 │   ├── 0007-queries.md
 │   └── 0008-confirming-on-instruction.md
 ├── adr/
-├── agents/                    # Reference skills (non-normative)
-│   ├── bootstrap/
-│   ├── observe/
-│   └── reconcile/
+├── agents/                    # Reference skills (non-normative), packaged as a plugin
+│   └── skills/                # bootstrap, explain, change, build, observe, reconcile
 ├── tools/                     # TypeScript, run by Node with no build step
 │   ├── core/                  # Loading, the link graph, states, flags and lints
 │   └── pipviz/                # The pipviz command: visualizer, checks, diffs, queries, MCP
