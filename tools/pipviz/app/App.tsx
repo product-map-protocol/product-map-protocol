@@ -34,7 +34,17 @@ import {
   removeLink,
   type Draft,
 } from "./drafts.ts";
-import { exampleSource, folderSource, servedCode, servedDrafts, servedSource, type DraftStore } from "./sources.ts";
+import {
+  EXAMPLES,
+  exampleDrafts,
+  exampleName,
+  exampleSource,
+  folderSource,
+  servedCode,
+  servedDrafts,
+  servedSource,
+  type DraftStore,
+} from "./sources.ts";
 
 const VIEWS = ["ripple", "flow", "all", "missing", "compare", "requirements"] as const;
 type View = (typeof VIEWS)[number];
@@ -60,14 +70,21 @@ export function App() {
     setBuild(chosen);
     setSelected(params.get("subject") ?? widestReach(next, chosen));
   };
-  const openExample = async () => open(await load(exampleSource()));
+  const openExample = async (name: string) => {
+    await open(await load(exampleSource(name)));
+    const draftStore = exampleDrafts(name);
+    setStore(draftStore);
+    const texts = await draftStore.list();
+    setDrafts(Object.fromEntries(Object.entries(texts).map(([draft, text]) => [draft, parseDraft(draft, text)])));
+  };
   const openFolder = async (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files?.length) open(await load(await folderSource(event.target.files)));
   };
 
   useEffect(() => {
     if (params.has("example")) {
-      openExample();
+      const wanted = params.get("example");
+      openExample(wanted && EXAMPLES.includes(wanted) ? wanted : EXAMPLES[0]!);
       return;
     }
     servedSource().then(async (source) => {
@@ -173,9 +190,11 @@ export function App() {
             Open a product folder
             <input type="file" webkitdirectory="" multiple onChange={openFolder} hidden />
           </label>
-          <button type="button" className="button" onClick={openExample}>
-            Open the example
-          </button>
+          {EXAMPLES.map((name) => (
+            <button key={name} type="button" className="button" onClick={() => openExample(name)}>
+              Open {exampleName(name)}
+            </button>
+          ))}
         </div>
       </main>
     );

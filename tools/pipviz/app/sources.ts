@@ -1,16 +1,49 @@
 import { memorySource, type Source } from "core";
+import { parse } from "yaml";
 
-const example = import.meta.glob("../../../examples/timed-tickets/**/*.yaml", {
+const bundled = import.meta.glob("../../../examples/*/**/*.yaml", {
   query: "?raw",
   import: "default",
   eager: true,
 }) as Record<string, string>;
 
-export function exampleSource(): Source {
-  const prefix = "../../../examples/timed-tickets/";
-  return memorySource(
-    Object.fromEntries(Object.entries(example).map(([path, text]) => [path.slice(prefix.length), text])),
+const PRODUCT_FILE = /\.(spec|claims|observations)\.ya?ml$/;
+const DRAFT_FILE = /^drafts\/([a-z0-9-]+)\.draft\.yaml$/;
+
+function exampleFiles(name: string): Record<string, string> {
+  const prefix = `../../../examples/${name}/`;
+  return Object.fromEntries(
+    Object.entries(bundled)
+      .filter(([path]) => path.startsWith(prefix))
+      .map(([path, text]) => [path.slice(prefix.length), text]),
   );
+}
+
+export const EXAMPLES = [...new Set(Object.keys(bundled).map((path) => path.split("/")[4]!))];
+
+export function exampleName(name: string): string {
+  return (parse(exampleFiles(name)["product.spec.yaml"] ?? "")?.product?.name as string | undefined) ?? name;
+}
+
+export function exampleSource(name: string): Source {
+  return memorySource(
+    Object.fromEntries(Object.entries(exampleFiles(name)).filter(([path]) => PRODUCT_FILE.test(path))),
+  );
+}
+
+export function exampleDrafts(name: string): DraftStore {
+  const drafts = new Map(
+    Object.entries(exampleFiles(name)).flatMap(([path, text]) => {
+      const match = DRAFT_FILE.exec(path);
+      return match ? [[match[1]!, text] as const] : [];
+    }),
+  );
+  return {
+    list: async () => Object.fromEntries(drafts),
+    save: async (draft, text) => void drafts.set(draft, text),
+    remove: async (draft) => void drafts.delete(draft),
+    confirm: async () => "This is a demo: confirming writes to the product's files, which only pipviz view can do.",
+  };
 }
 
 export async function folderSource(files: FileList): Promise<Source> {
