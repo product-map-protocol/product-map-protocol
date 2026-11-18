@@ -1,24 +1,25 @@
 ---
 title: Why not something else?
-description: How this compares with the ways products are usually described.
+description: How this compares with the usual ways of describing a product.
 ---
 
-Each of these describes part of a product well. None of them links a product
-decision to the effects it has elsewhere and keeps that checkable as the code
-changes, which is the gap this standard fills.
+Teams already describe their products in lots of ways, and each of the ones
+below is good at something. None of them connects a decision to what it
+affects elsewhere in the product, or tells you when that stops being true.
 
-| Instead | What it covers | What it leaves out |
+| Instead | Good at | Doesn't cover |
 |---|---|---|
-| **PRDs and tickets** | Why a change is wanted, for one change | They go stale once shipped, and nothing connects one to the next |
-| **Gherkin and BDD** | Behaviour as executable scenarios | Scenarios sit side by side, with no links between them, so what one change sets off elsewhere isn't visible |
-| **OpenAPI and JSON Schema** | The shape of an interface | What happens behind it: the email it sends, the count it changes |
-| **Architecture decision records** | Why a technical choice was made | How the product behaves for the people using it |
-| **Tests** | Whether the code does what a test says | Whether that's what the product should do, and what a test never covered |
-| **Asking an AI about the code** | A quick answer about what the code does now | A record of what was intended, which the code can't tell you, and an answer that stays the same next time |
+| **PRDs and tickets** | Explaining why one change is wanted | What happens after it ships. Nothing connects one ticket to the next |
+| **Gherkin and BDD** | Turning behaviour into tests you can run | How scenarios affect each other. Each one stands alone |
+| **OpenAPI and JSON Schema** | Describing an API exactly | What happens behind the API, like the email it sends or the count it changes |
+| **Architecture decision records** | Recording why a technical choice was made | How the product behaves for the people using it |
+| **Tests** | Checking the code does what the test says | Whether that's what the product should do, and anything nobody wrote a test for |
+| **Asking an AI about the code** | Quick answers about what the code does today | What was intended, which isn't in the code. You may also get a different answer next time |
 
-## How it fits with them
+## Using it alongside these
 
-The format doesn't replace these. A ticket can point at the requirements a
-draft produces, tests can name the IDs those requirements carry, and an agent
-reading the code can write claims. What the standard adds is the one place
-where intents, claims and observations meet, with the links between them.
+You don't have to give any of them up. A ticket can link to the requirements a
+draft produces, tests can mention the requirement IDs, and an AI reading your
+code can write claims for you to check. This standard is where what you
+intended, what was built and what you've seen are kept together, with the
+links between them.

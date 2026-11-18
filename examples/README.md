@@ -41,48 +41,49 @@ waitlist and earn loyalty points.
 
 ## WordPress
 
-[`wordpress/`](wordpress/) describes how **WordPress 7.1.4** core behaves:
-writing and publishing, comments and moderation, accounts, privacy
-requests, scheduled work, and the emails each of them sends. It shows the
-format on software everyone knows, and links between parts that live far
-apart in its code.
+[`wordpress/`](wordpress/) describes how core **WordPress 7.1.4** behaves:
+writing and publishing posts, comments and moderation, accounts, privacy
+requests, scheduled work, and the emails these send. We picked WordPress
+because most people know how it works, and because some of its effects
+happen a long way, in the code, from what causes them.
 
 | File | Shows |
 |---|---|
-| [`product.spec.yaml`](wordpress/product.spec.yaml) and the other `.spec.yaml` files | The intents, from WordPress's documented behaviour |
-| [`builds/7-1-4.claims.yaml`](wordpress/builds/7-1-4.claims.yaml) | What WordPress 7.1.4 does, read from [`wordpress-develop`](https://github.com/WordPress/wordpress-develop) at tag `7.1.4` (commit `0afb74de8c3fe4c1869e44b62b0418d67b11aa4c`). Each `source` is a file and the functions in it |
-| [`reports/7-1-4.observations.yaml`](wordpress/reports/7-1-4.observations.yaml) | One verification run against WordPress 7.1.4, made by [`verify/run.sh`](wordpress/verify/run.sh) |
-| [`drafts/run-scheduled-work-on-time.draft.yaml`](wordpress/drafts/run-scheduled-work-on-time.draft.yaml) | A planned fix, as a `pipviz` draft. Drafts aren't part of the standard |
+| [`product.spec.yaml`](wordpress/product.spec.yaml) and the other `.spec.yaml` files | The intents, taken from WordPress's documentation |
+| [`builds/7-1-4.claims.yaml`](wordpress/builds/7-1-4.claims.yaml) | What WordPress 7.1.4 does, read from [`wordpress-develop`](https://github.com/WordPress/wordpress-develop) at tag `7.1.4` (commit `0afb74de8c3fe4c1869e44b62b0418d67b11aa4c`). Each `source` names a file and the functions in it |
+| [`reports/7-1-4.observations.yaml`](wordpress/reports/7-1-4.observations.yaml) | The results of one check against WordPress 7.1.4, made with [`verify/run.sh`](wordpress/verify/run.sh) |
+| [`drafts/run-scheduled-work-on-time.draft.yaml`](wordpress/drafts/run-scheduled-work-on-time.draft.yaml) | A planned fix, saved as a `pipviz` draft. Drafts aren't part of the standard |
 | [`expected.yaml`](wordpress/expected.yaml) | Every state and flag a tool should work out, as of a fixed moment |
 
 ### What to look for
 
-- **A gap, verified.** WordPress is meant to publish a scheduled post at its
-  time (`posts/schedule`). It does so when someone next visits the site,
-  because all of its scheduled work waits for a visit
-  (`site/scheduled-work`). The verification run scheduled a post, made no
-  visits, and found it unpublished 91 seconds after it was due; one visit
-  published it. Both parts read as improvements the build still needs.
-- **What the gap reaches.** The same wait holds back emptying the trash,
-  deleting old exports, clearing unused drafts and automatic updates.
-- **The fix, planned.** The draft adds a server timer that runs scheduled
-  work every minute. Every effect further on is decided: what the timer
-  changes is linked, and what only happens sooner is marked as not
-  affected. `pipviz requirements run-scheduled-work-on-time` turns it into
-  a requirements document.
-- **Effects far from their cause:** trashing a post changes the comment
-  count, the category counts, and the home page setting when the post was
-  the home page.
+- The documentation says a scheduled post is published at its time
+  (`posts/schedule`), but it's actually published the next time someone
+  visits the site, because WordPress only runs scheduled work on a
+  page load (`site/scheduled-work`). The check scheduled a post, made no
+  visits, and the post was still unpublished 91 seconds after it was due.
+  One visit published it. Both parts are marked as improvements the build
+  still needs.
+- Emptying the trash, clearing unused drafts, deleting old privacy exports
+  and automatic updates all wait for a page load in the same way.
+- The draft fixes this with a timer on the server that runs scheduled work
+  every minute. It goes through everything further along that the timer
+  could affect: what the timer changes is linked, and what just happens
+  sooner is marked as not affected. Run
+  `pipviz requirements run-scheduled-work-on-time` to turn it into a
+  requirements document.
+- Trashing a post changes the comment count and the category counts, and
+  resets the home page setting if that post was the home page.
 
-To see it, from this folder:
+To look at it, run this from the `examples/` folder:
 
 ```sh
 pipviz view --product wordpress
 ```
 
-and open
+Then open
 `http://localhost:4747/?subject=site/server-timer&draft=run-scheduled-work-on-time`
-for the fix, or `?view=all` for every part and link at once.
+to see the fix, or add `?view=all` to see every part and link at once.
 
-To repeat the verification run (it needs Node 24 and takes about three
-minutes): `wordpress/verify/run.sh`.
+To repeat the check, run `wordpress/verify/run.sh`. It needs Node 24 and
+takes about three minutes.

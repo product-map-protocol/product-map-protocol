@@ -7,7 +7,7 @@ export default defineConfig({
     starlight({
       title: "Product Intents Protocol",
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg" },
-      description: "A living definition of a product: what it should do, what it does, and what each change touches.",
+      description: "An open format for describing how a product should behave, and for seeing what a change will affect.",
       customCss: ["./src/styles/theme.css"],
       head: [
         { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
