@@ -29,6 +29,7 @@ export default defineConfig({
           items: [
             { label: "Overview", link: "/" },
             { label: "Playground", link: "/playground/" },
+            { label: "Using it with agents", link: "/agents/" },
             { label: "Why not something else?", link: "/why-not/" },
           ],
         },

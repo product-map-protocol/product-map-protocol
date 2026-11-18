@@ -1,4 +1,6 @@
+import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline";
 import { dirname, join, posix, relative } from "node:path";
 
 const ROOT = join(import.meta.dirname, "../..");
@@ -87,11 +89,49 @@ const rfcIndex = [
 ].join("\n");
 writeFileSync(join(DOCS, "rfcs/index.md"), rfcIndex);
 
-const demo = join(ROOT, "tools/pipviz/dist/app");
-if (!existsSync(join(demo, "index.html"))) {
-  throw new Error(`No visualizer build in ${relative(process.cwd(), demo)}. In tools/, run: pnpm --filter product-intents-visualizer build`);
+const bundle = join(ROOT, "tools/pipviz/dist");
+if (!existsSync(join(bundle, "app/index.html"))) {
+  throw new Error(`No visualizer build in ${relative(process.cwd(), bundle)}. In tools/, run: pnpm --filter product-intents-visualizer build`);
 }
 rmSync(join(import.meta.dirname, "../public/demo"), { recursive: true, force: true });
-cpSync(demo, join(import.meta.dirname, "../public/demo"), { recursive: true });
+cpSync(join(bundle, "app"), join(import.meta.dirname, "../public/demo"), { recursive: true });
 
-console.log(`Synced ${pages.length + 1} pages and the demo.`);
+interface Listed {
+  tools: { name: string; description: string; annotations?: { readOnlyHint?: boolean } }[];
+  prompts: { name: string; description: string }[];
+}
+
+async function listMcp(): Promise<Listed> {
+  const server = spawn(process.execPath, [join(bundle, "pipviz.js"), "mcp"], { stdio: ["pipe", "pipe", "inherit"] });
+  const lines = createInterface({ input: server.stdout });
+  const send = (message: object) => server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+  const ask = (id: number, method: string, params = {}) =>
+    new Promise<any>((resolve) => {
+      lines.on("line", (line) => {
+        const message = JSON.parse(line);
+        if (message.id === id) resolve(message.result);
+      });
+      send({ id, method, params });
+    });
+  await ask(1, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "site", version: "0" } });
+  send({ method: "notifications/initialized" });
+  const { tools } = await ask(2, "tools/list");
+  const { prompts } = await ask(3, "prompts/list");
+  server.kill();
+  return { tools, prompts };
+}
+
+const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
+const { tools, prompts } = await listMcp();
+const generated = join(import.meta.dirname, "../src/generated");
+mkdirSync(generated, { recursive: true });
+writeFileSync(
+  join(generated, "mcp-tools.md"),
+  ["| Tool | What it does | Writes files |", "|---|---|---|", ...tools.map((tool) => `| \`${tool.name}\` | ${cell(tool.description)} | ${tool.annotations?.readOnlyHint ? "No" : "Yes"} |`), ""].join("\n"),
+);
+writeFileSync(
+  join(generated, "skills.md"),
+  ["| Skill | What it is for |", "|---|---|", ...prompts.map((prompt) => `| \`${prompt.name}\` | ${cell(prompt.description)} |`), ""].join("\n"),
+);
+
+console.log(`Synced ${pages.length + 1} pages, the demo, ${tools.length} tools and ${prompts.length} skills.`);

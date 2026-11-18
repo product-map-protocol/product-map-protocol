@@ -33,6 +33,15 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
   or click <strong>Requirements</strong> to see what you'd hand to whoever builds the fix.
 </p>
 
+## Why describe a product this way
+
+More and more code is written by agents. To change a product safely, they
+need to know what it's meant to do, and usually the only record of that is
+the code itself. This format describes the product in its own terms, apart
+from the language or framework it's built with, so the description outlives
+rewrites, and people and agents work from the same copy. See
+[using it with agents](/agents/).
+
 ## Example: scheduled posts in WordPress
 
 WordPress's documentation says a scheduled post goes live at the time you
@@ -53,7 +62,8 @@ fix affects it.
 <CardGrid>
   <Card title="Intents" icon="pencil">
     How the product should behave, written as plain sentences anyone on the
-    team can check. Only people write these.
+    team can check. People decide these, and an agent writes one only when
+    told to.
   </Card>
   <Card title="Claims" icon="document">
     What a particular version of the product actually does, with a pointer to

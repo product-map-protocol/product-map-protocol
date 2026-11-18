@@ -1,0 +1,132 @@
+---
+title: Using it with agents
+description: Connect an agent to a product's definition, so it can explain the product, turn a requested change into the spec, and verify the result.
+---
+
+import { Content as Skills } from "../../generated/skills.md";
+import { Content as Tools } from "../../generated/mcp-tools.md";
+
+More and more code is written by agents. To change a product safely, an agent
+needs to know what the product is meant to do, and usually the only record of
+that is the code. The definition gives it that record, written in terms of the
+product rather than any language or framework, and people and agents work from
+the same copy.
+
+An agent can read the definition and answer questions from it. It can also
+take a change a person describes, write it in the format, and ask about
+everything the change affects. Once the person says to, it writes the change
+into the spec, then builds and verifies it.
+
+## Setting it up
+
+You need the `pipviz` command on your path. See [installing pipviz](/tools/pipviz/#using-it-in-a-project).
+
+In **Claude Code**, install the plugin. It adds the skills and the MCP server
+together:
+
+```sh
+/plugin marketplace add linearza/product-intents-protocol
+/plugin install product-intents@product-intents
+```
+
+In **other agents**, add the MCP server. In Claude Desktop
+(`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) and most other
+clients:
+
+```json
+{
+  "mcpServers": {
+    "product-intents": { "command": "pipviz", "args": ["mcp"] }
+  }
+}
+```
+
+In Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.product-intents]
+command = "pipviz"
+args = ["mcp"]
+```
+
+The server offers each skill as a prompt of the same name. Agents that read
+skill folders can also use
+[`agents/skills/`](https://github.com/linearza/product-intents-protocol/tree/main/agents/skills)
+directly.
+
+## Skills
+
+Each skill covers one part of working with a product, and they hand over to
+each other. A change typically goes from `change` to `build` to `observe`.
+
+<Skills />
+
+## Tools
+
+Every tool takes the path to the product's folder. All of them only read, apart
+from `confirm-draft`.
+
+<Tools />
+
+The answers follow the [queries in the spec](/spec/queries/). Drafts and the two
+draft tools belong to `pipviz`, not to the standard.
+
+## An example conversation
+
+This uses the [WordPress example](/examples/#wordpress). A site owner asks
+for a change:
+
+> **Person:** Scheduled posts should go out on time, even when nobody visits
+> the site.
+
+The agent searches for scheduling and finds that a post's schedule sets off
+the site's scheduled work, which only runs when a page loads. It proposes a new
+part, a timer on the server, and writes a draft:
+
+> **Agent:** I'd add a timer on the server that runs scheduled work every
+> minute, whether or not anyone visits. How soon after the scheduled time
+> should a post go live? I've assumed within a minute.
+>
+> **Person:** A minute is fine.
+
+It runs `review-draft`. Scheduled work also empties the trash, deletes expired
+data exports, removes unused drafts and runs automatic updates, so the agent
+asks about each one:
+
+> **Agent:** The same scheduled work empties the trash. Should that run on the
+> timer too, or keep waiting for a visit?
+>
+> **Person:** On the timer. Same for the others.
+>
+> **Agent:** Two things reach outside the site. Publishing a post pings other
+> sites, and automatic updates email the administrator the result. Both work
+> as before, but they'll now happen on schedule rather than on the next visit,
+> so the update email can arrive at any hour. Should I record them as
+> not affected?
+>
+> **Person:** Yes.
+>
+> **Agent:** Here's what I'll write: one new part,
+> "A timer on the server runs the site's scheduled work every minute, whether
+> or not anyone visits", with six links, and the spec goes from version 1.0.0
+> to 1.1.0. Should I confirm it?
+>
+> **Person:** Yes, confirm it.
+
+Only then does the agent call `confirm-draft`. It gets back the requirements
+and the list of everything the change touched. Then it builds the timer, and
+checks each of those parts on a running copy. The change is done when all of
+them show as settled.
+
+You can see this draft, and what it affects, in the
+[playground](/demo/?example=wordpress&subject=site/server-timer&draft=run-scheduled-work-on-time).
+
+## What an agent won't do
+
+An agent never decides what the product should do. It writes an intent only
+when a person explicitly tells it to, after showing exactly what will be
+written and every effect that hasn't been decided yet
+([RFC 0008](/rfcs/0008-confirming-on-instruction/)). It never removes a link
+to make a warning go away, and it points out anything a change does that
+reaches people outside the product, such as emails, even when that's
+intended.

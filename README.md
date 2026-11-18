@@ -13,6 +13,13 @@ Comparing the three tells you whether a disagreement is a bug, a stale
 description, or an improvement still to build. See
 [RFC 0001](rfcs/0001-foundation.md) for the model.
 
+More and more code is written by agents, and to change a product safely they
+need to know what it's meant to do. This describes the product apart from the
+technology it's built with, so the description outlives rewrites, and people
+and agents work from the same copy. The [reference skills](agents/) and the
+`pipviz` MCP server let an agent explain a product, turn a change a person
+asks for into the spec, and verify the result.
+
 Status: version 0.1, a pre-release. Start with the
 [spec](spec/v0.1/README.md), then the [example](examples/).
 
