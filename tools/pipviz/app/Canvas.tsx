@@ -151,6 +151,8 @@ export function Canvas({
   }, []);
   const [form, setForm] = useState<{ effect: boolean } | undefined>();
   useEffect(() => setForm(undefined), [selected]);
+  const [, setFontsLoaded] = useState(false);
+  useEffect(() => void document.fonts.ready.then(() => setFontsLoaded(true)), []);
   const wrap = useRef<HTMLDivElement>(null);
   const [popAt, setPopAt] = useState<{ left: number; top: number }>();
   useLayoutEffect(() => {
@@ -329,6 +331,7 @@ function Node({
   onSelect: () => void;
 }) {
   const parent = node.id.includes("/") ? node.id.slice(0, node.id.lastIndexOf("/")) : "";
+  const name = fitName(title(node.id));
   return (
     <g
       className={[
@@ -361,12 +364,23 @@ function Node({
       />
       <rect x={-NODE_W / 2} y={-NODE_H / 2} width={NODE_W} height={NODE_H} rx={NODE_H / 2} />
       <circle className="dot" cx={-NODE_W / 2 + 20} cy={0} r={6} />
-      <text className="name" x={-NODE_W / 2 + 36} y={parent ? -3 : 5}>
-        {clip(title(node.id), 20)}
-      </text>
-      {parent && (
+      <title>{fullTitle(node.id)}</title>
+      {name.lines.length === 1 ? (
+        <text className="name" x={-NODE_W / 2 + 36} y={parent ? -3 : 5} style={{ fontSize: name.size }}>
+          {name.lines[0]}
+        </text>
+      ) : (
+        <text className="name" x={-NODE_W / 2 + 36} y={-3} style={{ fontSize: name.size }}>
+          {name.lines.map((line, index) => (
+            <tspan key={index} x={-NODE_W / 2 + 36} dy={index === 0 ? 0 : name.size + 2}>
+              {line}
+            </tspan>
+          ))}
+        </text>
+      )}
+      {parent && name.lines.length === 1 && (
         <text className="path" x={-NODE_W / 2 + 36} y={15}>
-          {clip(parent, 26)}
+          {fit(parent, TEXT_W, 400, [12]).text}
         </text>
       )}
     </g>
@@ -425,8 +439,38 @@ function boundary(node: Placed, toward: Placed): { x: number; y: number } {
   return { x: node.x + dx * Math.min(scale, 1), y: node.y + dy * Math.min(scale, 1) };
 }
 
-function clip(text: string, length: number): string {
-  return text.length > length ? `${text.slice(0, length - 1)}…` : text;
+const TEXT_W = NODE_W - 56;
+const FONT = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
+let measurer: CanvasRenderingContext2D | null | undefined;
+
+function width(text: string, weight: number, size: number): number {
+  measurer ??= document.createElement("canvas").getContext("2d");
+  if (!measurer) return text.length * size * 0.55;
+  measurer.font = `${weight} ${size}px ${FONT}`;
+  return measurer.measureText(text).width;
+}
+
+function fitName(text: string): { lines: string[]; size: number } {
+  for (const size of [15, 14, 13]) if (width(text, 700, size) <= TEXT_W) return { lines: [text], size };
+  const words = text.split(" ");
+  let split = 1;
+  while (split < words.length - 1 && width(words.slice(0, split + 1).join(" "), 700, 13) <= TEXT_W) split++;
+  const first = fit(words.slice(0, split).join(" "), TEXT_W, 700, [13]).text;
+  const second = fit(words.slice(split).join(" "), TEXT_W, 700, [13]).text;
+  return { lines: second ? [first, second] : [first], size: 13 };
+}
+
+function fit(text: string, room: number, weight: number, sizes: number[]): { text: string; size: number } {
+  for (const size of sizes) if (width(text, weight, size) <= room) return { text, size };
+  const size = sizes.at(-1)!;
+  const words = text.split(" ");
+  for (let count = words.length - 1; count > 0; count--) {
+    const shorter = `${words.slice(0, count).join(" ")}…`;
+    if (width(shorter, weight, size) <= room) return { text: shorter, size };
+  }
+  let cut = text;
+  while (cut.length > 1 && width(`${cut}…`, weight, size) > room) cut = cut.slice(0, -1);
+  return { text: `${cut}…`, size };
 }
 
 function Adder({
