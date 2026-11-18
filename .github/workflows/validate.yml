@@ -35,4 +35,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter product-intents-visualizer build
-      - run: for product in ../examples/*/; do node piv/dist/piv.js check --product "$product"; done
+      - run: |
+          for product in ../examples/*/; do
+            node pipviz/dist/pipviz.js check --product "$product"
+          done

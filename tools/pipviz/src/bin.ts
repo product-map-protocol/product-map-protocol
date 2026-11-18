@@ -1,4 +1,4 @@
-import { run, USAGE, UsageError } from "./piv.ts";
+import { run, USAGE, UsageError } from "./pipviz.ts";
 
 run(process.argv.slice(2), console.log).then(
   (code) => {

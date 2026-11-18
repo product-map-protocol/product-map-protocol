@@ -76,5 +76,5 @@ cd tools
 pnpm install
 pnpm format:check && pnpm typecheck && pnpm test
 pnpm --filter product-intents-visualizer build
-node piv/dist/piv.js check --product ../examples/timed-tickets
+node pipviz/dist/pipviz.js check --product ../examples/timed-tickets
 ```

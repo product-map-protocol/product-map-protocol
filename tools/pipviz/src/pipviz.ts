@@ -12,7 +12,7 @@ import { readDraft, UsageError } from "./draft-file.ts";
 import { createServer as createMcpServer } from "./mcp.ts";
 import { serve } from "./serve.ts";
 
-export const USAGE = `Usage: piv <command> [arguments] [--product <folder>]
+export const USAGE = `Usage: pipviz <command> [arguments] [--product <folder>]
 
 Looking at a product:
   view                      Open the product in the visualizer. It reloads as the files change.
@@ -92,7 +92,7 @@ export async function run(argv: string[], print: (text: string) => void): Promis
     case "diff": {
       const base = rest[0] ?? "origin/master";
       if (spawnSync("git", ["rev-parse", "--verify", "--quiet", `${base}^{commit}`], { cwd: folder }).status !== 0) {
-        throw new UsageError(`${base} isn't a git ref here. Name one, for example: piv diff origin/main`);
+        throw new UsageError(`${base} isn't a git ref here. Name one, for example: pipviz diff origin/main`);
       }
       const before = await snapshotAt(folder, base);
       if (!before) {
@@ -167,7 +167,7 @@ async function snapshotAt(folder: string, base: string): Promise<Snapshot | unde
     maxBuffer: 64 * 1024 * 1024,
   });
   if (archive.status !== 0) return undefined;
-  const before = mkdtempSync(join(tmpdir(), "piv-"));
+  const before = mkdtempSync(join(tmpdir(), "pipviz-"));
   try {
     execFileSync("tar", ["-x", "-C", before], { input: archive.stdout });
     return await load(directorySource(before));

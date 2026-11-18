@@ -14,7 +14,7 @@ export function readDraft(folder: string, name: string | undefined): ReturnType<
   if (!name || !available.includes(name)) {
     throw new UsageError(
       available.length === 0
-        ? "This product has no drafts yet. Start one in piv view."
+        ? "This product has no drafts yet. Start one in pipviz view."
         : `${name ? `No draft called ${name}. ` : "Name a draft. "}Drafts: ${available.join(", ")}.`,
     );
   }
