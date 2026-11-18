@@ -6,6 +6,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Product Intents Protocol",
+      logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg" },
       description: "A living definition of a product: what it should do, what it does, and what each change touches.",
       customCss: ["./src/styles/theme.css"],
       head: [

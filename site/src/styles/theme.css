@@ -9,41 +9,41 @@
 }
 
 :root[data-theme="light"] {
-  --sl-color-accent-low: #e3f1ec;
-  --sl-color-accent: #2f6f5e;
-  --sl-color-accent-high: #1d4a3e;
-  --sl-color-white: #0f1614;
-  --sl-color-gray-1: #252b29;
-  --sl-color-gray-2: #3b4341;
-  --sl-color-gray-3: #59615f;
-  --sl-color-gray-4: #8a918f;
-  --sl-color-gray-5: #e4e8e6;
-  --sl-color-gray-6: #f2f4f3;
-  --sl-color-gray-7: #f8f9f9;
+  --sl-color-accent-low: #f1f1f2;
+  --sl-color-accent: #18181b;
+  --sl-color-accent-high: #09090b;
+  --sl-color-white: #09090b;
+  --sl-color-gray-1: #27272a;
+  --sl-color-gray-2: #3f3f46;
+  --sl-color-gray-3: #52525b;
+  --sl-color-gray-4: #a1a1aa;
+  --sl-color-gray-5: #e4e4e7;
+  --sl-color-gray-6: #f4f4f5;
+  --sl-color-gray-7: #fafafa;
   --sl-color-black: #ffffff;
   --sl-color-bg-nav: rgb(255 255 255 / 0.85);
   --sl-color-bg-sidebar: #ffffff;
-  --sl-color-hairline: #eceeed;
-  --sl-color-hairline-light: #f1f3f2;
+  --sl-color-hairline: #ececee;
+  --sl-color-hairline-light: #f2f2f3;
 }
 
 :root {
-  --sl-color-accent-low: #10302a;
-  --sl-color-accent: #5cbf9f;
-  --sl-color-accent-high: #c9efe2;
-  --sl-color-white: #f3f6f5;
-  --sl-color-gray-1: #dde3e1;
-  --sl-color-gray-2: #b8c1be;
-  --sl-color-gray-3: #8b9592;
-  --sl-color-gray-4: #5d6765;
-  --sl-color-gray-5: #2a302e;
-  --sl-color-gray-6: #171b1a;
-  --sl-color-gray-7: #111413;
-  --sl-color-black: #0b0d0d;
-  --sl-color-bg-nav: rgb(11 13 13 / 0.85);
-  --sl-color-bg-sidebar: #0b0d0d;
-  --sl-color-hairline: #1d2220;
-  --sl-color-hairline-light: #161a19;
+  --sl-color-accent-low: #1f1f22;
+  --sl-color-accent: #fafafa;
+  --sl-color-accent-high: #ffffff;
+  --sl-color-white: #fafafa;
+  --sl-color-gray-1: #e4e4e7;
+  --sl-color-gray-2: #c4c4c9;
+  --sl-color-gray-3: #a1a1aa;
+  --sl-color-gray-4: #63636b;
+  --sl-color-gray-5: #2a2a2e;
+  --sl-color-gray-6: #18181b;
+  --sl-color-gray-7: #111113;
+  --sl-color-black: #09090b;
+  --sl-color-bg-nav: rgb(9 9 11 / 0.85);
+  --sl-color-bg-sidebar: #09090b;
+  --sl-color-hairline: #1f1f23;
+  --sl-color-hairline-light: #161618;
 }
 
 header.header {
@@ -82,7 +82,30 @@ nav.sidebar a[aria-current="page"]:hover {
 }
 
 :root[data-theme="light"] nav.sidebar a[aria-current="page"] {
-  color: var(--sl-color-accent);
+  color: var(--sl-color-white);
+}
+
+.site-title {
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--sl-color-white);
+  gap: 0.6rem;
+}
+
+.site-title img {
+  height: 1.75rem;
+  width: auto;
+}
+
+.sl-markdown-content a {
+  color: var(--sl-color-white);
+  text-decoration-color: var(--sl-color-gray-4);
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:hover {
+  text-decoration-color: currentColor;
 }
 
 .sl-markdown-content :is(h1, h2, h3, h4) {
