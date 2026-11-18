@@ -1,0 +1,357 @@
+claims: "0.1"
+build: 7-2-rc1
+spec-version: "1.0.0"
+subjects:
+  - id: posts
+    same-as-intent: true
+    source: src/wp-includes/post.php
+    links: []
+  - id: posts/write
+    same-as-intent: true
+    source: src/wp-admin/includes/post.php edit_post wp_autosave
+    links:
+      - leads-to: posts/publish
+      - leads-to: posts/schedule
+      - leads-to: posts/submit-for-review
+      - changes: posts/revisions
+      - changes: posts/edit-lock
+  - id: posts/edit-lock
+    same-as-intent: true
+    source: src/wp-admin/includes/post.php wp_check_post_lock wp_set_post_lock
+    links: []
+  - id: posts/revisions
+    same-as-intent: true
+    source: src/wp-includes/revision.php wp_save_post_revision
+    links: []
+  - id: posts/submit-for-review
+    same-as-intent: true
+    source: src/wp-includes/post.php wp_insert_post
+    links:
+      - leads-to: posts/publish
+  - id: posts/schedule
+    claim: >-
+      A post given a future date is published by scheduled work, which runs on
+      the first visit to the site after that date and time.
+    source: src/wp-includes/post.php _future_post_hook check_and_publish_future_post
+    links:
+      - triggers: posts/publish
+  - id: posts/publish
+    same-as-intent: true
+    source: src/wp-includes/post.php wp_publish_post wp_transition_post_status
+    links:
+      - triggers: posts/pings
+      - changes: categories/post-counts
+      - changes: menus/new-pages
+      - leads-to: posts/trash
+  - id: posts/pings
+    same-as-intent: true
+    source: src/wp-includes/comment.php do_all_pings pingback
+    links: []
+  - id: posts/trash
+    same-as-intent: true
+    source: >-
+      src/wp-includes/post.php wp_trash_post wp_trash_post_comments
+      _reset_front_page_settings_for_post
+    links:
+      - changes: comments/count
+      - changes: categories/post-counts
+      - changes: site/home-page
+      - triggers: trash/empty
+        within: 30 days
+      - leads-to: posts/restore
+  - id: posts/restore
+    same-as-intent: true
+    source: src/wp-includes/post.php wp_untrash_post wp_untrash_post_comments
+    links:
+      - changes: comments/count
+      - leads-to: posts/publish
+  - id: posts/delete
+    same-as-intent: true
+    source: src/wp-includes/post.php wp_delete_post
+    links:
+      - changes: comments/count
+      - changes: posts/revisions
+  - id: posts/unused-drafts
+    same-as-intent: true
+    source: src/wp-includes/post.php wp_delete_auto_drafts
+    links: []
+  - id: trash
+    same-as-intent: true
+    source: src/wp-includes/default-constants.php EMPTY_TRASH_DAYS
+    links: []
+  - id: trash/empty
+    same-as-intent: true
+    source: src/wp-includes/functions.php wp_scheduled_delete
+    links:
+      - triggers: posts/delete
+  - id: categories
+    same-as-intent: true
+    source: src/wp-includes/taxonomy.php
+    links: []
+  - id: categories/post-counts
+    same-as-intent: true
+    source: src/wp-includes/post.php _update_term_count_on_transition_post_status
+    links: []
+  - id: categories/delete
+    same-as-intent: true
+    source: src/wp-includes/taxonomy.php wp_delete_term
+    links:
+      - changes: categories/post-counts
+  - id: menus
+    same-as-intent: true
+    source: src/wp-includes/nav-menu.php
+    links: []
+  - id: menus/new-pages
+    same-as-intent: true
+    source: src/wp-includes/nav-menu.php _wp_auto_add_pages_to_menu
+    links: []
+  - id: comments
+    same-as-intent: true
+    source: src/wp-includes/comment.php
+    links: []
+  - id: comments/submit
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_handle_comment_submission wp_new_comment
+    links:
+      - leads-to: comments/hold
+      - leads-to: comments/approve
+      - leads-to: comments/disallowed
+  - id: comments/submit/duplicate
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_allow_comment
+    links: []
+  - id: comments/submit/flood
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_check_comment_flood
+    links: []
+  - id: comments/hold
+    same-as-intent: true
+    source: src/wp-includes/comment.php check_comment
+    links:
+      - triggers: notifications/held-comment-email
+      - leads-to: comments/approve
+      - leads-to: comments/spam
+      - leads-to: comments/trash
+  - id: comments/disallowed
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_allow_comment wp_check_comment_disallowed_list
+    links:
+      - triggers: trash/empty
+        within: 30 days
+  - id: comments/approve
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_set_comment_status
+    links:
+      - changes: comments/count
+      - triggers: notifications/new-comment-email
+  - id: comments/spam
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_spam_comment
+    links:
+      - changes: comments/count
+  - id: comments/trash
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_trash_comment
+    links:
+      - changes: comments/count
+      - triggers: trash/empty
+        within: 30 days
+  - id: comments/count
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_update_comment_count
+    links: []
+  - id: comments/close-old
+    same-as-intent: true
+    source: src/wp-includes/comment.php _close_comments_for_old_posts
+    links: []
+  - id: accounts
+    same-as-intent: true
+    source: src/wp-includes/user.php
+    links: []
+  - id: accounts/register
+    same-as-intent: true
+    source: src/wp-includes/user.php register_new_user
+    links:
+      - triggers: notifications/welcome-email
+      - triggers: notifications/new-user-admin-email
+      - leads-to: accounts/log-in
+  - id: accounts/add-user
+    same-as-intent: true
+    source: src/wp-admin/includes/user.php edit_user
+    links:
+      - triggers: notifications/welcome-email
+  - id: accounts/log-in
+    same-as-intent: true
+    source: src/wp-includes/user.php wp_signon
+    links:
+      - leads-to: accounts/lost-password
+  - id: accounts/lost-password
+    same-as-intent: true
+    source: src/wp-includes/user.php retrieve_password
+    links:
+      - triggers: notifications/password-reset-email
+      - leads-to: accounts/reset-password
+  - id: accounts/reset-password
+    same-as-intent: true
+    source: src/wp-includes/user.php reset_password
+    links:
+      - triggers: notifications/password-reset-admin-email
+      - leads-to: accounts/log-in
+  - id: accounts/change-password
+    same-as-intent: true
+    source: src/wp-includes/user.php wp_update_user
+    links:
+      - triggers: notifications/password-changed-email
+  - id: accounts/change-email
+    same-as-intent: true
+    source: src/wp-includes/user.php send_confirmation_on_profile_email
+    links:
+      - triggers: notifications/confirm-new-email
+      - leads-to: accounts/confirm-email
+  - id: accounts/confirm-email
+    same-as-intent: true
+    source: src/wp-includes/user.php wp_update_user
+    links:
+      - triggers: notifications/email-changed-email
+  - id: accounts/delete-user
+    same-as-intent: true
+    source: src/wp-admin/includes/user.php wp_delete_user
+    links:
+      - changes: posts/trash
+  - id: privacy
+    same-as-intent: true
+    source: src/wp-includes/user.php
+    links: []
+  - id: privacy/request
+    same-as-intent: true
+    source: src/wp-includes/user.php wp_create_user_request wp_send_user_request
+    links:
+      - triggers: notifications/confirm-request-email
+      - leads-to: privacy/confirm
+  - id: privacy/confirm
+    same-as-intent: true
+    source: >-
+      src/wp-includes/user.php wp_user_request_action_description
+      _wp_privacy_account_request_confirmed
+    links:
+      - triggers: notifications/request-confirmed-email
+      - leads-to: privacy/export
+      - leads-to: privacy/erase
+  - id: privacy/export
+    same-as-intent: true
+    source: src/wp-admin/includes/privacy-tools.php wp_privacy_generate_personal_data_export_file
+    links:
+      - triggers: notifications/export-ready-email
+      - triggers: privacy/export-expiry
+        within: 3 days
+  - id: privacy/export-expiry
+    same-as-intent: true
+    source: src/wp-includes/functions.php wp_privacy_delete_old_export_files
+    links: []
+  - id: privacy/erase
+    same-as-intent: true
+    source: src/wp-includes/comment.php wp_comments_personal_data_eraser
+    links:
+      - changes: comments
+      - triggers: notifications/erasure-done-email
+  - id: site
+    same-as-intent: true
+    source: src/wp-admin/includes/options.php
+    links: []
+  - id: site/home-page
+    same-as-intent: true
+    source: src/wp-admin/options-reading.php
+    links: []
+  - id: site/change-admin-email
+    same-as-intent: true
+    source: src/wp-admin/includes/misc.php update_option_new_admin_email
+    links:
+      - triggers: notifications/confirm-admin-email
+      - leads-to: site/confirm-admin-email
+  - id: site/confirm-admin-email
+    same-as-intent: true
+    source: src/wp-includes/functions.php wp_site_admin_email_change_notification
+    links:
+      - triggers: notifications/admin-email-changed-email
+  - id: site/automatic-updates
+    same-as-intent: true
+    source: src/wp-admin/includes/class-wp-automatic-updater.php
+    links:
+      - triggers: notifications/update-result-email
+  - id: site/recovery-mode
+    same-as-intent: true
+    source: src/wp-includes/class-wp-recovery-mode.php
+    links:
+      - triggers: notifications/recovery-mode-email
+  - id: notifications
+    same-as-intent: true
+    source: src/wp-includes/pluggable.php wp_mail
+    links: []
+  - id: notifications/held-comment-email
+    same-as-intent: true
+    source: src/wp-includes/pluggable.php wp_notify_moderator
+    links: []
+  - id: notifications/new-comment-email
+    same-as-intent: true
+    source: src/wp-includes/pluggable.php wp_notify_postauthor
+    links: []
+  - id: notifications/welcome-email
+    same-as-intent: true
+    source: src/wp-includes/pluggable.php wp_new_user_notification
+    links: []
+  - id: notifications/new-user-admin-email
+    same-as-intent: true
+    source: src/wp-includes/pluggable.php wp_new_user_notification
+    links: []
+  - id: notifications/password-reset-email
+    same-as-intent: true
+    source: src/wp-includes/user.php retrieve_password
+    links: []
+  - id: notifications/password-reset-admin-email
+    same-as-intent: true
+    source: src/wp-includes/pluggable.php wp_password_change_notification
+    links: []
+  - id: notifications/password-changed-email
+    same-as-intent: true
+    source: src/wp-includes/user.php wp_update_user
+    links: []
+  - id: notifications/confirm-new-email
+    same-as-intent: true
+    source: src/wp-includes/user.php send_confirmation_on_profile_email
+    links: []
+  - id: notifications/email-changed-email
+    same-as-intent: true
+    source: src/wp-includes/user.php wp_update_user
+    links: []
+  - id: notifications/confirm-request-email
+    same-as-intent: true
+    source: src/wp-includes/user.php wp_send_user_request
+    links: []
+  - id: notifications/request-confirmed-email
+    same-as-intent: true
+    source: src/wp-includes/user.php _wp_privacy_send_request_confirmation_notification
+    links: []
+  - id: notifications/export-ready-email
+    same-as-intent: true
+    source: src/wp-admin/includes/privacy-tools.php wp_privacy_send_personal_data_export_email
+    links: []
+  - id: notifications/erasure-done-email
+    same-as-intent: true
+    source: src/wp-includes/user.php _wp_privacy_send_erasure_fulfillment_notification
+    links: []
+  - id: notifications/confirm-admin-email
+    same-as-intent: true
+    source: src/wp-admin/includes/misc.php update_option_new_admin_email
+    links: []
+  - id: notifications/admin-email-changed-email
+    same-as-intent: true
+    source: src/wp-includes/functions.php wp_site_admin_email_change_notification
+    links: []
+  - id: notifications/update-result-email
+    same-as-intent: true
+    source: src/wp-admin/includes/class-wp-automatic-updater.php send_email
+    links: []
+  - id: notifications/recovery-mode-email
+    same-as-intent: true
+    source: src/wp-includes/class-wp-recovery-mode-email-service.php
+    links: []

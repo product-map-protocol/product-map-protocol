@@ -1,0 +1,59 @@
+spec: "0.1"
+subjects:
+  - id: notifications
+    intent: WordPress emails people when something needs their attention or has changed.
+  - id: notifications/held-comment-email
+    intent: >-
+      The administration email, and the post's author if they can moderate,
+      are told a comment is waiting for approval.
+    side-effects: [Sends an email.]
+  - id: notifications/new-comment-email
+    intent: A post's author is told about a new comment on it, unless they wrote it.
+    side-effects: [Sends an email.]
+  - id: notifications/welcome-email
+    intent: A new user is emailed a link to set their password.
+    side-effects: [Sends an email.]
+  - id: notifications/new-user-admin-email
+    intent: The administration email is told when someone registers.
+    side-effects: [Sends an email.]
+  - id: notifications/password-reset-email
+    intent: A user who asked is emailed a link to reset their password.
+    side-effects: [Sends an email.]
+  - id: notifications/password-reset-admin-email
+    intent: The administration email is told when a user resets their password.
+    side-effects: [Sends an email.]
+  - id: notifications/password-changed-email
+    intent: A user is told when their password changes.
+    side-effects: [Sends an email.]
+  - id: notifications/confirm-new-email
+    intent: A new email address for an account is sent a link to confirm it.
+    side-effects: [Sends an email.]
+  - id: notifications/email-changed-email
+    intent: A user's old email address is told the account now uses a new one.
+    side-effects: [Sends an email.]
+  - id: notifications/confirm-request-email
+    intent: A person is asked to confirm an export or erasure request made for their address.
+    side-effects: [Sends an email.]
+  - id: notifications/request-confirmed-email
+    intent: The administration email is told when a person confirms a privacy request.
+    side-effects: [Sends an email.]
+  - id: notifications/export-ready-email
+    intent: A person is emailed a link to their exported data.
+    side-effects: [Sends an email.]
+  - id: notifications/erasure-done-email
+    intent: A person is told their data has been erased.
+    side-effects: [Sends an email.]
+  - id: notifications/confirm-admin-email
+    intent: A new administration email address is sent a link to confirm it.
+    side-effects: [Sends an email.]
+  - id: notifications/admin-email-changed-email
+    intent: The old administration email address is told it has been replaced.
+    side-effects: [Sends an email.]
+  - id: notifications/update-result-email
+    intent: The administration email is told whether an automatic update worked.
+    side-effects: [Sends an email.]
+  - id: notifications/recovery-mode-email
+    intent: >-
+      The administration email gets a link to log in with the broken plugin or
+      theme paused.
+    side-effects: [Sends an email.]

@@ -38,3 +38,29 @@ waitlist and earn loyalty points.
   the spec doesn't mention.
 - **Wanted, not built:** everything `rewrite` hasn't claimed yet, including
   links on subjects whose links it hasn't listed (`slots/capacity`).
+
+## WordPress
+
+[`wordpress/`](wordpress/) describes how WordPress core behaves: writing and
+publishing, comments and moderation, accounts, privacy requests, and the
+emails each of them sends. It shows the format on software everyone knows,
+and links between parts that live far apart in its code.
+
+| File | Shows |
+|---|---|
+| [`product.spec.yaml`](wordpress/product.spec.yaml) and the other `.spec.yaml` files | The intents, from WordPress's documented behaviour |
+| [`builds/7-2-rc1.claims.yaml`](wordpress/builds/7-2-rc1.claims.yaml) | What the code does, read from [`wordpress-develop`](https://github.com/WordPress/wordpress-develop) at commit `750136d3ec3023d77eb4488f4a07b81049cfbdcf` (7.2 RC1). Each `source` is a file and the functions in it |
+| [`expected.yaml`](wordpress/expected.yaml) | Every state and flag a tool should work out, as of a fixed moment |
+
+### What to look for
+
+- **Effects far from their cause:** trashing a post changes the comment
+  count, the category counts, and the home page setting when the post was
+  the home page; 30 days later the trash is emptied.
+- **Timed effects:** an export file is deleted 3 days after it's made, and a
+  disallowed comment is deleted 30 days after it goes to the trash.
+- **A mismatch:** a scheduled post is meant to publish at its date, but it's
+  published by scheduled work that only runs when someone visits the site
+  (`posts/schedule`).
+- **Nothing is verified yet:** there are no reports, so every state is
+  unverified except the mismatch.

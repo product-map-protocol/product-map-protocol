@@ -1,0 +1,83 @@
+spec: "0.1"
+subjects:
+  - id: posts
+    intent: Authors write posts and pages, and publish them now, later, or after review.
+  - id: posts/write
+    intent: An author writes a post, and WordPress saves their work as they go.
+    links:
+      - leads-to: posts/publish
+      - leads-to: posts/schedule
+      - leads-to: posts/submit-for-review
+      - changes: posts/revisions
+      - changes: posts/edit-lock
+  - id: posts/edit-lock
+    intent: >-
+      While someone is editing a post, anyone else who opens it is warned and
+      can't edit it at the same time.
+  - id: posts/revisions
+    intent: Each saved change to a post keeps the version before it, which can be restored.
+  - id: posts/submit-for-review
+    intent: A contributor can't publish. Their post waits as Pending until an editor publishes it.
+    links:
+      - leads-to: posts/publish
+  - id: posts/schedule
+    intent: A post given a future date is published at that date and time.
+    links:
+      - triggers: posts/publish
+  - id: posts/publish
+    intent: A published post is public at its address, in the site's feed, and in its archives.
+    links:
+      - triggers: posts/pings
+      - changes: categories/post-counts
+      - changes: menus/new-pages
+      - leads-to: posts/trash
+  - id: posts/pings
+    intent: >-
+      Publishing tells the update services listed in Settings › Writing, and
+      sends a pingback to each blog the post links to.
+    side-effects: [Contacts other sites.]
+  - id: posts/trash
+    intent: A trashed post leaves the site and can be restored for 30 days.
+    links:
+      - changes: comments/count
+      - changes: categories/post-counts
+      - changes: site/home-page
+      - triggers: trash/empty
+        within: 30 days
+      - leads-to: posts/restore
+  - id: posts/restore
+    intent: A post restored from the trash comes back as a draft, with its comments.
+    links:
+      - changes: comments/count
+      - leads-to: posts/publish
+  - id: posts/delete
+    intent: >-
+      Deleting a post for good removes it with its comments and revisions. Its
+      files stay in the media library, and pages under it move up a level.
+    links:
+      - changes: comments/count
+      - changes: posts/revisions
+  - id: posts/unused-drafts
+    intent: A new post that was never saved is cleared away after 7 days.
+  - id: trash
+    intent: Deleted posts and comments wait in the trash before they're gone for good.
+  - id: trash/empty
+    intent: Everything in the trash longer than 30 days is deleted for good, once a day.
+    links:
+      - triggers: posts/delete
+  - id: categories
+    intent: Posts are filed under categories and tags.
+  - id: categories/post-counts
+    intent: Each category and tag shows how many published posts it has.
+  - id: categories/delete
+    intent: >-
+      Deleting a category moves its posts that have no other category into the
+      default category. The default category can't be deleted.
+    links:
+      - changes: categories/post-counts
+  - id: menus
+    intent: The site's navigation menus.
+  - id: menus/new-pages
+    intent: >-
+      A newly published top-level page is added to every menu set to add new
+      top-level pages automatically.

@@ -1,0 +1,47 @@
+spec: "0.1"
+subjects:
+  - id: accounts
+    intent: People have accounts, and their role decides what they can do.
+  - id: accounts/register
+    intent: When anyone can register, a visitor signs up with a username and an email address.
+    links:
+      - triggers: notifications/welcome-email
+      - triggers: notifications/new-user-admin-email
+      - leads-to: accounts/log-in
+  - id: accounts/add-user
+    intent: An administrator adds a user, and can choose to email them a way in.
+    links:
+      - triggers: notifications/welcome-email
+  - id: accounts/log-in
+    intent: A user logs in with their username or email address and their password.
+    links:
+      - leads-to: accounts/lost-password
+  - id: accounts/lost-password
+    intent: Someone who forgot their password asks for a reset link by email.
+    links:
+      - triggers: notifications/password-reset-email
+      - leads-to: accounts/reset-password
+  - id: accounts/reset-password
+    intent: The reset link lets them choose a new password.
+    links:
+      - triggers: notifications/password-reset-admin-email
+      - leads-to: accounts/log-in
+  - id: accounts/change-password
+    intent: A user changes their password on their profile.
+    links:
+      - triggers: notifications/password-changed-email
+  - id: accounts/change-email
+    intent: A user's new email address only takes effect once they confirm it from that address.
+    links:
+      - triggers: notifications/confirm-new-email
+      - leads-to: accounts/confirm-email
+  - id: accounts/confirm-email
+    intent: Confirming switches the account to the new address, and the old address is told.
+    links:
+      - triggers: notifications/email-changed-email
+  - id: accounts/delete-user
+    intent: >-
+      Deleting a user either gives their posts to another user, or removes
+      their posts with them.
+    links:
+      - changes: posts/trash

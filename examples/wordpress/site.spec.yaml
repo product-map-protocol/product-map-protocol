@@ -1,0 +1,29 @@
+spec: "0.1"
+subjects:
+  - id: site
+    intent: Settings that apply to the whole site.
+  - id: site/home-page
+    intent: >-
+      The home page shows either the latest posts or a chosen page, and posts
+      can be given a page of their own.
+  - id: site/change-admin-email
+    intent: >-
+      A new administration email address only takes effect once it's
+      confirmed from that address.
+    links:
+      - triggers: notifications/confirm-admin-email
+      - leads-to: site/confirm-admin-email
+  - id: site/confirm-admin-email
+    intent: Confirming switches the site to the new address, and the old address is told.
+    links:
+      - triggers: notifications/admin-email-changed-email
+  - id: site/automatic-updates
+    intent: WordPress installs its own minor and security releases.
+    links:
+      - triggers: notifications/update-result-email
+  - id: site/recovery-mode
+    intent: >-
+      When a plugin or theme breaks the site, the administrator gets a link to
+      log in with it paused, so they can fix it.
+    links:
+      - triggers: notifications/recovery-mode-email

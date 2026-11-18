@@ -1,0 +1,153 @@
+as-of: 2026-11-18T12:00:00Z
+builds:
+  7-2-rc1:
+    states:
+      posts: unverified
+      posts/write: unverified
+      posts/edit-lock: unverified
+      posts/revisions: unverified
+      posts/submit-for-review: unverified
+      posts/schedule: mismatch
+      posts/publish: unverified
+      posts/pings: unverified
+      posts/trash: unverified
+      posts/restore: unverified
+      posts/delete: unverified
+      posts/unused-drafts: unverified
+      trash: unverified
+      trash/empty: unverified
+      categories: unverified
+      categories/post-counts: unverified
+      categories/delete: unverified
+      menus: unverified
+      menus/new-pages: unverified
+      comments: unverified
+      comments/submit: unverified
+      comments/submit/duplicate: unverified
+      comments/submit/flood: unverified
+      comments/hold: unverified
+      comments/disallowed: unverified
+      comments/approve: unverified
+      comments/spam: unverified
+      comments/trash: unverified
+      comments/count: unverified
+      comments/close-old: unverified
+      accounts: unverified
+      accounts/register: unverified
+      accounts/add-user: unverified
+      accounts/log-in: unverified
+      accounts/lost-password: unverified
+      accounts/reset-password: unverified
+      accounts/change-password: unverified
+      accounts/change-email: unverified
+      accounts/confirm-email: unverified
+      accounts/delete-user: unverified
+      privacy: unverified
+      privacy/request: unverified
+      privacy/confirm: unverified
+      privacy/export: unverified
+      privacy/export-expiry: unverified
+      privacy/erase: unverified
+      site: unverified
+      site/home-page: unverified
+      site/change-admin-email: unverified
+      site/confirm-admin-email: unverified
+      site/automatic-updates: unverified
+      site/recovery-mode: unverified
+      notifications: unverified
+      notifications/held-comment-email: unverified
+      notifications/new-comment-email: unverified
+      notifications/welcome-email: unverified
+      notifications/new-user-admin-email: unverified
+      notifications/password-reset-email: unverified
+      notifications/password-reset-admin-email: unverified
+      notifications/password-changed-email: unverified
+      notifications/confirm-new-email: unverified
+      notifications/email-changed-email: unverified
+      notifications/confirm-request-email: unverified
+      notifications/request-confirmed-email: unverified
+      notifications/export-ready-email: unverified
+      notifications/erasure-done-email: unverified
+      notifications/confirm-admin-email: unverified
+      notifications/admin-email-changed-email: unverified
+      notifications/update-result-email: unverified
+      notifications/recovery-mode-email: unverified
+    links:
+      - {from: posts/write, leads-to: posts/publish, state: unverified}
+      - {from: posts/write, leads-to: posts/schedule, state: unverified}
+      - {from: posts/write, leads-to: posts/submit-for-review, state: unverified}
+      - {from: posts/write, changes: posts/revisions, state: unverified}
+      - {from: posts/write, changes: posts/edit-lock, state: unverified}
+      - {from: posts/submit-for-review, leads-to: posts/publish, state: unverified}
+      - {from: posts/schedule, triggers: posts/publish, state: unverified}
+      - {from: posts/publish, triggers: posts/pings, state: unverified}
+      - {from: posts/publish, changes: categories/post-counts, state: unverified}
+      - {from: posts/publish, changes: menus/new-pages, state: unverified}
+      - {from: posts/publish, leads-to: posts/trash, state: unverified}
+      - {from: posts/trash, changes: comments/count, state: unverified}
+      - {from: posts/trash, changes: categories/post-counts, state: unverified}
+      - {from: posts/trash, changes: site/home-page, state: unverified}
+      - {from: posts/trash, triggers: trash/empty, within: 30 days, state: unverified}
+      - {from: posts/trash, leads-to: posts/restore, state: unverified}
+      - {from: posts/restore, changes: comments/count, state: unverified}
+      - {from: posts/restore, leads-to: posts/publish, state: unverified}
+      - {from: posts/delete, changes: comments/count, state: unverified}
+      - {from: posts/delete, changes: posts/revisions, state: unverified}
+      - {from: trash/empty, triggers: posts/delete, state: unverified}
+      - {from: categories/delete, changes: categories/post-counts, state: unverified}
+      - {from: comments/submit, leads-to: comments/hold, state: unverified}
+      - {from: comments/submit, leads-to: comments/approve, state: unverified}
+      - {from: comments/submit, leads-to: comments/disallowed, state: unverified}
+      - {from: comments/hold, triggers: notifications/held-comment-email, state: unverified}
+      - {from: comments/hold, leads-to: comments/approve, state: unverified}
+      - {from: comments/hold, leads-to: comments/spam, state: unverified}
+      - {from: comments/hold, leads-to: comments/trash, state: unverified}
+      - {from: comments/disallowed, triggers: trash/empty, within: 30 days, state: unverified}
+      - {from: comments/approve, changes: comments/count, state: unverified}
+      - {from: comments/approve, triggers: notifications/new-comment-email, state: unverified}
+      - {from: comments/spam, changes: comments/count, state: unverified}
+      - {from: comments/trash, changes: comments/count, state: unverified}
+      - {from: comments/trash, triggers: trash/empty, within: 30 days, state: unverified}
+      - {from: accounts/register, triggers: notifications/welcome-email, state: unverified}
+      - {from: accounts/register, triggers: notifications/new-user-admin-email, state: unverified}
+      - {from: accounts/register, leads-to: accounts/log-in, state: unverified}
+      - {from: accounts/add-user, triggers: notifications/welcome-email, state: unverified}
+      - {from: accounts/log-in, leads-to: accounts/lost-password, state: unverified}
+      - from: accounts/lost-password
+        triggers: notifications/password-reset-email
+        state: unverified
+      - {from: accounts/lost-password, leads-to: accounts/reset-password, state: unverified}
+      - from: accounts/reset-password
+        triggers: notifications/password-reset-admin-email
+        state: unverified
+      - {from: accounts/reset-password, leads-to: accounts/log-in, state: unverified}
+      - from: accounts/change-password
+        triggers: notifications/password-changed-email
+        state: unverified
+      - {from: accounts/change-email, triggers: notifications/confirm-new-email, state: unverified}
+      - {from: accounts/change-email, leads-to: accounts/confirm-email, state: unverified}
+      - from: accounts/confirm-email
+        triggers: notifications/email-changed-email
+        state: unverified
+      - {from: accounts/delete-user, changes: posts/trash, state: unverified}
+      - {from: privacy/request, triggers: notifications/confirm-request-email, state: unverified}
+      - {from: privacy/request, leads-to: privacy/confirm, state: unverified}
+      - {from: privacy/confirm, triggers: notifications/request-confirmed-email, state: unverified}
+      - {from: privacy/confirm, leads-to: privacy/export, state: unverified}
+      - {from: privacy/confirm, leads-to: privacy/erase, state: unverified}
+      - {from: privacy/export, triggers: notifications/export-ready-email, state: unverified}
+      - {from: privacy/export, triggers: privacy/export-expiry, within: 3 days, state: unverified}
+      - {from: privacy/erase, changes: comments, state: unverified}
+      - {from: privacy/erase, triggers: notifications/erasure-done-email, state: unverified}
+      - from: site/change-admin-email
+        triggers: notifications/confirm-admin-email
+        state: unverified
+      - {from: site/change-admin-email, leads-to: site/confirm-admin-email, state: unverified}
+      - from: site/confirm-admin-email
+        triggers: notifications/admin-email-changed-email
+        state: unverified
+      - from: site/automatic-updates
+        triggers: notifications/update-result-email
+        state: unverified
+      - {from: site/recovery-mode, triggers: notifications/recovery-mode-email, state: unverified}
+    flags: []

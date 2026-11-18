@@ -1,0 +1,19 @@
+spec: "0.1"
+product:
+  id: wordpress
+  name: WordPress
+version: "1.0.0"
+settled-within: 30 days
+files:
+  - posts.spec.yaml
+  - comments.spec.yaml
+  - accounts.spec.yaml
+  - privacy.spec.yaml
+  - site.spec.yaml
+  - notifications.spec.yaml
+terms:
+  post: An entry an author writes. Pages are posts too, outside the blog's date order.
+  trash: Where deleted posts and comments wait before they're deleted for good.
+  moderation queue: Comments waiting for someone to approve them.
+  administration email: The address in Settings › General that gets the site's notices.
+  scheduled work: Jobs WordPress runs once they're due, on the next visit to the site.

@@ -1,0 +1,52 @@
+spec: "0.1"
+subjects:
+  - id: comments
+    intent: Visitors discuss posts in comments, which the site moderates.
+  - id: comments/submit
+    intent: >-
+      A visitor comments with a name and email address, or as themselves when
+      logged in.
+    links:
+      - leads-to: comments/hold
+      - leads-to: comments/approve
+      - leads-to: comments/disallowed
+  - id: comments/submit/duplicate
+    intent: The same comment from the same person on the same post is refused.
+  - id: comments/submit/flood
+    intent: A comment sent within 15 seconds of the same person's last one is refused.
+  - id: comments/hold
+    intent: >-
+      A comment waits in the moderation queue when it has more links than
+      allowed, contains a word on the moderation list, or comes from someone
+      with no approved comment yet.
+    links:
+      - triggers: notifications/held-comment-email
+      - leads-to: comments/approve
+      - leads-to: comments/spam
+      - leads-to: comments/trash
+  - id: comments/disallowed
+    intent: A comment containing a word on the disallowed list goes straight to the trash.
+    links:
+      - triggers: trash/empty
+        within: 30 days
+  - id: comments/approve
+    intent: An approved comment appears under its post.
+    links:
+      - changes: comments/count
+      - triggers: notifications/new-comment-email
+  - id: comments/spam
+    intent: A comment marked as spam is taken off the post.
+    links:
+      - changes: comments/count
+  - id: comments/trash
+    intent: A trashed comment is taken off the post, and can be restored for 30 days.
+    links:
+      - changes: comments/count
+      - triggers: trash/empty
+        within: 30 days
+  - id: comments/count
+    intent: Each post shows how many approved comments it has.
+  - id: comments/close-old
+    intent: >-
+      When the site is set to, comments close on posts older than the chosen
+      number of days.

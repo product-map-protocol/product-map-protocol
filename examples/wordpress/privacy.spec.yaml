@@ -1,0 +1,30 @@
+spec: "0.1"
+subjects:
+  - id: privacy
+    intent: A person can get a copy of their personal data, or have it erased.
+  - id: privacy/request
+    intent: An administrator starts an export or erasure request for a person's email address.
+    links:
+      - triggers: notifications/confirm-request-email
+      - leads-to: privacy/confirm
+  - id: privacy/confirm
+    intent: The person confirms the request from the email, and the administrator is told.
+    links:
+      - triggers: notifications/request-confirmed-email
+      - leads-to: privacy/export
+      - leads-to: privacy/erase
+  - id: privacy/export
+    intent: The person's data is gathered into a file, and they're emailed a link to download it.
+    links:
+      - triggers: notifications/export-ready-email
+      - triggers: privacy/export-expiry
+        within: 3 days
+  - id: privacy/export-expiry
+    intent: An export file is deleted 3 days after it's made.
+  - id: privacy/erase
+    intent: >-
+      The person's data is erased or made anonymous, their comments are kept
+      under the name Anonymous, and they're told it's done.
+    links:
+      - changes: comments
+      - triggers: notifications/erasure-done-email
