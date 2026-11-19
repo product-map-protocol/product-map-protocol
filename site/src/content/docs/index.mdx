@@ -85,11 +85,12 @@ fix affects it.
 
 Most intents are drawn before they're written. A part can list
 [references](/rfcs/0009-references/) to the Figma frame, ticket or help page
-behind it. When one is a Figma design, a Figma icon appears beside the
-intent, and clicking it shows the frame on the map, right above the part, so
-you can compare what's drawn with what's written and what the build claims.
-The frame is Figma's own embed: it only loads when you click, and only shows
-to people who can open the file.
+behind it. When a link comes from a tool that can be embedded, such as Figma,
+Miro or Loom, one click shows it on the map, right above the part, so you can
+compare what's drawn with what's written and what the build claims. The frame
+is the tool's own embed, found through the open
+[oEmbed](https://oembed.com) standard: it only loads when you click, and only
+shows to people who can open the file.
 
 <DesignBeside />
 

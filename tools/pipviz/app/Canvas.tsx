@@ -1,7 +1,7 @@
 import type { GraphLink, Id, State } from "core";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import { NODE, type Layout, type Placed } from "./layout.ts";
-import { type Reference } from "./references.ts";
+import { embedFor, type Embed, type Reference } from "./references.ts";
 import { placeCard } from "./tour.ts";
 import { fullTitle, title } from "./model.ts";
 
@@ -176,7 +176,7 @@ export function Canvas({
   const { shown, frame, leaving, fresh, progress } = useGlide(layout.nodes, whole ? "" : selected);
   const settled = progress === 1;
   useLayoutEffect(() => {
-    if (!design?.embed || !settled || !wrap.current) return setDesignAt(undefined);
+    if (!design?.provider || !settled || !wrap.current) return setDesignAt(undefined);
     const element = wrap.current.querySelector(`.node[data-id="${CSS.escape(selected)}"]`);
     if (!element) return setDesignAt(undefined);
     const box = wrap.current.getBoundingClientRect();
@@ -330,25 +330,53 @@ export function Canvas({
           )}
         </g>
       </svg>
-      {design?.embed && designAt && (
-        <section className="design-pop" style={designAt} aria-label={design.label}>
-          <header>
-            <a href={design.url} target="_blank" rel="noreferrer">
-              {design.label}
-            </a>
-            <button type="button" className="link" aria-label="Close the design" onClick={design.onClose}>
-              Close
-            </button>
-          </header>
-          <iframe src={design.embed} title={design.label} allowFullScreen />
-        </section>
-      )}
+      {design?.provider && designAt && <DesignCard design={design} style={designAt} />}
       {adding && form && popAt && (
         <div className="block-pop" style={popAt}>
           <BlockForm from={selected} effect={form.effect} adding={adding} onClose={() => setForm(undefined)} />
         </div>
       )}
     </div>
+  );
+}
+
+function DesignCard({
+  design,
+  style,
+}: {
+  design: Reference & { onClose: () => void };
+  style: { left: number; top: number; width: number; height: number };
+}) {
+  const [embed, setEmbed] = useState<Embed | null>();
+  useEffect(() => {
+    let live = true;
+    setEmbed(undefined);
+    void embedFor(design).then((found) => live && setEmbed(found ?? null));
+    return () => {
+      live = false;
+    };
+  }, [design.url]);
+  const provider = design.provider!.name;
+  return (
+    <section className="design-pop" style={style} aria-label={design.label}>
+      <header>
+        <a href={design.url} target="_blank" rel="noreferrer">
+          {embed?.title ? `${provider}: ${embed.title}` : design.label}
+        </a>
+        <button type="button" className="link" aria-label="Close" onClick={design.onClose}>
+          Close
+        </button>
+      </header>
+      {embed ? (
+        <iframe src={embed.src} title={embed.title ?? design.label} allowFullScreen />
+      ) : (
+        <p className="design-note quiet">
+          {embed === undefined
+            ? `Asking ${provider} how to show this.`
+            : `${provider} didn't offer a way to show this here. Open the link to see it.`}
+        </p>
+      )}
+    </section>
   );
 }
 

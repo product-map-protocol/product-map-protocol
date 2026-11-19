@@ -65,10 +65,11 @@ there are none. Adding a key is a minor change to the answer shapes.
 
 ### For tools
 
-A tool may show a reference however suits its host. A visualizer can show a
-design inline, using the design tool's own embed, and a plain link for
-anything it doesn't recognise. The standard says nothing about particular
-hosts.
+A tool may show a reference however suits its host. A visualizer can ask the
+linked site how to embed it through [oEmbed](https://oembed.com), and show a
+plain link where the site offers nothing. That way a viewer supports any
+design tool, board or video host that speaks oEmbed, with no code for each.
+The standard says nothing about particular hosts.
 
 ## Drawbacks
 

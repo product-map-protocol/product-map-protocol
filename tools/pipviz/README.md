@@ -65,12 +65,12 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
   to do next. The details panel says the same for the selected part, and
   names the [skill](../../agents/) an agent uses for that step.
 - A part's [references](../../rfcs/0009-references.md) sit beside its intent:
-  a link icon with a count opens the list, and a Figma icon appears when one of
-  them is a design. The Figma icon, or **Show on the map** in the list, opens
-  Figma's own embed of that frame in a card above the part. The card follows the part as the map
-  moves, and closes with Escape or when you pick another part. Nothing is sent
-  to Figma until you ask. People who can't open the file in Figma see its
-  sign-in page instead.
+  a link icon with a count opens the list. When a link belongs to a tool that
+  supports [oEmbed](https://oembed.com), such as Figma, Miro or Loom, a second
+  icon shows it on the map, in a card above the part. The card asks the tool
+  how to show the link when it opens, and shows the tool's own frame; nothing
+  is sent to the tool before that. The card follows the part as the map moves,
+  and closes with Escape or when you pick another part.
 - On a first visit, a card offers a tour of the screen in six short stops.
   **Show me around** starts it at any time. The card doesn't appear when the
   visualizer is embedded in another page.
@@ -137,3 +137,5 @@ PRODUCT=../examples/timed-tickets pnpm visualise
 That runs the app from source with live reload. `pnpm --filter
 pipviz build` writes `dist/pipviz.js` (the command, with
 `core` bundled in) and `dist/app/` (the app it serves).
+`node scripts/oembed-providers.ts` refreshes the list of oEmbed providers
+from oembed.com.
