@@ -11,15 +11,16 @@ interface Page {
   from: string;
   to: string;
   route: string;
-  sidebar?: { label?: string; order: number };
+  sidebar?: { label?: string; order: number; badge?: { text: string; variant: string } };
+  draft?: boolean;
 }
 
 const SPEC_ORDER = ["README.md", "model.md", "files.md", "findings.md", "verification.md", "queries.md", "conformance.md"];
 
 const pages: Page[] = [];
-const add = (from: string, to: string, sidebar?: Page["sidebar"]) => {
+const add = (from: string, to: string, sidebar?: Page["sidebar"], draft?: boolean) => {
   const route = `/${to.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "/")}`;
-  pages.push({ from, to, route, ...(sidebar && { sidebar }) });
+  pages.push({ from, to, route, ...(sidebar && { sidebar }), ...(draft && { draft }) });
 };
 
 for (const file of readdirSync(join(ROOT, "spec/v0.1")).filter((name) => name.endsWith(".md"))) {
@@ -30,9 +31,17 @@ for (const file of readdirSync(join(ROOT, "spec/v0.1")).filter((name) => name.en
   });
 }
 const rfcs = readdirSync(join(ROOT, "rfcs")).filter((name) => /^\d{4}-.+\.md$/.test(name) && !name.startsWith("0000"));
+const status = (file: string) => /\*\*Status:\*\*\s*(\w+)/.exec(readFileSync(join(ROOT, "rfcs", file), "utf8"))?.[1];
 for (const file of rfcs) {
   const heading = /^# RFC (\d{4}): ([^—\n]+)/m.exec(readFileSync(join(ROOT, "rfcs", file), "utf8"));
-  add(`rfcs/${file}`, `rfcs/${file}`, { label: heading ? `${heading[1]} ${heading[2]!.trim()}` : file, order: 1 });
+  const draft = status(file) === "Draft";
+  const label = heading ? `${heading[1]} ${heading[2]!.trim()}` : file;
+  add(
+    `rfcs/${file}`,
+    `rfcs/${file}`,
+    { label, order: 1, ...(draft && { badge: { text: "Draft", variant: "caution" } }) },
+    draft,
+  );
 }
 add("examples/README.md", "examples/index.md");
 add("tools/pipviz/README.md", "tools/pipviz.md");
@@ -50,7 +59,9 @@ function rewrite(markdown: string, from: string): string {
   });
 }
 
-function page(from: string, sidebar?: Page["sidebar"]): string {
+const DRAFT = ":::caution[Draft]\nThis RFC is still a draft. What it describes may change before it's accepted.\n:::\n\n";
+
+function page(from: string, sidebar?: Page["sidebar"], draft?: boolean): string {
   const text = readFileSync(join(ROOT, from), "utf8");
   const heading = /^# (.+)\n+/.exec(text);
   const title = heading ? heading[1]!.trim() : from;
@@ -59,16 +70,15 @@ function page(from: string, sidebar?: Page["sidebar"]): string {
   const front = Object.entries(fields)
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
     .join("\n");
-  return `---\n${front}\n---\n\n${rewrite(body, from)}`;
+  return `---\n${front}\n---\n\n${draft ? DRAFT : ""}${rewrite(body, from)}`;
 }
 
 for (const folder of ["spec", "rfcs", "examples", "tools"]) rmSync(join(DOCS, folder), { recursive: true, force: true });
-for (const { from, to, sidebar } of pages) {
+for (const { from, to, sidebar, draft } of pages) {
   mkdirSync(dirname(join(DOCS, to)), { recursive: true });
-  writeFileSync(join(DOCS, to), page(from, sidebar));
+  writeFileSync(join(DOCS, to), page(from, sidebar, draft));
 }
 
-const status = (file: string) => /\*\*Status:\*\*\s*(\w+)/.exec(readFileSync(join(ROOT, "rfcs", file), "utf8"))?.[1];
 const rfcIndex = [
   "---",
   'title: "RFCs"',
