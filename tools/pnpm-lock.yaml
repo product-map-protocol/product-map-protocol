@@ -32,10 +32,6 @@ importers:
         version: 5.1.0(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(yaml@2.9.1))
 
   pipviz:
-    dependencies:
-      product-intents-visualizer:
-        specifier: 'link:'
-        version: 'link:'
     devDependencies:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2

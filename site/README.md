@@ -12,7 +12,7 @@ comparison.
 Build the visualizer first, then the site:
 
 ```sh
-cd ../tools && pnpm install && pnpm --filter product-intents-visualizer build
+cd ../tools && pnpm install && pnpm --filter pipviz build
 cd ../site && pnpm install && pnpm dev
 ```
 

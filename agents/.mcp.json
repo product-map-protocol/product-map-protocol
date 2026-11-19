@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "product-intents": {
-      "command": "pipviz",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "pipviz", "mcp"]
     }
   }
 }

@@ -1,7 +1,20 @@
 {
-  "name": "product-intents-visualizer",
+  "name": "pipviz",
   "version": "0.1.0",
-  "private": true,
+  "description": "See, check and query a product's Product Intents definition: a visualizer, a CLI and an MCP server.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "product-intents",
+    "specification",
+    "visualizer",
+    "mcp",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linearza/product-intents-protocol.git",
+    "directory": "tools/pipviz"
+  },
   "type": "module",
   "bin": {
     "pipviz": "dist/pipviz.js"
@@ -14,12 +27,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/pipviz.js --external:vite --banner:js=\"#!/usr/bin/env node\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" && node -e \"require('node:fs').cpSync('../../agents/skills', 'dist/skills', { recursive: true })\"",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && vite build && esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/pipviz.js --external:vite --banner:js=\"#!/usr/bin/env node\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" && node -e \"require('node:fs').cpSync('../../agents/skills', 'dist/skills', { recursive: true }); require('node:fs').cpSync('../../LICENSE', 'dist/LICENSE')\"",
     "typecheck": "tsc -p .",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "product-intents-visualizer": "link:"
+    "test": "vitest run",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

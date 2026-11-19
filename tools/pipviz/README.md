@@ -1,4 +1,4 @@
-# product-intents-visualizer
+# pipviz
 
 The `pipviz` command. It shows a product's definition to the people who own it,
 checks it, and answers questions about it for agents. Everything goes through
@@ -6,14 +6,14 @@ checks it, and answers questions about it for agents. Everything goes through
 
 ## Using it in a project
 
-Build it once, then link it into the project that keeps a `product/` folder:
+From the project that keeps a `product/` folder:
 
 ```sh
-cd tools && pnpm install && pnpm --filter product-intents-visualizer build
-cd path/to/your-project && pnpm add -D link:path/to/tools/pipviz
+npx pipviz view
 ```
 
-Then, from the project:
+To pin a version, add it to the project with `npm install --save-dev pipviz`.
+The commands:
 
 | Command | Does |
 |---|---|
@@ -127,5 +127,5 @@ PRODUCT=../examples/timed-tickets pnpm visualise
 ```
 
 That runs the app from source with live reload. `pnpm --filter
-product-intents-visualizer build` writes `dist/pipviz.js` (the command, with
+pipviz build` writes `dist/pipviz.js` (the command, with
 `core` bundled in) and `dist/app/` (the app it serves).

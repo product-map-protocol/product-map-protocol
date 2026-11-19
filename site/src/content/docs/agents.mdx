@@ -19,8 +19,6 @@ into the spec, then builds and verifies it.
 
 ## Setting it up
 
-You need the `pipviz` command on your path. See [installing pipviz](/tools/pipviz/#using-it-in-a-project).
-
 In **Claude Code**, install the plugin. It adds the skills and the MCP server
 together:
 
@@ -36,7 +34,7 @@ clients:
 ```json
 {
   "mcpServers": {
-    "product-intents": { "command": "pipviz", "args": ["mcp"] }
+    "product-intents": { "command": "npx", "args": ["-y", "pipviz", "mcp"] }
   }
 }
 ```
@@ -45,11 +43,13 @@ In Codex (`~/.codex/config.toml`):
 
 ```toml
 [mcp_servers.product-intents]
-command = "pipviz"
-args = ["mcp"]
+command = "npx"
+args = ["-y", "pipviz", "mcp"]
 ```
 
-The server offers each skill as a prompt of the same name. Agents that read
+The server runs [`pipviz`](/tools/pipviz/) through `npx`, so there's nothing
+else to install; a version pinned in the project is used first. The server
+offers each skill as a prompt of the same name. Agents that read
 skill folders can also use
 [`agents/skills/`](https://github.com/linearza/product-intents-protocol/tree/main/agents/skills)
 directly.

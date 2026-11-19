@@ -18,13 +18,13 @@ instruction ([RFC 0008](../rfcs/0008-confirming-on-instruction.md)).
 
 ## Installing
 
-The skills use the `pipviz` MCP server, so `pipviz` must be on the path
-(see [its README](../tools/pipviz/README.md)).
+The skills use the [`pipviz`](../tools/pipviz/README.md) MCP server, which
+each setup below starts with `npx -y pipviz mcp`.
 
 - **Claude Code:** this folder is a plugin with the skills and the server.
   `/plugin marketplace add linearza/product-intents-protocol`, then
   `/plugin install product-intents@product-intents`.
-- **Any MCP client:** add the server (`pipviz mcp`). Each skill is also one
+- **Any MCP client:** add the server (`npx -y pipviz mcp`). Each skill is also one
   of its prompts, of the same name.
 - **Other agents that read skills:** copy or link `skills/` into the agent's
   skills folder, and add the server.

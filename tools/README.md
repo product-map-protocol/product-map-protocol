@@ -3,7 +3,7 @@
 | Path | Package | Does |
 |---|---|---|
 | [`core/`](core/) | `core` | Loads a product's files, builds the graph of subjects and links, and works out states, flags and lints |
-| [`pipviz/`](pipviz/) | `product-intents-visualizer` | The `pipviz` command: the visualizer, checks, diffs, queries and an MCP server, all over `core` |
+| [`pipviz/`](pipviz/) | `pipviz` | The `pipviz` command: the visualizer, checks, diffs, queries and an MCP server, all over `core` |
 
 Both are TypeScript. In this workspace, Node 24 and pnpm 11 run them with no
 build step:

@@ -91,7 +91,7 @@ writeFileSync(join(DOCS, "rfcs/index.md"), rfcIndex);
 
 const bundle = join(ROOT, "tools/pipviz/dist");
 if (!existsSync(join(bundle, "app/index.html"))) {
-  throw new Error(`No visualizer build in ${relative(process.cwd(), bundle)}. In tools/, run: pnpm --filter product-intents-visualizer build`);
+  throw new Error(`No visualizer build in ${relative(process.cwd(), bundle)}. In tools/, run: pnpm --filter pipviz build`);
 }
 rmSync(join(import.meta.dirname, "../public/demo"), { recursive: true, force: true });
 cpSync(join(bundle, "app"), join(import.meta.dirname, "../public/demo"), { recursive: true });

@@ -62,7 +62,7 @@ pipx run yamllint --strict .
 cd tools
 pnpm install
 pnpm format:check && pnpm typecheck && pnpm test
-pnpm --filter product-intents-visualizer build
+pnpm --filter pipviz build
 node pipviz/dist/pipviz.js check --product ../examples/timed-tickets
 ```
 
