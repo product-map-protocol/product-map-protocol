@@ -99,6 +99,12 @@
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
     },
+    "revision": {
+      "description": "A revision of a build's code: a commit hash, a tag or a release version. Compared as written, never ordered.",
+      "type": "string",
+      "pattern": "^\\S+$",
+      "maxLength": 200
+    },
     "duration": {
       "description": "A whole number and a unit, in plain words: `5 minutes`, `14 days`, `1 minute`.",
       "type": "string",

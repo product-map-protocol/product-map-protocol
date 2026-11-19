@@ -15,6 +15,10 @@ const build = z.string().describe("The build to read claims and observations fro
 const subject = z.string().describe("A subject or invariant ID, such as checkout/pay");
 const draftName = z.string().describe("The draft's name, as in drafts/<name>.draft.yaml");
 const asOf = z.string().optional().describe("RFC 3339 timestamp states are worked out for. Defaults to now");
+const revision = z
+  .string()
+  .optional()
+  .describe("A revision of the build, such as a commit hash. Only observations made at it count");
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 
@@ -63,13 +67,15 @@ export function createServer(): McpServer {
     {
       description:
         "One subject: its parent and children, intent, each build's claim, links in and out, and its state in every build.",
-      inputSchema: { folder, subject, build: build.optional(), "as-of": asOf },
+      inputSchema: { folder, subject, build: build.optional(), "as-of": asOf, revision },
       annotations: READ_ONLY,
     },
     async (args) => {
+      if (args.revision && !args.build) return failure("revision needs build: a revision belongs to one build.");
       const view = queries.describe(await open(args.folder), args.subject, {
         build: args.build,
         asOf: moment(args["as-of"]),
+        revision: args.revision,
       });
       return view ? reply(view) : failure(`No subject ${args.subject}.`);
     },
@@ -91,10 +97,10 @@ export function createServer(): McpServer {
     {
       description:
         "The state of every subject, examples row, invariant and link in one build: settled, unverified, improvement, stale-claim, bug, mismatch, wanted-not-built or unconstrained.",
-      inputSchema: { folder, build, "as-of": asOf },
+      inputSchema: { folder, build, "as-of": asOf, revision },
       annotations: READ_ONLY,
     },
-    async (args) => reply(queries.states(await open(args.folder), args.build, moment(args["as-of"]))),
+    async (args) => reply(queries.states(await open(args.folder), args.build, moment(args["as-of"]), args.revision)),
   );
 
   server.registerTool(
@@ -102,10 +108,10 @@ export function createServer(): McpServer {
     {
       description:
         "Findings a person should look at in one build: link mismatches and links seen that nobody recorded.",
-      inputSchema: { folder, build, "as-of": asOf },
+      inputSchema: { folder, build, "as-of": asOf, revision },
       annotations: READ_ONLY,
     },
-    async (args) => reply(queries.flags(await open(args.folder), args.build, moment(args["as-of"]))),
+    async (args) => reply(queries.flags(await open(args.folder), args.build, moment(args["as-of"]), args.revision)),
   );
 
   server.registerTool(

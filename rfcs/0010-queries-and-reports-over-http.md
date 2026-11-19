@@ -62,7 +62,8 @@ tell a read-only server from one that records reports.
 ### Queries
 
 Each query in RFC 0007 is `GET <base>/<query>`, with its inputs as URL query
-parameters under their own names (`subject`, `build`, `as-of`, `query`). The
+parameters under their own names (`subject`, `build`, `as-of`, `revision`,
+`query`). The
 answer is the query's answer, exactly as RFC 0007 shapes it, as
 `application/json`.
 

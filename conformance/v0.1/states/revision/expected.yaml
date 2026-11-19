@@ -1,0 +1,9 @@
+# The same reports read with no revision, then at each of two revisions.
+build: web
+as-of: 2026-11-18T12:00:00Z
+answers:
+  - states: {cart: settled, search: settled, wishlist: settled}
+  - revision: b72c4d1
+    states: {cart: settled, search: unverified, wishlist: unverified}
+  - revision: a1f3e09
+    states: {cart: settled, search: settled, wishlist: unverified}

@@ -20,6 +20,10 @@
     },
     "build": { "$ref": "spec.schema.json#/$defs/segment" },
     "spec-version": { "$ref": "spec.schema.json#/$defs/semver" },
+    "revision": {
+      "$ref": "spec.schema.json#/$defs/revision",
+      "description": "The revision of the build the run observed."
+    },
     "verifier": {
       "description": "Whatever produced the observations.",
       "type": "object",

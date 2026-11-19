@@ -17,6 +17,10 @@
       "$ref": "spec.schema.json#/$defs/semver",
       "description": "The spec version the claims were made against. `same-as-intent` resolves against it."
     },
+    "revision": {
+      "$ref": "spec.schema.json#/$defs/revision",
+      "description": "The revision of the build the claims were made against."
+    },
     "subjects": {
       "type": "array",
       "items": {

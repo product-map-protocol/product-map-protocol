@@ -137,6 +137,7 @@ subjects:
 |---|---|
 | `build` | The build's ID, unique within the product. Each build has one claims set |
 | `spec-version` | The spec version the claims were made against |
+| `revision` | Optional: the revision of the build the claims were made against |
 | `subjects`, `invariants` | Entries, below |
 
 Each entry has an `id` and exactly one of:
@@ -157,6 +158,11 @@ An entry's `id` may be new to the spec. That subject is unconstrained.
 
 A tool that finds a claims set behind the spec's major version should flag
 every `same-as-intent` in it for checking again.
+
+A **revision** names one version of a build's code: a commit hash, a tag or
+a release version, with no spaces. Revisions are compared exactly as written.
+The standard never orders them or asks whether one contains another. Quote a
+revision that YAML would read as a number.
 
 ## The report
 
@@ -191,6 +197,7 @@ skipped:
 
 | Key | Meaning |
 |---|---|
+| `revision` | Optional: the revision of the build the run observed |
 | `verifier` | What produced the observations. `agent` is required, and `model` and `configuration` are recorded when they apply |
 | `selection` | What the run covered, so a partial run is never mistaken for a full one |
 | `started`, `finished` | When the run started and finished |

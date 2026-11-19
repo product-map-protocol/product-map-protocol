@@ -17,8 +17,12 @@ Changes to the spec and schema. Format follows
   entries and report results, and `link-kinds` in spec files.
 - `references` on spec subjects and invariants (RFC 0009): where an intent
   is also written down or shown, such as a design or a ticket.
+- `revision` on claims sets and reports (RFC 0011): the revision of the
+  build they describe. `states`, `flags` and `describe` take a `revision` to
+  count only what was observed on it.
 - A conformance suite in `conformance/v0.1/`: schema fixtures and one small
-  product per finding, each with the findings it must raise.
+  product per finding, each with the findings it must raise, and products
+  whose states must be read the same way with and without a revision.
 
 ### Changed
 

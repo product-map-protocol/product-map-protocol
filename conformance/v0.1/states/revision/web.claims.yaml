@@ -1,0 +1,8 @@
+claims: "0.1"
+build: web
+spec-version: "1.0.0"
+revision: a1f3e09
+subjects:
+  - {id: cart, same-as-intent: true}
+  - {id: search, same-as-intent: true}
+  - {id: wishlist, same-as-intent: true}

@@ -47,16 +47,18 @@ export interface SubjectAnswer {
     "same-as-intent": boolean;
     claim?: Statement;
     source?: string;
+    revision?: string;
     "links-claimed": boolean;
   }[];
   "links-out": (LinkAnswer & { records: LinkRecord[] })[];
   "links-in": (LinkAnswer & { records: LinkRecord[] })[];
-  states: { build: Id; target: string; state: State }[];
+  states: { build: Id; target: string; state: State; revision?: string }[];
 }
 
 export interface Moment {
   build?: Id | undefined;
   asOf?: number | undefined;
+  revision?: string | undefined;
 }
 
 export function link({ from, kind, to, within }: Link): LinkAnswer {
@@ -86,9 +88,9 @@ export function search(snapshot: Snapshot, query: string): Match[] {
 export function describe(
   snapshot: Snapshot,
   subject: Id,
-  { build, asOf = Date.now() }: Moment = {},
+  { build, asOf = Date.now(), revision }: Moment = {},
 ): SubjectAnswer | undefined {
-  const found = view(snapshot, subject, asOf, build);
+  const found = view(snapshot, subject, asOf, build, revision);
   if (!found) return undefined;
   const recorded = (each: Link & { records: LinkRecord[] }) => ({ ...link(each), records: each.records });
   return {
@@ -106,6 +108,7 @@ export function describe(
       "same-as-intent": claim.sameAsIntent,
       ...(claim.statement && { claim: claim.statement }),
       ...(claim.source && { source: claim.source }),
+      ...(claim.revision && { revision: claim.revision }),
       "links-claimed": claim.linksClaimed,
     })),
     "links-out": found.linksOut.map(recorded),
@@ -119,16 +122,16 @@ export function downstream(snapshot: Snapshot, subject: Id, { build }: Moment = 
   return reach(graph, subject).map(({ link: found, depth, path }) => ({ ...link(found), depth, path: path.map(link) }));
 }
 
-export function states(snapshot: Snapshot, build: Id, asOf = Date.now()): StatesAnswer {
-  const result = work(snapshot, build, asOf);
+export function states(snapshot: Snapshot, build: Id, asOf = Date.now(), revision?: string): StatesAnswer {
+  const result = work(snapshot, build, asOf, revision);
   return {
     targets: Object.fromEntries(result.targets),
     links: result.links.map(({ link: found, state }) => ({ ...link(found), state })),
   };
 }
 
-export function flags(snapshot: Snapshot, build: Id, asOf = Date.now()): FindingAnswer[] {
-  return findFlags(snapshot, build, asOf).map(finding);
+export function flags(snapshot: Snapshot, build: Id, asOf = Date.now(), revision?: string): FindingAnswer[] {
+  return findFlags(snapshot, build, asOf, revision).map(finding);
 }
 
 export function compare(before: Snapshot, after: Snapshot, build?: Id): FindingAnswer[] {

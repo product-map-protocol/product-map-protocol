@@ -30,7 +30,9 @@ The commands:
 | `pmpviz conform -- <command>` | Runs the [conformance suite](../../conformance/v0.1/) against the MCP server `<command>` starts, whichever tool it is |
 
 Every command reads `./product` unless `--product <folder>` says otherwise.
-`--build` defaults to the product's only build, if it has one. JSON answers
+`--build` defaults to the product's only build, if it has one. `--as-of`
+works the states out for another moment, and `--revision` for one revision of
+the build, counting only what was observed on it. JSON answers
 follow [RFC 0007](../../rfcs/0007-queries.md).
 
 ## The visualizer

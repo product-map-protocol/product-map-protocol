@@ -92,6 +92,27 @@ export async function conform(client: Client): Promise<Check[]> {
     );
   }
 
+  for (const name of folders(join(SUITE, "states"))) {
+    const folder = join(SUITE, "states", name);
+    const expected = yaml(join(folder, "expected.yaml"));
+    const asOf = new Date(expected["as-of"]).toISOString();
+    for (const want of expected.answers as { revision?: string; states: Entry }[]) {
+      await check(
+        `states: ${name}${want.revision ? ` at ${want.revision}` : ""}`,
+        async () => {
+          const inputs = {
+            folder,
+            build: expected.build,
+            "as-of": asOf,
+            ...(want.revision && { revision: want.revision }),
+          };
+          return ((await ask("states", inputs)) as { targets: Entry }).targets;
+        },
+        () => want.states,
+      );
+    }
+  }
+
   for (const product of folders(EXAMPLES)) {
     const folder = join(EXAMPLES, product);
     const expected = yaml(join(folder, "expected.yaml"));

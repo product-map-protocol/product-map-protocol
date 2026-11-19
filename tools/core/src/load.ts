@@ -239,12 +239,14 @@ function toClaimsSet(path: string, data: Raw): ClaimsSet {
     build: data.build,
     file: path,
     specVersion: data["spec-version"],
+    ...(data.revision && { revision: String(data.revision) }),
     subjects: new Map((data.subjects ?? []).map((raw: Raw) => [raw.id, toClaim(path, raw)])),
     invariants: new Map((data.invariants ?? []).map((raw: Raw) => [raw.id, toClaim(path, raw)])),
   };
 }
 
 function toReport(path: string, data: Raw, findings: Finding[]): Report {
+  const revision: string | undefined = data.revision === undefined ? undefined : String(data.revision);
   const results: Observation[] = (data.results ?? []).map((raw: Raw) => {
     const links: ObservedLink[] = [];
     for (const link of raw.links ?? []) {
@@ -265,6 +267,7 @@ function toReport(path: string, data: Raw, findings: Finding[]): Report {
       target: raw.id,
       checked: raw.checked,
       at: timestampMs(raw.at),
+      ...(revision && { revision }),
       result: raw.result,
       ...(raw["evidence-kind"] && { evidenceKind: raw["evidence-kind"] }),
       links,
@@ -274,6 +277,7 @@ function toReport(path: string, data: Raw, findings: Finding[]): Report {
     build: data.build,
     file: path,
     specVersion: data["spec-version"],
+    ...(revision && { revision }),
     selection: data.selection,
     started: timestampMs(data.started),
     finished: timestampMs(data.finished),

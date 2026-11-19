@@ -110,6 +110,27 @@ the `observe` skill, and the [verification](/spec/verification/) page says
 what makes one trustworthy. Without reports, parts stay "not checked
 recently", which is honest.
 
+Give each report the revision it checked, such as the commit hash, and the
+map can say what was true on which code:
+
+```yaml
+observations: "0.1"
+build: web
+spec-version: "1.0.0"
+revision: 4f2a91c
+```
+
+If your CI verifies every revision it ships, ask for that revision's states.
+Only what was observed on that commit counts, so green means checked on the
+code in front of you:
+
+```sh
+npx pmpviz states --build web --revision "$(git rev-parse --short HEAD)"
+```
+
+Without `--revision`, states age with time alone, as the spec's
+`settled-within` says.
+
 ## Catch missed effects in CI
 
 ```sh

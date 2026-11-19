@@ -10,7 +10,9 @@ A tool that reads a product's definition conforms to version 0.1 when:
   levels;
 - for every product in [`examples/`](../../examples/), the `states` and
   `flags` it works out are exactly those listed in the product's
-  `expected.yaml`, as of the moment that file names; and
+  `expected.yaml`, as of the moment that file names;
+- for every case in the suite's `states/` folder, the `states` it works out
+  match each answer listed, with and without a `revision`; and
 - any [queries](queries.md) it answers, it answers in the shapes given.
 
 `expected.yaml` writes each link with its kind as the key, such as
@@ -18,7 +20,7 @@ A tool that reads a product's definition conforms to version 0.1 when:
 one-to-one to the link shape in [Queries](queries.md).
 
 The [conformance suite](../../conformance/v0.1/) holds the files for the
-first two checks, and `examples/` the third. `pmpviz conform` runs all of them
+schema, findings and `states/` checks, and `examples/` the rest. `pmpviz conform` runs all of them
 against any tool that answers [queries over MCP](queries.md#over-mcp). The
 reference implementation in [`tools/core`](../../tools/core/) runs the same
 files in its tests.

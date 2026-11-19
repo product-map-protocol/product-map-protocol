@@ -1,6 +1,7 @@
 observations: "0.1"
 build: legacy-web
 spec-version: "1.4.0"
+revision: 4f2a91c
 verifier:
   agent: example-observer 0.3
   model: example-model-2

@@ -42,13 +42,14 @@ depends on it.
 | **[0008 Confirming on a person's instruction](0008-confirming-on-instruction.md)** | When an agent may write an intent, and the reference skills for the life of a change | Changes described to an agent in conversation |
 | **[0009 References](0009-references.md)** | Links from an intent to where it's also written down or shown: designs, tickets, documentation | Designs shown beside intents |
 | **[0010 Queries and reports over HTTP](0010-queries-and-reports-over-http.md)** | A product's address, the queries over HTTPS, finding the parts behind a link, recording reports | Integrations built by other software |
+| **[0011 Revisions](0011-revisions.md)** | Which revision of a build a claims set or report describes, and states worked out at one revision | Knowing what was true on which code |
 
 0002 and 0003 can be drafted in parallel: 0003 only needs 0002's ID scheme.
 0004 builds on both. 0005 names what 0002 and 0003 describe. 0006 adds links
 across the tree. 0007 defines the questions tools ask of all of it. 0008 sets
 when an agent may write an intent for a person. 0009 points intents at the
 designs and documents behind them. 0010 lets other software reach all of it over
-the network.
+the network. 0011 ties claims and observations to the code they were about.
 
 ## Motivation
 

@@ -112,9 +112,9 @@ const READING: Partial<Record<State, string>> = {
   mismatch: "Not checked yet.",
 };
 
-export function flags(snapshot: Snapshot, buildId: Id, asOf: number): Finding[] {
+export function flags(snapshot: Snapshot, buildId: Id, asOf: number, revision?: string): Finding[] {
   const findings: Finding[] = [];
-  for (const { link, mismatched, state } of states(snapshot, buildId, asOf).links) {
+  for (const { link, mismatched, state } of states(snapshot, buildId, asOf, revision).links) {
     if (mismatched) {
       findings.push({
         code: "link-mismatch",

@@ -63,6 +63,7 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink,
           {claim?.sameAsIntent && <p className="quiet">Same as the intent.</p>}
           {claim?.statement && <StatementText statement={claim.statement} />}
           {claim?.source && <p className="quiet">From: {claim.source}</p>}
+          {claim?.revision && <p className="quiet">Made against revision {claim.revision}.</p>}
         </section>
       )}
 
@@ -76,6 +77,7 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink,
                 {entry.build}
                 {entry.target !== view.id && ` (${entry.target.slice(entry.target.indexOf("#") + 1)})`}:{" "}
                 {STATE_LABEL[entry.state]}
+                {entry.revision && <span className="quiet"> (last seen on {entry.revision})</span>}
               </span>
             </li>
           ))}

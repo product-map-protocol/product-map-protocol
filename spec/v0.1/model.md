@@ -104,7 +104,11 @@ file.
 
 Each rule reads the latest **recent** observation of the intent, the claim or
 both. Recent means no older than the spec's `settled-within`, counted back
-from the moment the state is worked out.
+from the moment the state is worked out. States can also be worked out for one
+[revision](files.md#the-claims-set) of the build: then an observation is
+recent only if its report names that revision, too. Teams that verify every
+revision they ship use this to see exactly what was checked on the code in
+front of them. Everyone else gets states that age with time alone.
 
 | State | When |
 |---|---|

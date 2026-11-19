@@ -9,6 +9,7 @@ YAML, so any implementation can use them, in any language.
 | [`schema/valid/`](schema/valid/) | Files the schemas accept, which together make one product | Raises no `schema` finding for them |
 | [`schema/invalid/`](schema/invalid/) | One file per schema rule, each breaking it. The first line says how | Raises a `schema` finding for each file, read on its own |
 | [`findings/`](findings/) | One small product per finding, with an `expected.yaml` listing what it raises | Raises exactly those findings, by code and level |
+| [`states/`](states/) | Small products whose `expected.yaml` lists the states for one build, read in more than one way, such as at a given `revision` | Works out exactly those states for each answer |
 
 The products in [`examples/`](../../examples/) complete the suite. Each one's
 `expected.yaml` lists the states and flags a conforming tool works out for

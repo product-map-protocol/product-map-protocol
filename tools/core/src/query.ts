@@ -8,6 +8,7 @@ export interface ClaimView {
   sameAsIntent: boolean;
   statement?: Statement;
   source?: string;
+  revision?: string;
   linksClaimed: boolean;
 }
 
@@ -24,7 +25,7 @@ export interface SubjectView {
   claims: ClaimView[];
   linksOut: GraphLink[];
   linksIn: GraphLink[];
-  states: { build: Id; target: string; state: State }[];
+  states: { build: Id; target: string; state: State; revision?: string }[];
 }
 
 export interface Match {
@@ -41,7 +42,13 @@ export function subjectIds(snapshot: Snapshot): Id[] {
   return [...ids].sort();
 }
 
-export function describe(snapshot: Snapshot, id: Id, asOf: number, build?: Id): SubjectView | undefined {
+export function describe(
+  snapshot: Snapshot,
+  id: Id,
+  asOf: number,
+  build?: Id,
+  revision?: string,
+): SubjectView | undefined {
   const { spec } = snapshot;
   const subject = spec?.subjects.get(id);
   const invariant = spec?.invariants.get(id);
@@ -55,6 +62,7 @@ export function describe(snapshot: Snapshot, id: Id, asOf: number, build?: Id): 
         sameAsIntent: claim.sameAsIntent,
         ...(claim.statement && { statement: claim.statement }),
         ...(claim.source && { source: claim.source }),
+        ...(each.claims?.revision && { revision: each.claims.revision }),
         linksClaimed: claim.links !== undefined,
       },
     ];
@@ -78,11 +86,15 @@ export function describe(snapshot: Snapshot, id: Id, asOf: number, build?: Id): 
     claims,
     linksOut: graph.filter((link) => link.from === id),
     linksIn: graph.filter((link) => link.to === id),
-    states: builds.flatMap(({ id: buildId }) =>
-      [...states(snapshot, buildId, asOf).targets]
+    states: builds.flatMap(({ id: buildId }) => {
+      const result = states(snapshot, buildId, asOf, buildId === build ? revision : undefined);
+      return [...result.targets]
         .filter(([target]) => target === id || target.startsWith(`${id}#`))
-        .map(([target, state]) => ({ build: buildId, target, state })),
-    ),
+        .map(([target, state]) => {
+          const seen = result.revisions.get(target);
+          return { build: buildId, target, state, ...(seen && { revision: seen }) };
+        });
+    }),
   };
 }
 

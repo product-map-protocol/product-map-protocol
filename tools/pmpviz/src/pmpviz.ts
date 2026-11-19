@@ -39,6 +39,7 @@ Options:
   --product <folder>   The folder holding product.spec.yaml. Defaults to ./product.
   --build <id>         The build to read claims and observations from. Defaults to the only one, if there's one.
   --as-of <time>       An RFC 3339 timestamp. Defaults to now.
+  --revision <rev>     For states, flags and describe: count only what was observed at this revision of the build.
   --port <number>      For view. Defaults to 4747.
   --code <folder>      For view: the product's code, to show what no claim describes yet.
   --json               For check: print findings as JSON.
@@ -55,6 +56,7 @@ function parse(argv: string[]) {
         product: { type: "string", default: "product" },
         build: { type: "string" },
         "as-of": { type: "string" },
+        revision: { type: "string" },
         port: { type: "string", default: "4747" },
         code: { type: "string" },
         json: { type: "boolean" },
@@ -109,6 +111,8 @@ export async function run(argv: string[], print: (text: string) => void): Promis
     if (!build) throw new UsageError(`${command} needs --build.`);
     return build;
   };
+  const revision = values.revision;
+  if (revision && !build) throw new UsageError("--revision needs --build: a revision belongs to one build.");
 
   switch (command) {
     case "view": {
@@ -149,13 +153,13 @@ export async function run(argv: string[], print: (text: string) => void): Promis
       return 0;
     }
     case "states":
-      json(queries.states(snapshot, needBuild(), asOf));
+      json(queries.states(snapshot, needBuild(), asOf, revision));
       return 0;
     case "flags":
-      json(queries.flags(snapshot, needBuild(), asOf));
+      json(queries.flags(snapshot, needBuild(), asOf, revision));
       return 0;
     case "describe": {
-      const view = queries.describe(snapshot, subject(rest), { build, asOf });
+      const view = queries.describe(snapshot, subject(rest), { build, asOf, revision });
       if (!view) throw new UsageError(`No subject ${rest[0]}.`);
       json(view);
       return 0;

@@ -78,6 +78,7 @@ export interface ClaimsSet {
   build: Id;
   file: string;
   specVersion: string;
+  revision?: string;
   subjects: Map<Id, Claim>;
   invariants: Map<Id, Claim>;
 }
@@ -90,6 +91,7 @@ export interface Observation {
   target: string;
   checked: Checked;
   at: number;
+  revision?: string;
   result: Result;
   evidenceKind?: string;
   links: ObservedLink[];
@@ -99,6 +101,7 @@ export interface Report {
   build: Id;
   file: string;
   specVersion: string;
+  revision?: string;
   selection: string;
   started: number;
   finished: number;

@@ -10,6 +10,7 @@ export interface LinkState {
 
 export interface States {
   targets: Map<string, State>;
+  revisions: Map<string, string>;
   links: LinkState[];
 }
 
@@ -17,21 +18,26 @@ const EITHER: Checked[] = ["intent", "claim", "both"];
 const INTENT: Checked[] = ["intent", "both"];
 const CLAIM: Checked[] = ["claim", "both"];
 
-export function states(snapshot: Snapshot, buildId: Id, asOf: number): States {
+export function states(snapshot: Snapshot, buildId: Id, asOf: number, revision?: string): States {
   const spec = snapshot.spec;
   const build = snapshot.builds.get(buildId) ?? { id: buildId, reports: [] };
   const since = asOf - (spec?.settledWithinMs ?? 0);
   const recent = build.reports
     .flatMap((report) => report.results)
     .filter((observation) => observation.at <= asOf && observation.at >= since)
+    .filter((observation) => revision === undefined || observation.revision === revision)
     .sort((a, b) => b.at - a.at);
 
-  const latest = (target: string, checked: Checked[]): Result | undefined =>
-    recent.find((observation) => observation.target === target && checked.includes(observation.checked))?.result;
+  const newest = (target: string, checked: Checked[]): Observation | undefined =>
+    recent.find((observation) => observation.target === target && checked.includes(observation.checked));
+  const latest = (target: string, checked: Checked[]): Result | undefined => newest(target, checked)?.result;
 
   const targets = new Map<string, State>();
+  const revisions = new Map<string, string>();
   const assess = (id: Id, intent: Statement | undefined, claim: Claim | undefined) => {
     for (const target of targetsOf(id, intent ?? claim?.statement)) {
+      const seen = newest(target, EITHER)?.revision;
+      if (seen) revisions.set(target, seen);
       if (!claim) targets.set(target, "wanted-not-built");
       else if (!intent) targets.set(target, "unconstrained");
       else if (claim.sameAsIntent || sameStatement(intent, claim.statement))
@@ -52,7 +58,7 @@ export function states(snapshot: Snapshot, buildId: Id, asOf: number): States {
     }
   }
 
-  return { targets, links: linkStates(snapshot, build, recent) };
+  return { targets, revisions, links: linkStates(snapshot, build, recent) };
 }
 
 function linkStates(snapshot: Snapshot, build: Build, recent: Observation[]): LinkState[] {

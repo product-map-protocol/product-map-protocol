@@ -1,0 +1,11 @@
+spec: "0.1"
+product: {id: shop, name: Shop}
+version: "1.0.0"
+settled-within: 14 days
+subjects:
+  - id: cart
+    intent: A visitor can keep items to buy later.
+  - id: search
+    intent: A visitor can find items by name.
+  - id: wishlist
+    intent: A signed-in visitor can save items for another visit.
