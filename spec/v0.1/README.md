@@ -1,4 +1,4 @@
-# Product Intents Protocol, version 0.1
+# Product Map Protocol, version 0.1
 
 A standard for describing how a product behaves. It keeps three records about
 the product apart: what it should do, what a build is believed to do, and what

@@ -1,15 +1,15 @@
 ---
 name: reconcile
-description: Read where a build of a product differs from its Product Intents spec, and turn each difference into the work it implies, such as an improvement to build, a claim to update or a bug to fix. Use after observing a build, or when asked what's wrong or what to work on next.
+description: Read where a build of a product differs from its Product Map Protocol spec, and turn each difference into the work it implies, such as an improvement to build, a claim to update or a bug to fix. Use after observing a build, or when asked what's wrong or what to work on next.
 ---
 
 # Reconcile
 
 When the intent and a build's claim differ, the latest observation tells
 you what kind of problem it is
-([spec/v0.1/model.md](https://github.com/linearza/product-intents-protocol/blob/main/spec/v0.1/model.md#reading-a-mismatch)).
+([spec/v0.1/model.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/model.md#reading-a-mismatch)).
 
-Tools are on the `pipviz mcp` server, or the `pipviz` command.
+Tools are on the `pmpviz mcp` server, or the `pmpviz` command.
 
 ## Steps
 

@@ -16,22 +16,22 @@ every build.
 
 ## Running it
 
-`pipviz conform` runs the whole suite against any implementation that
+`pmpviz conform` runs the whole suite against any implementation that
 answers [queries over MCP](../../spec/v0.1/queries.md#over-mcp). Give it the
 command that starts your server:
 
 ```sh
-npx pipviz conform -- your-server --stdio
+npx pmpviz conform -- your-server --stdio
 ```
 
 It calls `validate`, `states` and `flags`, naming each product by its folder
 in a `folder` property. It prints `ok` or `not ok` for each check, and exits 1
 if any fails. Lists are compared as sets, so answers can come in any order.
 
-To see it pass, run it against `pipviz` itself:
+To see it pass, run it against `pmpviz` itself:
 
 ```sh
-npx pipviz conform -- npx -y pipviz mcp
+npx pmpviz conform -- npx -y pmpviz mcp
 ```
 
 The site's [implementations page](../../site/src/content/docs/implementations.mdx)

@@ -1,14 +1,14 @@
 ---
 title: Implementations
-description: Tools that read Product Intents files, and how to add yours.
+description: Tools that read Product Map Protocol files, and how to add yours.
 ---
 
 A tool conforms to a version when it passes every check in that version's
-[conformance suite](https://github.com/linearza/product-intents-protocol/tree/main/conformance/v0.1).
+[conformance suite](https://github.com/linearza/product-map-protocol/tree/main/conformance/v0.1).
 
 | Tool | What it is | Language | Conforms to |
 |---|---|---|---|
-| [`pipviz`](/tools/pipviz/) | The visualizer, a command line and an MCP server, built on the reference library | TypeScript | 0.1 |
+| [`pmpviz`](/tools/pmpviz/) | The visualizer, a command line and an MCP server, built on the reference library | TypeScript | 0.1 |
 
 ## Adding yours
 
@@ -17,7 +17,7 @@ A tool conforms to a version when it passes every check in that version's
 2. Run the suite against your server until every check passes:
 
    ```sh
-   npx pipviz conform -- your-server --stdio
+   npx pmpviz conform -- your-server --stdio
    ```
 
 3. Open a pull request that adds a row to this page, with the output of the

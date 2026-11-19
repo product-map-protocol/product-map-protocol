@@ -1,5 +1,5 @@
 ---
-title: Product Intents Protocol
+title: Product Map Protocol
 description: An open format for describing how a product should behave, and for seeing what a change will affect.
 template: splash
 hero:
@@ -102,7 +102,7 @@ shows to people who can open the file.
 | | What it is |
 |---|---|
 | **The standard** | The file format, its rules, and the questions any tool can ask of a product. This is the part other tools build on. It's in the [specification](/spec/), and changes through [RFCs](/rfcs/). |
-| **The reference tools** | [`pipviz`](/tools/pipviz/): the visualizer above, a command line and an MCP server, all built on the standard. It's one implementation, and [others can be written](/implementations/). |
+| **The reference tools** | [`pmpviz`](/tools/pmpviz/): the visualizer above, a command line and an MCP server, all built on the standard. It's one implementation, and [others can be written](/implementations/). |
 | **Agent skills** | Instructions that help agents explain, change, build and check a product with those tools. They aren't part of the standard. See [with agents](/agents/). |
 
 ## Keeping it up to date
@@ -110,7 +110,7 @@ shows to people who can open the file.
 Parts are named after what the product does, not after files or functions,
 so refactoring doesn't break the description. If the code a claim points to
 is moved or deleted, a check fails. Before you merge a change,
-`pipviz diff` lists anything further along the flow that the change might
+`pmpviz diff` lists anything further along the flow that the change might
 affect but doesn't mention.
 
 [The ideas](/learn/) walks through all of this on a small example, then

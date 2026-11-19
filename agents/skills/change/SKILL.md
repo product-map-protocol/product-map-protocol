@@ -1,15 +1,15 @@
 ---
 name: change
-description: Turn a change a person describes ("scheduled posts should go out on time even when nobody visits") into a draft for a product's Product Intents definition, walk them through everything it affects, and write it into the spec when they explicitly say to. Use when someone asks for new or different product behaviour.
+description: Turn a change a person describes ("scheduled posts should go out on time even when nobody visits") into a draft for a product's Product Map Protocol definition, walk them through everything it affects, and write it into the spec when they explicitly say to. Use when someone asks for new or different product behaviour.
 ---
 
 # Change the product
 
 The person decides what the product should do. Your job is to write it down
 exactly, show them everything it touches, and write it into the spec only
-when they tell you to ([RFC 0008](https://github.com/linearza/product-intents-protocol/blob/main/rfcs/0008-confirming-on-instruction.md)).
+when they tell you to ([RFC 0008](https://github.com/linearza/product-map-protocol/blob/main/rfcs/0008-confirming-on-instruction.md)).
 
-Tools are on the `pipviz mcp` server: `search`, `describe`, `downstream`,
+Tools are on the `pmpviz mcp` server: `search`, `describe`, `downstream`,
 `review-draft`, `confirm-draft`.
 
 ## 1. Place it
@@ -28,7 +28,7 @@ detail goes in a child subject.
 
 Write `drafts/<name>.draft.yaml` in the product folder, where `<name>` is a
 kebab-case form of the title. The format is
-[`draft.schema.json`](https://github.com/linearza/product-intents-protocol/blob/main/tools/pipviz/schema/draft.schema.json):
+[`draft.schema.json`](https://github.com/linearza/product-map-protocol/blob/main/tools/pmpviz/schema/draft.schema.json):
 
 ```yaml
 title: Run scheduled work on time
@@ -80,7 +80,7 @@ Run `review-draft` again after every edit, until `ready` is true.
 In the person's words: what changes, what it sets off, what it leaves alone,
 and what's still open. Show the plan: each intent, link and removal that
 will be written, and the version the spec moves to. Offer to show it on the
-map: `pipviz view`, then open `?draft=<name>`.
+map: `pmpviz view`, then open `?draft=<name>`.
 
 ## 5. Write it, when told to
 

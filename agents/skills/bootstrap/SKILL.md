@@ -1,6 +1,6 @@
 ---
 name: bootstrap
-description: Map an existing app into a Product Intents definition, a product/ folder with a subject tree and one build's claims, so people and agents can see how the product works apart from its code. Use when a project has no product/ folder yet, or when parts of the app aren't described.
+description: Map an existing app into a Product Map Protocol definition, a product/ folder with a subject tree and one build's claims, so people and agents can see how the product works apart from its code. Use when a project has no product/ folder yet, or when parts of the app aren't described.
 ---
 
 # Bootstrap a product
@@ -8,7 +8,7 @@ description: Map an existing app into a Product Intents definition, a product/ f
 You can see what a build does; you can't tell what anyone wanted. So you
 write **claims** (what this build does), and leave **intents** (what it
 should do) to people. The process is
-[RFC 0004](https://github.com/linearza/product-intents-protocol/blob/main/rfcs/0004-bootstrapping.md).
+[RFC 0004](https://github.com/linearza/product-map-protocol/blob/main/rfcs/0004-bootstrapping.md).
 
 ## 1. Lay out the tree
 
@@ -49,7 +49,7 @@ the person can confirm it; where they differ, you've found a bug or a gap.
 ## 5. Leave the rest
 
 Many subjects stay claim-only. That's fine: they show as `unconstrained`
-until someone decides what they should do. `pipviz view` shows the result,
+until someone decides what they should do. `pmpviz view` shows the result,
 and **What's missing** shows what isn't described yet.
 
 ## Re-running

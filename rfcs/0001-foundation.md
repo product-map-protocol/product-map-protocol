@@ -7,7 +7,7 @@
 - **Revised:** 2026-11-11 — negative controls, evidence by reference, `unstable` on disagreement, candidate intents outside the spec
 - **Revised:** 2026-11-11 — split into RFCs 0001–0004; this RFC keeps the foundation only
 - **Amended by:** [RFC 0006](0006-links-and-effects.md) — links between subjects
-- **Working name:** Product Intents Protocol (PIP) — naming is still open, see [Naming](#naming)
+- **Name:** Product Map Protocol, see [Naming](#naming)
 
 ## Summary
 
@@ -337,14 +337,12 @@ observation report format is RFC 0003's.
 
 ## Naming
 
-Still open. The model sharpens the question: "intents" is now one of three
-records, so *Product Intents Protocol* names only part of the standard.
-Candidates: *Product Intents Protocol*, *Product Behaviour Protocol*, *Product
-Claims Protocol*.
-
-Recommendation: name the artifact, not one consumer of it. Until decided,
-"Product Intents Protocol" is the working name and appears in as few places as
-possible.
+The standard is the **Product Map Protocol**. The name says what a consumer
+gets: a map of the product, its parts and how they connect, with where each
+part stands, that any tool can query. "Intents" is one of three records, so
+the earlier working name, *Product Intents Protocol*, named only part of it.
+"Protocol" holds since RFC 0010 gave the standard a network interface. The
+reference tool is `pmpviz`.
 
 ## Repository structure
 
@@ -392,7 +390,7 @@ possible.
 │   └── skills/                # bootstrap, explain, change, build, observe, reconcile
 ├── tools/                     # TypeScript, run by Node with no build step
 │   ├── core/                  # Loading, the link graph, states, flags and lints
-│   └── pipviz/                # The pipviz command: visualizer, checks, diffs, queries, MCP
+│   └── pmpviz/                # The pmpviz command: visualizer, checks, diffs, queries, MCP
 └── site/                      # The website; presents spec/, rfcs/ and examples/
 ```
 

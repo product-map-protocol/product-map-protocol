@@ -1,7 +1,7 @@
 {
-  "name": "product-intents",
+  "name": "product-map",
   "description": "Skills and an MCP server for describing a product apart from its code: map an app, explain it, turn a requested change into the spec, build it and verify it.",
   "version": "0.1.0",
-  "author": { "name": "Product Intents Protocol" },
+  "author": { "name": "Product Map Protocol" },
   "license": "Apache-2.0"
 }

@@ -23,8 +23,8 @@ In **Claude Code**, install the plugin. It adds the skills and the MCP server
 together:
 
 ```sh
-/plugin marketplace add linearza/product-intents-protocol
-/plugin install product-intents@product-intents
+/plugin marketplace add linearza/product-map-protocol
+/plugin install product-map@product-map
 ```
 
 In **other agents**, add the MCP server. In Claude Desktop
@@ -34,7 +34,7 @@ clients:
 ```json
 {
   "mcpServers": {
-    "product-intents": { "command": "npx", "args": ["-y", "pipviz", "mcp"] }
+    "product-map": { "command": "npx", "args": ["-y", "pmpviz", "mcp"] }
   }
 }
 ```
@@ -42,16 +42,16 @@ clients:
 In Codex (`~/.codex/config.toml`):
 
 ```toml
-[mcp_servers.product-intents]
+[mcp_servers.product-map]
 command = "npx"
-args = ["-y", "pipviz", "mcp"]
+args = ["-y", "pmpviz", "mcp"]
 ```
 
-The server runs [`pipviz`](/tools/pipviz/) through `npx`, so there's nothing
+The server runs [`pmpviz`](/tools/pmpviz/) through `npx`, so there's nothing
 else to install; a version pinned in the project is used first. The server
 offers each skill as a prompt of the same name. Agents that read
 skill folders can also use
-[`agents/skills/`](https://github.com/linearza/product-intents-protocol/tree/main/agents/skills)
+[`agents/skills/`](https://github.com/linearza/product-map-protocol/tree/main/agents/skills)
 directly.
 
 ## Skills
@@ -69,7 +69,7 @@ from `confirm-draft`.
 <Tools />
 
 The answers follow the [queries in the spec](/spec/queries/). Drafts and the two
-draft tools belong to `pipviz`, not to the standard.
+draft tools belong to `pmpviz`, not to the standard.
 
 ## An example conversation
 

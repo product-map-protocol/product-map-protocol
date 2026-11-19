@@ -14,7 +14,7 @@ export function draftFile(folder: string, name: string | undefined): string {
   if (!name || !available.includes(name)) {
     throw new UsageError(
       available.length === 0
-        ? "This product has no drafts yet. Start one in pipviz view."
+        ? "This product has no drafts yet. Start one in pmpviz view."
         : `${name ? `No draft called ${name}. ` : "Name a draft. "}Drafts: ${available.join(", ")}.`,
     );
   }

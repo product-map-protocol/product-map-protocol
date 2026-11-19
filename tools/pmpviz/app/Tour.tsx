@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { placeCard, STOPS, visibleBox, type Box } from "./tour.ts";
 
-const SEEN = "pipviz.tour-seen";
+const SEEN = "pmpviz.tour-seen";
 
 export function tourSeen(): boolean {
   try {

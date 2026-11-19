@@ -14,7 +14,7 @@ async function connect(server: { connect: McpServer["connect"] }) {
   return client;
 }
 
-test("pipviz's own server passes every check in the suite", async () => {
+test("pmpviz's own server passes every check in the suite", async () => {
   const checks = await conform(await connect(createServer()));
   expect(checks.filter((check) => !check.ok)).toEqual([]);
   const names = checks.map((check) => check.name);

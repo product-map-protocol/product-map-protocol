@@ -33,7 +33,7 @@ subjects:
 Then check it:
 
 ```sh
-npx pipviz check
+npx pmpviz check
 ```
 
 `check` reads `./product` and reports schema errors and broken rules, such as
@@ -71,11 +71,11 @@ wanted but not built.
 ## See it
 
 ```sh
-npx pipviz view
+npx pmpviz view
 ```
 
 This opens the map at http://localhost:4747 and reloads as the files change.
-`pipviz describe checkout` and the other query commands print the same answers
+`pmpviz describe checkout` and the other query commands print the same answers
 as JSON.
 
 ## Link designs, tickets and docs
@@ -113,8 +113,8 @@ recently", which is honest.
 ## Catch missed effects in CI
 
 ```sh
-npx pipviz check
-npx pipviz diff origin/main
+npx pmpviz check
+npx pmpviz diff origin/main
 ```
 
 `diff` compares the product folder with the one on `origin/main`, and lists

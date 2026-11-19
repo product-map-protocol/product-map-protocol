@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Answer questions about how a product works, or what a part of it affects, from its Product Intents definition (a product/ folder with product.spec.yaml). Use when someone asks what happens when, where something lives, what a change would touch, or whether a part works as intended.
+description: Answer questions about how a product works, or what a part of it affects, from its Product Map Protocol definition (a product/ folder with product.spec.yaml). Use when someone asks what happens when, where something lives, what a change would touch, or whether a part works as intended.
 ---
 
 # Explain the product
@@ -9,9 +9,9 @@ A product's definition says how it should behave (intents), how each build
 is believed to behave (claims), and what was seen (observations), with links
 between the parts. Answer from it in product terms, never in code terms.
 
-The tools below are on the `pipviz mcp` server. Without MCP, the `pipviz`
-command has the same names (`pipviz search`, `pipviz describe`...), and
-`validate` is `pipviz check`.
+The tools below are on the `pmpviz mcp` server. Without MCP, the `pmpviz`
+command has the same names (`pmpviz search`, `pmpviz describe`...), and
+`validate` is `pmpviz check`.
 
 ## Steps
 
@@ -45,4 +45,4 @@ command has the same names (`pipviz search`, `pipviz describe`...), and
 - If the definition doesn't cover the question, say so. Don't fill the gap
   from the code without saying that's where it came from.
 
-The model behind all this: [spec/v0.1/model.md](https://github.com/linearza/product-intents-protocol/blob/main/spec/v0.1/model.md).
+The model behind all this: [spec/v0.1/model.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/model.md).

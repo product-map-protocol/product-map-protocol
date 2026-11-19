@@ -1,6 +1,6 @@
-# pipviz
+# pmpviz
 
-The `pipviz` command. It shows a product's definition to the people who own it,
+The `pmpviz` command. It shows a product's definition to the people who own it,
 checks it, and answers questions about it for agents. Everything goes through
 [`core`](../core/), so it applies the standard's rules exactly.
 
@@ -9,25 +9,25 @@ checks it, and answers questions about it for agents. Everything goes through
 From the project that keeps a `product/` folder:
 
 ```sh
-npx pipviz view
+npx pmpviz view
 ```
 
-To pin a version, add it to the project with `npm install --save-dev pipviz`.
+To pin a version, add it to the project with `npm install --save-dev pmpviz`.
 The commands:
 
 | Command | Does |
 |---|---|
-| `pipviz view` | Opens the visualizer at http://localhost:4747. The page reloads whenever a file in the product changes |
-| `pipviz check` | Schema errors and lints. Exits 1 on any error. `--json` prints them as JSON |
-| `pipviz diff [base]` | What a change to the product misses, against a git ref (default `origin/master`) |
-| `pipviz requirements <draft>` | A draft as a requirements document for people and agents to build from |
-| `pipviz states`, `pipviz flags` | Where a build stands, and what needs a look (JSON) |
-| `pipviz describe <subject>` | One subject's intent, claims, links and states (JSON) |
-| `pipviz search <words>` | Subjects whose ID or statements contain every word (JSON) |
-| `pipviz downstream <subject>` | Everything reachable from a subject, nearest first (JSON) |
-| `pipviz compare <folder>` | What changed between another copy of the product and this one (JSON) |
-| `pipviz mcp` | The same questions as MCP tools, on stdio, plus `review-draft` and `confirm-draft` (below). The [reference skills](../../agents/) are its prompts |
-| `pipviz conform -- <command>` | Runs the [conformance suite](../../conformance/v0.1/) against the MCP server `<command>` starts, whichever tool it is |
+| `pmpviz view` | Opens the visualizer at http://localhost:4747. The page reloads whenever a file in the product changes |
+| `pmpviz check` | Schema errors and lints. Exits 1 on any error. `--json` prints them as JSON |
+| `pmpviz diff [base]` | What a change to the product misses, against a git ref (default `origin/master`) |
+| `pmpviz requirements <draft>` | A draft as a requirements document for people and agents to build from |
+| `pmpviz states`, `pmpviz flags` | Where a build stands, and what needs a look (JSON) |
+| `pmpviz describe <subject>` | One subject's intent, claims, links and states (JSON) |
+| `pmpviz search <words>` | Subjects whose ID or statements contain every word (JSON) |
+| `pmpviz downstream <subject>` | Everything reachable from a subject, nearest first (JSON) |
+| `pmpviz compare <folder>` | What changed between another copy of the product and this one (JSON) |
+| `pmpviz mcp` | The same questions as MCP tools, on stdio, plus `review-draft` and `confirm-draft` (below). The [reference skills](../../agents/) are its prompts |
+| `pmpviz conform -- <command>` | Runs the [conformance suite](../../conformance/v0.1/) against the MCP server `<command>` starts, whichever tool it is |
 
 Every command reads `./product` unless `--product <folder>` says otherwise.
 `--build` defaults to the product's only build, if it has one. JSON answers
@@ -77,7 +77,7 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 
 ## Drafts
 
-With `pipviz view`, the visualizer can draft changes. A draft is a file in the
+With `pmpviz view`, the visualizer can draft changes. A draft is a file in the
 product's `drafts/` folder that adds steps, changes intents, and adds or
 removes links. It's not part of the standard and nothing else reads it. Its
 format is [`schema/draft.schema.json`](schema/draft.schema.json), so an agent
@@ -109,7 +109,7 @@ or an editor can write one directly.
   it, person or agent: what and why, each requirement with an ID, given and
   within, what it won't affect, what's still open, acceptance checks, and the
   exact definition in the spec format. **Copy** or **Download** it, or get it
-  with `pipviz requirements <draft>` or the MCP `requirements` tool.
+  with `pmpviz requirements <draft>` or the MCP `requirements` tool.
 - **Compare drafts** puts several drafts of the same idea side by side: what
   comes before and after the new steps, what reaches them, and how much they
   leave unaccounted for.
@@ -135,7 +135,7 @@ PRODUCT=../examples/timed-tickets pnpm visualise
 ```
 
 That runs the app from source with live reload. `pnpm --filter
-pipviz build` writes `dist/pipviz.js` (the command, with
+pmpviz build` writes `dist/pmpviz.js` (the command, with
 `core` bundled in) and `dist/app/` (the app it serves).
 `node scripts/oembed-providers.ts` refreshes the list of oEmbed providers
 from oembed.com.

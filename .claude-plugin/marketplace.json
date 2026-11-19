@@ -1,12 +1,12 @@
 {
-  "name": "product-intents",
-  "description": "The Product Intents Protocol's skills and MCP server.",
+  "name": "product-map",
+  "description": "The Product Map Protocol's skills and MCP server.",
   "owner": {
-    "name": "Product Intents Protocol"
+    "name": "Product Map Protocol"
   },
   "plugins": [
     {
-      "name": "product-intents",
+      "name": "product-map",
       "source": "./agents",
       "description": "Skills and an MCP server for describing a product apart from its code."
     }

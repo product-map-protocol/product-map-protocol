@@ -18,7 +18,7 @@ A tool that reads a product's definition conforms to version 0.1 when:
 one-to-one to the link shape in [Queries](queries.md).
 
 The [conformance suite](../../conformance/v0.1/) holds the files for the
-first two checks, and `examples/` the third. `pipviz conform` runs all of them
+first two checks, and `examples/` the third. `pmpviz conform` runs all of them
 against any tool that answers [queries over MCP](queries.md#over-mcp). The
 reference implementation in [`tools/core`](../../tools/core/) runs the same
 files in its tests.

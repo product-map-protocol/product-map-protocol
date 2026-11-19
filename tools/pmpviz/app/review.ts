@@ -23,11 +23,11 @@ export interface Review {
   blockers: string[];
 }
 
-const BASE = "https://product-intents.invalid/";
+const BASE = "https://product-map.invalid/";
 const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
 // The draft schema refers to the spec schema by relative path, so both need ids under one base.
 ajv.addSchema(spec, `${BASE}schema/v0.1/spec.schema.json`);
-const check = ajv.compile({ ...schema, $id: `${BASE}tools/pipviz/schema/draft.schema.json` });
+const check = ajv.compile({ ...schema, $id: `${BASE}tools/pmpviz/schema/draft.schema.json` });
 
 function describe(error: ErrorObject): string {
   const at = error.instancePath || "(root)";

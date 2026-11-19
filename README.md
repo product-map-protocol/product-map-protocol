@@ -1,4 +1,4 @@
-# Product Intents Protocol (working name)
+# Product Map Protocol
 
 A technology-agnostic, human-readable standard for describing product behaviour.
 
@@ -17,7 +17,7 @@ More and more code is written by agents, and to change a product safely they
 need to know what it's meant to do. This describes the product apart from the
 technology it's built with, so the description outlives rewrites, and people
 and agents work from the same copy. The [reference skills](agents/) and the
-`pipviz` MCP server let an agent explain a product, turn a change a person
+`pmpviz` MCP server let an agent explain a product, turn a change a person
 asks for into the spec, and verify the result.
 
 The repository holds three things:
@@ -25,7 +25,7 @@ The repository holds three things:
 - **The standard:** the file format, its rules and the queries tools answer
   (`spec/`, `schema/`, `conformance/`). It's what other tools implement.
 - **The reference tools:** one implementation of the standard. That's the
-  `core` library and `pipviz`, which is the visualizer, a command line and an
+  `core` library and `pmpviz`, which is the visualizer, a command line and an
   MCP server (`tools/`).
 - **The agent skills:** guidance that helps agents use those tools. They
   aren't part of the standard (`agents/`).
@@ -43,7 +43,7 @@ Status: version 0.1, a pre-release. Start with the
 | [`examples/`](examples/) | Example products: a fictional one that shows every rule, and WordPress |
 | [`conformance/`](conformance/) | The files a tool must read correctly to conform, and how to run them against yours |
 | [`agents/`](agents/) | Reference skills for agents (non-normative), as a plugin and as MCP prompts |
-| [`tools/`](tools/) | The reference library, and `pipviz`: the command line, MCP server and visualizer |
+| [`tools/`](tools/) | The reference library, and `pmpviz`: the command line, MCP server and visualizer |
 | [`site/`](site/) | The website, with the live visualizer; it presents `spec/`, `rfcs/` and `examples/` |
 | [`adr/`](adr/) | Decisions about the repository and tooling that don't need an RFC |
 

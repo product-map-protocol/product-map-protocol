@@ -1,5 +1,5 @@
 ---
-title: Introducing the Product Intents Protocol
+title: Introducing the Product Map Protocol
 description: An open format for describing what a product is meant to do, so people and agents can see what a change touches before it ships.
 ---
 
@@ -16,7 +16,7 @@ That gets worse as more code is written by agents. An agent can read the
 code, but the code only says what the product does, not what it's meant to
 do, and not what else depends on it.
 
-The Product Intents Protocol is an open format for writing that down, in a
+The Product Map Protocol is an open format for writing that down, in a
 form people and agents read the same way.
 
 ## The idea
@@ -71,7 +71,7 @@ Out of the draft comes a requirements document for whoever builds it, person
 or agent. It lists what to build, what must behave exactly as before, and an
 acceptance check for each, with no technology named. An excerpt:
 
-```md title="pipviz requirements run-scheduled-work-on-time"
+```md title="pmpviz requirements run-scheduled-work-on-time"
 ### R-site/server-timer: Site › Server timer (new)
 
 A timer on the server runs the site's scheduled work every minute,
@@ -88,7 +88,7 @@ whether or not anyone visits.
 - [ ] Posts › Pings behaves exactly as before.
 ```
 
-When the change ships, `pipviz diff` compares the new description with the
+When the change ships, `pmpviz diff` compares the new description with the
 old one and lists anything further along that the change missed.
 
 ## Agents
@@ -109,7 +109,7 @@ Otherwise the description slowly becomes whatever the code happens to do.
 The format is plain YAML with JSON Schemas. The questions tools ask of it,
 such as where a build stands or what a part affects, have fixed answer
 shapes, and work over MCP. A conformance suite checks that a tool reads
-products correctly, and `pipviz conform` runs it against any implementation.
+products correctly, and `pmpviz conform` runs it against any implementation.
 Changes go through public RFCs.
 
 That's so other tools can read the same files: an editor plugin, a test
@@ -126,7 +126,7 @@ parts from its code.
 
 What isn't done: reference products for checking verifiers, a published
 home for the schemas, and a settled way to keep candidate intents before a
-person confirms them. The visualizer and command line, `pipviz`, are the
+person confirms them. The visualizer and command line, `pmpviz`, are the
 reference tools, and the only ones so far.
 
 ## Try it
@@ -135,7 +135,7 @@ reference tools, and the only ones so far.
   examples.
 - [The ideas](/learn/) walks through the format in five minutes, with a path
   for product people and one for engineers.
-- `npx pipviz view` opens the map on your own product.
+- `npx pmpviz view` opens the map on your own product.
 - The [specification](/spec/) and the
-  [repository](https://github.com/linearza/product-intents-protocol) have
+  [repository](https://github.com/linearza/product-map-protocol) have
   the rest.

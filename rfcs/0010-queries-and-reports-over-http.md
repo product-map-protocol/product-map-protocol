@@ -165,12 +165,12 @@ MCP's HTTP transport, with the same tools as RFC 0007 describes for MCP and
 - **Subscriptions.** Should a client be able to follow new flags and reports
   as they happen, for example as server-sent events at `<base>/events`?
 - **Discovery.** Should a site be able to announce its product's address,
-  for example at `/.well-known/product-intents`?
+  for example at `/.well-known/product-map`?
 - **Comparing over HTTP.** Should `compare` take a spec version or a commit
   as `before`?
 - **Candidate intents.** Once RFC 0004 settles where they're kept, should a
   design tool be able to propose them through the protocol?
 - **Paging.** Large products may need paged answers for `states` and
   `search`.
-- **Conformance.** `pipviz conform` runs the suite over MCP. It should also
+- **Conformance.** `pmpviz conform` runs the suite over MCP. It should also
   run against a base URL.

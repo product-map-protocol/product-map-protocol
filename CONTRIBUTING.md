@@ -62,8 +62,8 @@ pipx run yamllint --strict .
 cd tools
 pnpm install
 pnpm format:check && pnpm typecheck && pnpm test
-pnpm --filter pipviz build
-node pipviz/dist/pipviz.js check --product ../examples/timed-tickets
+pnpm --filter pmpviz build
+node pmpviz/dist/pmpviz.js check --product ../examples/timed-tickets
 ```
 
 ## Code of Conduct

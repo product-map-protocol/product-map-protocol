@@ -5,7 +5,7 @@ export default defineConfig({
   image: { service: passthroughImageService() },
   integrations: [
     starlight({
-      title: "Product Intents Protocol",
+      title: "Product Map Protocol",
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg" },
       description: "An open format for describing how a product should behave, and for seeing what a change will affect.",
       customCss: ["./src/styles/theme.css"],
@@ -21,7 +21,7 @@ export default defineConfig({
         },
       ],
       social: [
-        { icon: "github", label: "GitHub", href: "https://github.com/linearza/product-intents-protocol" },
+        { icon: "github", label: "GitHub", href: "https://github.com/linearza/product-map-protocol" },
       ],
       sidebar: [
         {
@@ -54,7 +54,7 @@ export default defineConfig({
           label: "Tools",
           items: [
             { label: "Implementations", link: "/implementations/" },
-            { label: "pipviz", link: "/tools/pipviz/" },
+            { label: "pmpviz", link: "/tools/pmpviz/" },
           ],
         },
         { label: "RFCs", items: [{ autogenerate: { directory: "rfcs" } }] },

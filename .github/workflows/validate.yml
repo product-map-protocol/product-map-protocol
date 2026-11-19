@@ -34,12 +34,12 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter pipviz build
+      - run: pnpm --filter pmpviz build
       - run: |
           for product in ../examples/*/; do
-            node pipviz/dist/pipviz.js check --product "$product"
+            node pmpviz/dist/pmpviz.js check --product "$product"
           done
-      - run: node pipviz/dist/pipviz.js conform -- node pipviz/dist/pipviz.js mcp
+      - run: node pmpviz/dist/pmpviz.js conform -- node pmpviz/dist/pmpviz.js mcp
 
   site:
     runs-on: ubuntu-latest
@@ -53,7 +53,7 @@ jobs:
           node-version: "24"
       - run: pnpm install --frozen-lockfile
         working-directory: tools
-      - run: pnpm --filter pipviz build
+      - run: pnpm --filter pmpviz build
         working-directory: tools
       - run: pnpm install --frozen-lockfile
         working-directory: site

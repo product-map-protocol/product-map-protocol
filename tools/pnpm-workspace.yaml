@@ -1,5 +1,5 @@
 packages:
   - core
-  - pipviz
+  - pmpviz
 allowBuilds:
   esbuild: true

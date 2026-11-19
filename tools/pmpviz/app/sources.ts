@@ -42,7 +42,7 @@ export function exampleDrafts(name: string): DraftStore {
     list: async () => Object.fromEntries(drafts),
     save: async (draft, text) => void drafts.set(draft, text),
     remove: async (draft) => void drafts.delete(draft),
-    confirm: async () => "This is a demo: confirming writes to the product's files, which only pipviz view can do.",
+    confirm: async () => "This is a demo: confirming writes to the product's files, which only pmpviz view can do.",
   };
 }
 

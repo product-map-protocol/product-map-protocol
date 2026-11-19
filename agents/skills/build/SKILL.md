@@ -1,6 +1,6 @@
 ---
 name: build
-description: Change a product's code so a build matches its Product Intents spec, and keep that build's claims current. Use after a change was confirmed or drafted, or for any code change in a project with a product/ folder, before it ships.
+description: Change a product's code so a build matches its Product Map Protocol spec, and keep that build's claims current. Use after a change was confirmed or drafted, or for any code change in a project with a product/ folder, before it ships.
 ---
 
 # Build a change
@@ -9,7 +9,7 @@ The spec says how the product should behave; a build's claims say how this
 build is believed to behave. When you change the code, both sides must stay
 true, and the change must be seen working before it counts.
 
-Tools are on the `pipviz mcp` server, or the `pipviz` command.
+Tools are on the `pmpviz mcp` server, or the `pmpviz` command.
 
 ## From a draft or a confirmed change
 
@@ -34,7 +34,7 @@ Tools are on the `pipviz mcp` server, or the `pipviz` command.
 1. Find what the change touches: `search`, then `describe` the subjects
    whose claims cite the files you changed.
 2. Change the code, then update those claims as in step 4 above.
-3. `pipviz diff` (or `compare` with a copy of the product from before):
+3. `pmpviz diff` (or `compare` with a copy of the product from before):
    it flags effects further on that the changed subjects don't link to,
    and links that went away. Link each effect the code really has. Never
    remove a link to make a flag go away.
@@ -49,5 +49,5 @@ Tools are on the `pipviz mcp` server, or the `pipviz` command.
   selectors in the statement. Those go in `source`.
 - Never write or change an intent here.
 
-The files: [spec/v0.1/files.md](https://github.com/linearza/product-intents-protocol/blob/main/spec/v0.1/files.md).
-What a flag means: [spec/v0.1/findings.md](https://github.com/linearza/product-intents-protocol/blob/main/spec/v0.1/findings.md).
+The files: [spec/v0.1/files.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/files.md).
+What a flag means: [spec/v0.1/findings.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/findings.md).

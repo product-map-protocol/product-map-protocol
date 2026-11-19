@@ -16,7 +16,7 @@ relative `$ref`, so keep the three files together.
 ## No `$id` yet
 
 RFC 0005 fixes each schema's `$id` path (`/schema/v0.1/<name>.schema.json`)
-but not the host, which waits on the project's name. Until then the schemas
+but not the host, which waits on the project's domain. Until then the schemas
 carry no `$id`, and tools and editors load them by file path.
 
 ## Using them in an editor
