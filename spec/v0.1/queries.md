@@ -60,7 +60,7 @@ and `links`, a list of links each with a `state`.
 | `id`, `kind` | The ID, and `subject` or `invariant` |
 | `parent`, `children` | Its place in the tree |
 | `intent` | Its intent, in the long form |
-| `tags`, `side-effects`, `retired` | As in the spec |
+| `tags`, `side-effects`, `retired`, `references` | As in the spec. `references` is empty when there are none |
 | `claims` | One entry per build that claims it: `build`, `same-as-intent`, `claim`, `source`, and `links-claimed` (whether the build lists its links) |
 | `links-out`, `links-in` | Its links for the build asked about, each with `records`: `intended`, `claimed`, both, or none for a link only observed |
 | `states` | Entries of `build`, `target` and `state`, for every build |

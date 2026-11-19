@@ -91,6 +91,7 @@ export function applyDraft(snapshot: Snapshot, draft: Draft): Snapshot {
       sideEffects: [],
       needsIsolation: false,
       retired: false,
+      references: [],
       links: [],
     };
     const statement = statementOf(step);

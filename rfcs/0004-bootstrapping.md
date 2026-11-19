@@ -44,7 +44,9 @@ behaviour; they cannot tell what anyone wanted. So bootstrapping produces
    a claim to become an intent without a real confirmation.
 4. **Provenance is kept separate.** Claims and candidate intents may carry
    where they came from (build, revision, document, ticket) in their own
-   field, never in the statement text.
+   field, never in the statement text. Once a candidate is confirmed, its
+   source can stay with the intent as a reference
+   ([RFC 0009](0009-references.md)).
 5. **Canonical form.** A canonical ordering, formatting and ID derivation, so
    two bootstrap runs over the same build produce near-identical trees.
 6. **Merge, don't overwrite.** Re-running keeps subject IDs and confirmed

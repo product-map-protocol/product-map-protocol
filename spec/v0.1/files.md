@@ -91,9 +91,14 @@ Rewording is a patch.
 | `side-effects` | Effects outside the product that checking it causes, in plain words |
 | `needs-isolation` | `true` if it can only be checked on a quiet system |
 | `retired` | `true`, or `replaced-by` naming its successor |
+| `references` | Absolute URLs of where the intent is also written down or shown, such as a design, a ticket or a page of documentation. Most useful first, none twice |
 | `links` | Intended links leaving the subject. Each item has exactly one kind key, whose value is the target ID, and may have `within` |
 
 Within one subject, a link identity may appear only once.
+
+A reference never changes what the intent says. Where they differ, the intent
+holds. No query reads what a reference points to, so references play no part
+in states or flags.
 
 ### Invariants
 
@@ -102,7 +107,7 @@ Within one subject, a link identity may appear only once.
 | `id` | One ID segment. Invariant IDs and top-level subject IDs share one namespace |
 | `applies-to` | Subtrees: subject IDs, each optionally ending in `/**` |
 | `intent` | A statement without an examples table |
-| `tags`, `retired` | As for subjects |
+| `tags`, `retired`, `references` | As for subjects |
 
 ### Examples tables
 

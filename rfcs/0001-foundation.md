@@ -40,11 +40,13 @@ depends on it.
 | **[0006 Links and effects](0006-links-and-effects.md)** | Typed links between subjects, effects, downstream, flags for unaccounted effects | Links in the schemas, the library and the visualiser |
 | **[0007 Queries](0007-queries.md)** | The questions any tool can ask of a definition, the shape of each answer, and how they're offered over MCP | Interchangeable tools and agents |
 | **[0008 Confirming on a person's instruction](0008-confirming-on-instruction.md)** | When an agent may write an intent, and the reference skills for the life of a change | Changes described to an agent in conversation |
+| **[0009 References](0009-references.md)** | Links from an intent to where it's also written down or shown: designs, tickets, documentation | Designs shown beside intents |
 
 0002 and 0003 can be drafted in parallel: 0003 only needs 0002's ID scheme.
 0004 builds on both. 0005 names what 0002 and 0003 describe. 0006 adds links
 across the tree. 0007 defines the questions tools ask of all of it. 0008 sets
-when an agent may write an intent for a person.
+when an agent may write an intent for a person. 0009 points intents at the
+designs and documents behind them.
 
 ## Motivation
 

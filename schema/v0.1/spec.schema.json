@@ -170,6 +170,13 @@
         }
       ]
     },
+    "references": {
+      "description": "Where the intent is also written down or shown: designs, tickets, documentation. Absolute URLs. They never change what the intent says.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9+.-]*:\\S+$" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "subject": {
       "type": "object",
       "required": ["id"],
@@ -195,6 +202,7 @@
           "type": "boolean"
         },
         "retired": { "$ref": "#/$defs/retired" },
+        "references": { "$ref": "#/$defs/references" },
         "links": {
           "$ref": "#/$defs/links",
           "description": "Links leaving this subject. Intended, since they're in the spec."
@@ -222,7 +230,8 @@
         },
         "intent": { "$ref": "#/$defs/invariant-statement" },
         "tags": { "$ref": "#/$defs/tag-list" },
-        "retired": { "$ref": "#/$defs/retired" }
+        "retired": { "$ref": "#/$defs/retired" },
+        "references": { "$ref": "#/$defs/references" }
       },
       "patternProperties": { "^x-": true },
       "additionalProperties": false,

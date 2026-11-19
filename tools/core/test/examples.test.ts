@@ -46,7 +46,7 @@ describe.each(products.map((entry) => entry.name))("%s conforms to its expected.
 test("answers use the standard's kebab-case keys", async () => {
   const snapshot = await load(directorySource(`${EXAMPLES}timed-tickets/`));
   const view = queries.describe(snapshot, "bookings/cancel", { build: "legacy-web" })!;
-  expect(Object.keys(view)).toEqual(expect.arrayContaining(["side-effects", "links-out", "links-in"]));
+  expect(Object.keys(view)).toEqual(expect.arrayContaining(["side-effects", "references", "links-out", "links-in"]));
   expect(view.claims[0]).toMatchObject({ build: "legacy-web", "same-as-intent": true, "links-claimed": true });
   expect(JSON.stringify(view)).not.toMatch(/"[a-z]+[A-Z]/);
 });

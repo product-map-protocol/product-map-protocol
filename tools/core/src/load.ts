@@ -171,6 +171,7 @@ function mergeInto(spec: Spec, path: string, data: Raw, findings: Finding[]): vo
       needsIsolation: raw["needs-isolation"] ?? false,
       retired: raw.retired !== undefined,
       ...(raw.retired?.["replaced-by"] && { replacedBy: raw.retired["replaced-by"] }),
+      references: raw.references ?? [],
       links: (raw.links ?? []).map((link: Raw) => toLink(raw.id, link)),
     };
     if (spec.invariants.has(subject.id))
@@ -190,6 +191,7 @@ function mergeInto(spec: Spec, path: string, data: Raw, findings: Finding[]): vo
       ...(raw.intent !== undefined && { intent: toStatement(raw.intent) }),
       tags: raw.tags ?? [],
       retired: raw.retired !== undefined,
+      references: raw.references ?? [],
     };
     if (spec.subjects.has(invariant.id))
       findings.push({

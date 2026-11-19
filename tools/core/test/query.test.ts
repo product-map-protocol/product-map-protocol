@@ -25,6 +25,14 @@ test("describe finds claims-only subjects and rows", () => {
   expect(describeSubject(snapshot, "nowhere", asOf)).toBeUndefined();
 });
 
+test("describe lists a subject's references, and an empty list when there are none", async () => {
+  const wordpress = await load(directorySource(new URL("../../../examples/wordpress/", import.meta.url).pathname));
+  expect(describeSubject(wordpress, "posts/schedule", asOf)?.references).toEqual([
+    "https://wordpress.org/documentation/article/post-status/",
+  ]);
+  expect(describeSubject(snapshot, "bookings/cancel", asOf)?.references).toEqual([]);
+});
+
 test("search matches every word across IDs and statements, IDs first", () => {
   expect(search(snapshot, "email").map((match) => match.id)).toEqual([
     "notifications/booking-email",

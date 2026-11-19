@@ -20,6 +20,7 @@ export interface SubjectView {
   tags: Id[];
   sideEffects: string[];
   retired: boolean;
+  references: string[];
   claims: ClaimView[];
   linksOut: GraphLink[];
   linksIn: GraphLink[];
@@ -73,6 +74,7 @@ export function describe(snapshot: Snapshot, id: Id, asOf: number, build?: Id): 
     tags: subject?.tags ?? invariant?.tags ?? [],
     sideEffects: subject?.sideEffects ?? [],
     retired: subject?.retired ?? invariant?.retired ?? false,
+    references: subject?.references ?? invariant?.references ?? [],
     claims,
     linksOut: graph.filter((link) => link.from === id),
     linksIn: graph.filter((link) => link.to === id),

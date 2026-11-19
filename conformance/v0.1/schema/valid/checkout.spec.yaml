@@ -2,6 +2,9 @@ spec: "0.1"
 subjects:
   - id: checkout
     intent: A visitor can buy tickets for a chosen slot.
+    references:
+      - https://www.figma.com/design/abc123/Checkout?node-id=12-345
+      - https://tickets.example.test/TT-88
   - id: checkout/pay
     intent: The visitor pays the total for the chosen tickets.
     links:

@@ -22,6 +22,8 @@ subjects:
       - leads-to: posts/publish
   - id: posts/schedule
     intent: A post given a future date is published at that date and time.
+    references:
+      - https://wordpress.org/documentation/article/post-status/
     links:
       - triggers: site/scheduled-work
   - id: posts/publish

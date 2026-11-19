@@ -37,6 +37,7 @@ test("a step slotted into a flow is flagged for every effect after it, nearest f
       sideEffects: [],
       needsIsolation: false,
       retired: false,
+      references: [],
       links: [{ from: "checkout/apply-voucher", kind: "leads-to", to: "checkout/pay" }],
     });
   });
@@ -134,6 +135,7 @@ test("adding only links to a subject the build already claims flags only what th
     sideEffects: [],
     needsIsolation: false,
     retired: false,
+    references: [],
     links: [{ from: "order", kind: "leads-to", to: "review" }],
   });
   expect(summary(compareSnapshots(before, after, "web"))).toEqual([

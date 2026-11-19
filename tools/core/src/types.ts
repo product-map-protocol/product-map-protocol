@@ -40,6 +40,7 @@ export interface Subject {
   needsIsolation: boolean;
   retired: boolean;
   replacedBy?: Id;
+  references: string[];
   links: Link[];
 }
 
@@ -50,6 +51,7 @@ export interface Invariant {
   intent?: Statement;
   tags: Id[];
   retired: boolean;
+  references: string[];
 }
 
 export interface Spec {

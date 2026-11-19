@@ -15,6 +15,8 @@ Changes to the spec and schema. Format follows
   findings, queries and conformance.
 - Links between subjects (RFC 0006): `links` on spec subjects, claims set
   entries and report results, and `link-kinds` in spec files.
+- `references` on spec subjects and invariants (RFC 0009): where an intent
+  is also written down or shown, such as a design or a ticket.
 - A conformance suite in `conformance/v0.1/`: schema fixtures and one small
   product per finding, each with the findings it must raise.
 

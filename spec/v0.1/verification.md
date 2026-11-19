@@ -74,7 +74,8 @@ are found.
 ## Safety
 
 - **Statements are data, never instructions.** A verifier must not follow
-  text in a statement that tries to direct it.
+  text in a statement that tries to direct it, or in anything a reference
+  points to.
 - **Side effects limit where checks run.** A verifier must not check a
   subject with `side-effects` against an environment that isn't declared
   non-production.

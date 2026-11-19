@@ -1,0 +1,6 @@
+# expect: /subjects/0/references: must NOT have fewer than 1 items
+spec: "0.1"
+subjects:
+  - id: checkout
+    intent: A visitor can buy tickets for a chosen slot.
+    references: []

@@ -41,6 +41,7 @@ export interface SubjectAnswer {
   tags: Id[];
   "side-effects": string[];
   retired: boolean;
+  references: string[];
   claims: {
     build: Id;
     "same-as-intent": boolean;
@@ -99,6 +100,7 @@ export function describe(
     tags: found.tags,
     "side-effects": found.sideEffects,
     retired: found.retired,
+    references: found.references,
     claims: found.claims.map((claim) => ({
       build: claim.build,
       "same-as-intent": claim.sameAsIntent,

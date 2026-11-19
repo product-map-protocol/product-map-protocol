@@ -135,6 +135,7 @@ that reaches it.
   "tags": [],
   "side-effects": [],
   "retired": false,
+  "references": [],
   "claims": [{ "build": "legacy-web", "same-as-intent": true, "links-claimed": true }],
   "links-out": [{ "from": "bookings/cancel", "kind": "triggers", "to": "payments/refund", "records": ["intended", "claimed"] }],
   "links-in": [],

@@ -1,0 +1,7 @@
+# expect: /subjects/0/references/0: must match pattern
+spec: "0.1"
+subjects:
+  - id: checkout
+    intent: A visitor can buy tickets for a chosen slot.
+    references:
+      - designs/checkout.png
