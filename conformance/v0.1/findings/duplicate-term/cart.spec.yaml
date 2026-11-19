@@ -1,0 +1,6 @@
+spec: "0.1"
+terms:
+  cart: Items kept for later.
+subjects:
+  - id: cart
+    intent: A visitor can keep items.

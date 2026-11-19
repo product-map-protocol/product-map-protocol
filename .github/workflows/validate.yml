@@ -39,6 +39,7 @@ jobs:
           for product in ../examples/*/; do
             node pipviz/dist/pipviz.js check --product "$product"
           done
+      - run: node pipviz/dist/pipviz.js conform -- node pipviz/dist/pipviz.js mcp
 
   site:
     runs-on: ubuntu-latest

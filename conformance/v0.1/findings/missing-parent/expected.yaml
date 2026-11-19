@@ -1,0 +1,3 @@
+findings:
+  - code: missing-parent
+    level: error

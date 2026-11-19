@@ -17,8 +17,11 @@ A tool that reads a product's definition conforms to version 0.1 when:
 `changes: loyalty/points`, because that reads more naturally in YAML. It maps
 one-to-one to the link shape in [Queries](queries.md).
 
-The reference implementation in [`tools/core`](../../tools/core/) runs this
-check in its tests.
+The [conformance suite](../../conformance/v0.1/) holds the files for the
+first two checks, and `examples/` the third. `pipviz conform` runs all of them
+against any tool that answers [queries over MCP](queries.md#over-mcp). The
+reference implementation in [`tools/core`](../../tools/core/) runs the same
+files in its tests.
 
 ## Verifiers
 

@@ -1,0 +1,3 @@
+findings:
+  - code: invalid-yaml
+    level: error

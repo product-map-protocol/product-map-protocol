@@ -71,6 +71,7 @@ test("missing arguments print usage", async () => {
 test("--help prints usage, and an unknown option is a usage error", async () => {
   expect(await pipviz("--help")).toEqual({ code: 0, out: USAGE });
   await expect(pipviz("check", "--nope")).rejects.toThrow(UsageError);
+  await expect(pipviz("conform")).rejects.toThrow(UsageError);
 });
 
 test("requirements prints a draft as a requirements document, and names the drafts when one is missing", async () => {

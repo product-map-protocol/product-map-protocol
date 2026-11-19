@@ -1,0 +1,3 @@
+findings:
+  - code: same-as-intent-without-intent
+    level: error

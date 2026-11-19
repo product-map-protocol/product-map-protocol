@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { expect, test } from "vitest";
 import { load, memorySource } from "../src/index.ts";
 
-const dir = new URL("schema/", import.meta.url).pathname;
+const dir = new URL("../../../conformance/v0.1/schema/", import.meta.url).pathname;
 
 async function findings(folder: string, name: string) {
   const text = await readFile(`${dir}${folder}/${name}`, "utf8");

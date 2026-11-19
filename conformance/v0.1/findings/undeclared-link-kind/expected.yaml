@@ -1,0 +1,3 @@
+findings:
+  - code: undeclared-link-kind
+    level: error

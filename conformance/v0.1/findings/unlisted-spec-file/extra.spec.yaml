@@ -1,0 +1,4 @@
+spec: "0.1"
+subjects:
+  - id: wishlist
+    intent: A visitor can save items.

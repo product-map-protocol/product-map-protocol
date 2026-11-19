@@ -1,0 +1,3 @@
+findings:
+  - code: duplicate-id
+    level: error

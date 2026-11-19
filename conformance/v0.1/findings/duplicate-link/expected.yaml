@@ -1,0 +1,3 @@
+findings:
+  - code: duplicate-link
+    level: error

@@ -1,0 +1,3 @@
+findings:
+  - code: duplicate-claims-set
+    level: error

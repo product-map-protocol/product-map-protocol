@@ -1,0 +1,3 @@
+findings:
+  - code: undeclared-tag
+    level: error

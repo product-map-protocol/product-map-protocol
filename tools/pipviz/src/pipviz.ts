@@ -4,10 +4,13 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { load, queries, type FindingAnswer, type Snapshot } from "core";
 import { directorySource } from "core/node";
 import { requirements } from "../app/requirements.ts";
+import { conform } from "./conform.ts";
 import { readDraft, UsageError } from "./draft-file.ts";
 import { createServer as createMcpServer } from "./mcp.ts";
 import { serve } from "./serve.ts";
@@ -28,6 +31,9 @@ Asking about a product (JSON answers, RFC 0007):
   downstream <subject>      Everything reachable from a subject, nearest first.
   compare <before folder>   What changed between another copy of the product and this one.
   mcp                       Answer the same questions over MCP, on stdio.
+
+Checking another implementation:
+  conform -- <command...>   Run the conformance suite against the MCP server <command> starts.
 
 Options:
   --product <folder>   The folder holding product.spec.yaml. Defaults to ./product.
@@ -74,6 +80,23 @@ export async function run(argv: string[], print: (text: string) => void): Promis
   if (command === "mcp") {
     await createMcpServer().connect(new StdioServerTransport());
     return -1;
+  }
+  if (command === "conform") {
+    const [server, ...args] = rest;
+    if (!server)
+      throw new UsageError("Name the command that starts the server, for example: pipviz conform -- npx -y pipviz mcp");
+    const client = new Client({ name: "pipviz-conform", version: "0.1.0" });
+    await client.connect(new StdioClientTransport({ command: server, args, stderr: "inherit" }));
+    const checks = await conform(client);
+    await client.close();
+    for (const { name, ok, detail } of checks) {
+      print(
+        `${ok ? "ok" : "not ok"} ${name}${detail ? `\n  got ${detail.length > 400 ? `${detail.slice(0, 400)}…` : detail}` : ""}`,
+      );
+    }
+    const failed = checks.filter((check) => !check.ok).length;
+    print(failed ? `${failed} of ${checks.length} checks failed.` : `All ${checks.length} checks passed.`);
+    return failed ? 1 : 0;
   }
 
   const folder = resolve(values.product);

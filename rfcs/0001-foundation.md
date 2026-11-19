@@ -371,6 +371,8 @@ possible.
 ├── schema/
 │   └── v0.1/                  # JSON Schemas: spec, claims set, observation report
 ├── examples/                  # A generic product: tree, intents, claims for two builds, reports
+├── conformance/
+│   └── v0.1/                  # Schema fixtures and findings cases a conforming tool must read correctly
 ├── rfcs/
 │   ├── 0000-template.md
 │   ├── 0001-foundation.md     # This document

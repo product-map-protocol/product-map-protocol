@@ -1,0 +1,3 @@
+findings:
+  - code: unlisted-spec-file
+    level: warning

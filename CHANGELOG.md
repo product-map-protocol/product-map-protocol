@@ -15,6 +15,8 @@ Changes to the spec and schema. Format follows
   findings, queries and conformance.
 - Links between subjects (RFC 0006): `links` on spec subjects, claims set
   entries and report results, and `link-kinds` in spec files.
+- A conformance suite in `conformance/v0.1/`: schema fixtures and one small
+  product per finding, each with the findings it must raise.
 
 ### Changed
 

@@ -35,7 +35,13 @@ export default defineConfig({
         },
         { label: "Specification", items: [{ autogenerate: { directory: "spec" } }] },
         { label: "Examples", items: [{ label: "Timed Tickets and WordPress", link: "/examples/" }] },
-        { label: "Tools", items: [{ label: "pipviz", link: "/tools/pipviz/" }] },
+        {
+          label: "Tools",
+          items: [
+            { label: "Implementations", link: "/implementations/" },
+            { label: "pipviz", link: "/tools/pipviz/" },
+          ],
+        },
         { label: "RFCs", items: [{ autogenerate: { directory: "rfcs" } }] },
       ],
     }),

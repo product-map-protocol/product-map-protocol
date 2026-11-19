@@ -1,0 +1,4 @@
+spec: "0.1"
+product: {id: other, name: Other}
+version: "1.0.0"
+settled-within: 14 days

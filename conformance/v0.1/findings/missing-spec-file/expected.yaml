@@ -1,0 +1,3 @@
+findings:
+  - code: missing-spec-file
+    level: error

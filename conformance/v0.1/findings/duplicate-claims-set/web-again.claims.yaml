@@ -1,0 +1,6 @@
+claims: "0.1"
+build: web
+spec-version: "1.0.0"
+subjects:
+  - id: cart
+    same-as-intent: true

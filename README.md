@@ -31,6 +31,7 @@ Status: version 0.1, a pre-release. Start with the
 | [`spec/`](spec/) | Normative spec text, one folder per version |
 | [`schema/`](schema/) | JSON Schemas for spec files, claims sets and reports, versioned with `spec/` |
 | [`examples/`](examples/) | Example products: a fictional one that shows every rule, and WordPress |
+| [`conformance/`](conformance/) | The files a tool must read correctly to conform, and how to run them against yours |
 | [`agents/`](agents/) | Reference skills for agents (non-normative), as a plugin and as MCP prompts |
 | [`tools/`](tools/) | The reference library, and `pipviz`: the command line, MCP server and visualizer |
 | [`site/`](site/) | The website, with the live visualizer; it presents `spec/`, `rfcs/` and `examples/` |

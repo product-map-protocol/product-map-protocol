@@ -4,6 +4,7 @@ ignore: |
   node_modules/
   .venv/
   pnpm-lock.yaml
+  conformance/v0.1/findings/invalid-yaml/
 
 rules:
   document-start: disable

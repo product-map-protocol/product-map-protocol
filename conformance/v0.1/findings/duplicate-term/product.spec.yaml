@@ -1,0 +1,7 @@
+spec: "0.1"
+product: {id: shop, name: Shop}
+version: "1.0.0"
+settled-within: 14 days
+files: [cart.spec.yaml]
+terms:
+  cart: Items a visitor keeps to buy later.

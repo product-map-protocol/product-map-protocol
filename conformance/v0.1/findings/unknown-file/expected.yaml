@@ -1,0 +1,3 @@
+findings:
+  - code: unknown-file
+    level: error

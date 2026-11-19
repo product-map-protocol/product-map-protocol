@@ -1,0 +1,3 @@
+findings:
+  - code: dangling-link
+    level: error
