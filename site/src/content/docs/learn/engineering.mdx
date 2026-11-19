@@ -1,0 +1,106 @@
+---
+title: For engineers
+description: Describe your own product in a few files, see it on the map, and check changes in CI.
+---
+
+This path adds a description of your product to its repository. It needs
+Node 20 or later. If the words intent, claim and link are new, read
+[the ideas](/learn/) first.
+
+## Start a product folder
+
+Make a `product/` folder at the root of the repository, and in it a
+`product.spec.yaml`:
+
+```yaml
+spec: "0.1"
+product:
+  id: shop
+  name: Shop
+version: "1.0.0"
+settled-within: 14 days
+subjects:
+  - id: cart
+    intent: A visitor can keep items to buy later.
+  - id: checkout
+    intent: A visitor pays for the items in their cart.
+    links:
+      - leads-to: checkout/confirmation
+  - id: checkout/confirmation
+    intent: After paying, the visitor sees their order number.
+```
+
+Then check it:
+
+```sh
+npx pipviz check
+```
+
+`check` reads `./product` and reports schema errors and broken rules, such as
+a link to a part that doesn't exist. `settled-within` says how recent a check
+has to be for a part to count as settled. The [files](/spec/files/) page has
+every field.
+
+For a larger product, split the spec into one file per area and list them
+under `files` in the root. Start with the parts people argue about, not with
+everything.
+
+## Say what your build does
+
+Claims describe one build. Add `product/builds/web.claims.yaml`:
+
+```yaml
+claims: "0.1"
+build: web
+spec-version: "1.0.0"
+subjects:
+  - id: cart
+    same-as-intent: true
+    source: src/cart/store.ts
+  - id: checkout
+    same-as-intent: true
+    links:
+      - leads-to: checkout/confirmation
+```
+
+`same-as-intent` says the build does what the intent says. Where it doesn't,
+write a `claim` with what it does instead. `source` points to the code, so a
+reviewer can find it. `checkout/confirmation` has no claim yet, so it shows as
+wanted but not built.
+
+## See it
+
+```sh
+npx pipviz view
+```
+
+This opens the map at http://localhost:4747 and reloads as the files change.
+`pipviz describe checkout` and the other query commands print the same answers
+as JSON.
+
+## Check the running build
+
+An observation report records what a check of the running build found, with
+its evidence. Reports are usually written by a test run or by an agent using
+the `observe` skill, and the [verification](/spec/verification/) page says
+what makes one trustworthy. Without reports, parts stay "not checked
+recently", which is honest.
+
+## Catch missed effects in CI
+
+```sh
+npx pipviz check
+npx pipviz diff origin/main
+```
+
+`diff` compares the product folder with the one on `origin/main`, and lists
+every part further along a changed part's links that the change doesn't
+mention. Run both on pull requests that touch `product/`, so a change to
+checkout that forgets the confirmation email gets noticed in review.
+
+## Next
+
+- An existing app can be mapped by an agent: the `bootstrap` skill reads the
+  code and writes the claims. See [using it with agents](/agents/).
+- Writing your own tool? The [implementations](/implementations/) page says
+  how to check it against the conformance suite.

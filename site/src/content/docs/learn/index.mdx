@@ -1,0 +1,96 @@
+---
+title: The ideas
+description: The few ideas the format is built on, shown on a small ticketing product.
+---
+
+This page walks through the format on Timed Tickets, a made-up product that
+sells tickets for timed entry slots. Every snippet comes from its files in
+[`examples/timed-tickets`](https://github.com/linearza/product-intents-protocol/tree/main/examples/timed-tickets).
+
+## A product is a tree of parts
+
+Each part of the product gets an ID named after what it does, not after the
+code that does it. `checkout` is a part, and `checkout/pay` is a part of
+it. The tree stays the same when the code is rewritten, so the description
+outlives the code.
+
+## What we want, what we think it does, and what we saw
+
+Every part can carry three records, kept in different files.
+
+An **intent** says how the part should behave. It lives in the spec, and
+people decide it:
+
+```yaml
+# checkout.spec.yaml
+- id: checkout/full-slot/feedback
+  intent: When a slot is full, 'Buy' is disabled and 'Sold out' is shown.
+```
+
+A **claim** says what one build of the product does, written by whoever
+knows that build, often an agent reading its code:
+
+```yaml
+# builds/legacy-web.claims.yaml
+- id: checkout/full-slot/feedback
+  claim: When a slot is full, 'Buy' is hidden.
+  source: observed on the legacy site
+```
+
+An **observation** records what happened when someone, or a script, checked
+the running build:
+
+```yaml
+# reports/legacy-web.observations.yaml
+- id: checkout/full-slot/feedback
+  checked: claim
+  result: matches
+```
+
+## Where each part stands
+
+Put together, the three records give each part a state. Here the intent and
+the claim differ, and the check found the build doing what the claim says.
+So the build works, but not the way it's meant to: that's an **improvement**
+to build. Had the check found the build doing what the intent says, the claim
+would be out of date. Had it found neither, it would be a bug.
+
+A part whose intent and claim agree, with a recent check behind them, is
+**settled**. The [model](/spec/model/#states) lists every state.
+
+## Links show what a change touches
+
+Parts link to each other. Cancelling a booking triggers a refund and a
+cancellation email, and changes the slot's capacity and the visitor's points:
+
+```yaml
+# bookings.spec.yaml
+- id: bookings/cancel
+  intent: The visitor can cancel the booking.
+  links:
+    - triggers: payments/refund
+    - triggers: notifications/cancellation-email
+      within: 5 minutes
+    - changes: slots/capacity
+    - changes: loyalty/points
+```
+
+Following links gives everything a part affects, however far away. When a
+build's claims leave out a link the spec has, the tools flag it. The legacy
+build's claim for cancelling doesn't mention points, so a cancelled booking
+there may keep its points, and that gets flagged for someone to look at.
+
+## Changing the product
+
+A change starts as a draft beside the spec. The tools show everything the
+change reaches further on, and each of those has to be linked or marked as
+not affected before the draft can be confirmed. Confirming writes the change
+into the spec. An agent can prepare a draft, but only a person confirms it.
+
+## Where to go next
+
+- [For product people](/learn/product/): read the map and try a change.
+- [For engineers](/learn/engineering/): describe your own product and check
+  it in CI.
+- [With agents](/agents/): let an agent explain, change and build the
+  product from its description.

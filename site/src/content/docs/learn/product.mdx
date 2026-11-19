@@ -1,0 +1,67 @@
+---
+title: For product people
+description: Read a product's map, see where each part stands, and try a change in a draft.
+---
+
+This path uses the playground, so there's nothing to install. It takes about
+ten minutes. If the words intent, claim and link are new, read
+[the ideas](/learn/) first.
+
+## Read the map
+
+Open [what cancelling a booking affects](/demo/?example=timed-tickets&subject=bookings/cancel)
+in Timed Tickets. The part you picked sits in the middle. Around it is
+everything it leads to or sets off, one ring per step away. Click any part to
+move to it, and use the panel on the right to read what it's meant to do.
+
+The views above the map show the same product in other ways. **Its flow**
+shows the steps a part belongs to, in order. **Everything** shows every part
+at once. **What's missing** lists parts nobody has described yet.
+
+## See where things stand
+
+The colour of a part says where it stands in the build picked at the top
+left, here **legacy-web**. Type "sold out" into **Find a subject** and open
+`checkout/full-slot/feedback`. It's an improvement to build: the build hides
+the Buy button on a full slot, and the intent says to disable it and say
+"Sold out". The panel says what that means and what to do next. **What these
+mean**, beside the colours, explains every state.
+
+**Needs a look**, in the left column, lists what the tools flagged. In this
+build, cancelling a booking is meant to take back its points, and the build's
+claim doesn't say it does.
+
+## Try a change
+
+Click **New draft** and say what you're changing, for example "Let visitors
+cancel up to 2 hours before". A draft is a copy of the change you're
+considering. The spec stays as it is until the draft is confirmed. The draft
+bar takes you through three steps.
+
+1. **Make the change.** Pick a part and change its intent, or add a step with
+   the **+** beside it. The map marks what you've changed.
+2. **Decide what it affects.** The draft lists every part further along that
+   your change reaches and doesn't mention yet. For each one, link it if the
+   change affects it, or say it doesn't.
+3. **Confirm it.** Once nothing is left open, the draft can be confirmed.
+
+**Requirements** turns the draft into a document you can hand to whoever
+builds the change, person or agent. Nothing you do in the playground is kept,
+so try things freely.
+
+## Writing a good intent
+
+- Write one plain sentence about what someone sees or gets: "A refund
+  reaches the payer within 3 days."
+- Leave out how it's built. No screens, buttons by colour, databases or
+  services, unless the product's own vocabulary names them.
+- Put more detail in a child part rather than a longer sentence. A part about
+  checkout says checkout works; `checkout/full-slot/feedback` says what a
+  full slot looks like.
+
+## On your own product
+
+An engineer on your team adds the files once (see
+[For engineers](/learn/engineering/)). After that, `npx pipviz view` opens the
+same map on your product, and confirming a draft writes the change into its
+spec, ready to review like any other change.
