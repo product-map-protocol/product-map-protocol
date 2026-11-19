@@ -1,6 +1,6 @@
 import type { GraphLink } from "core";
 import { expect, test } from "vitest";
-import { context, flow, journeys, overview, ripple, RING, stepsAround } from "../app/layout.ts";
+import { context, flow, journeys, NODE, overview, ripple, stepsAround } from "../app/layout.ts";
 
 const link = (from: string, kind: string, to: string): GraphLink => ({ from, kind, to, records: ["intended"] });
 
@@ -18,10 +18,26 @@ test("ripple puts each subject on the ring for its distance", () => {
   const at = Object.fromEntries(layout.nodes.map((node) => [node.id, node]));
   expect(at.cancel).toMatchObject({ x: 0, y: 0, depth: 0 });
   for (const id of ["email", "capacity", "offer", "offer-email", "pay"]) {
-    expect(Math.hypot(at[id]!.x / RING.x, at[id]!.y / RING.y)).toBeCloseTo(at[id]!.depth);
+    const ring = layout.rings.find((each) => each.depth === at[id]!.depth)!;
+    expect(Math.hypot(at[id]!.x / ring.rx, at[id]!.y / ring.ry)).toBeCloseTo(1);
   }
   expect(at["offer-email"]!.depth).toBe(3);
-  expect(layout.rings).toEqual([1, 2, 3]);
+  expect(layout.rings.map((ring) => ring.depth)).toEqual([1, 2, 3]);
+});
+
+test("a crowded ring widens until no two subjects on the map overlap", () => {
+  const crowded = [
+    ...["a", "b", "c", "d", "e", "f", "g", "h"].map((to) => link("write", "leads-to", to)),
+    link("h", "triggers", "h2"),
+  ];
+  const { nodes, rings } = ripple(crowded, "write");
+  for (const [index, one] of nodes.entries()) {
+    for (const other of nodes.slice(index + 1)) {
+      const apart = Math.abs(one.x - other.x) >= NODE.width || Math.abs(one.y - other.y) >= NODE.height;
+      expect(apart, `${one.id} and ${other.id}`).toBe(true);
+    }
+  }
+  expect(rings[1]!.rx).toBeGreaterThan(rings[0]!.rx);
 });
 
 test("ripple survives cycles and draws the link that closes one", () => {

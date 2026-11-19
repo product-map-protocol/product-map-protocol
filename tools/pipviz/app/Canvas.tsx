@@ -1,10 +1,8 @@
 import type { GraphLink, Id, State } from "core";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import { RING, type Layout, type Placed } from "./layout.ts";
+import { NODE, type Layout, type Placed } from "./layout.ts";
 import { fullTitle, title } from "./model.ts";
 
-const NODE_W = 188;
-const NODE_H = 58;
 const GLIDE_MS = 420;
 const READABLE = 0.75;
 const FULL_SIZE = 1;
@@ -25,13 +23,13 @@ function frameOf(nodes: Placed[], focus: Id): Frame {
   const xs = nodes.map((node) => node.x);
   const ys = nodes.map((node) => node.y);
   const pad = 90;
-  const left = Math.min(...xs) - NODE_W / 2 - pad;
-  const top = Math.min(...ys) - NODE_H / 2 - pad;
+  const left = Math.min(...xs) - NODE.width / 2 - pad;
+  const top = Math.min(...ys) - NODE.height / 2 - pad;
   return {
     left,
     top,
-    width: Math.max(Math.max(...xs) + NODE_W / 2 + pad - left, 760),
-    height: Math.max(Math.max(...ys) + NODE_H / 2 + pad - top, 480),
+    width: Math.max(Math.max(...xs) + NODE.width / 2 + pad - left, 760),
+    height: Math.max(Math.max(...ys) + NODE.height / 2 + pad - top, 480),
     cx: (Math.min(...xs) + Math.max(...xs)) / 2,
     cy: (Math.min(...ys) + Math.max(...ys)) / 2,
     fx: nodes.find((node) => node.id === focus)?.x ?? (Math.min(...xs) + Math.max(...xs)) / 2,
@@ -235,10 +233,10 @@ export function Canvas({
           </marker>
         </defs>
         <g transform={`translate(${view.x} ${view.y})`}>
-          {layout.rings.map((depth) => (
+          {layout.rings.map(({ depth, rx, ry }) => (
             <g key={depth} className="ring" transform={`translate(${cx * (1 - view.k)} ${cy * (1 - view.k)})`}>
-              <ellipse rx={depth * RING.x * view.k} ry={depth * RING.y * view.k} />
-              <text y={-depth * RING.y * view.k - 10}>
+              <ellipse rx={rx * view.k} ry={ry * view.k} />
+              <text y={-ry * view.k - 10}>
                 {depth} {depth === 1 ? "step" : "steps"} away
               </text>
             </g>
@@ -356,30 +354,30 @@ function Node({
     >
       <rect
         className="halo"
-        x={-NODE_W / 2 - 7}
-        y={-NODE_H / 2 - 7}
-        width={NODE_W + 14}
-        height={NODE_H + 14}
-        rx={NODE_H / 2 + 7}
+        x={-NODE.width / 2 - 7}
+        y={-NODE.height / 2 - 7}
+        width={NODE.width + 14}
+        height={NODE.height + 14}
+        rx={NODE.height / 2 + 7}
       />
-      <rect x={-NODE_W / 2} y={-NODE_H / 2} width={NODE_W} height={NODE_H} rx={NODE_H / 2} />
-      <circle className="dot" cx={-NODE_W / 2 + 20} cy={0} r={6} />
+      <rect x={-NODE.width / 2} y={-NODE.height / 2} width={NODE.width} height={NODE.height} rx={NODE.height / 2} />
+      <circle className="dot" cx={-NODE.width / 2 + 20} cy={0} r={6} />
       <title>{fullTitle(node.id)}</title>
       {name.lines.length === 1 ? (
-        <text className="name" x={-NODE_W / 2 + 36} y={parent ? -3 : 5} style={{ fontSize: name.size }}>
+        <text className="name" x={-NODE.width / 2 + 36} y={parent ? -3 : 5} style={{ fontSize: name.size }}>
           {name.lines[0]}
         </text>
       ) : (
-        <text className="name" x={-NODE_W / 2 + 36} y={-3} style={{ fontSize: name.size }}>
+        <text className="name" x={-NODE.width / 2 + 36} y={-3} style={{ fontSize: name.size }}>
           {name.lines.map((line, index) => (
-            <tspan key={index} x={-NODE_W / 2 + 36} dy={index === 0 ? 0 : name.size + 2}>
+            <tspan key={index} x={-NODE.width / 2 + 36} dy={index === 0 ? 0 : name.size + 2}>
               {line}
             </tspan>
           ))}
         </text>
       )}
       {parent && name.lines.length === 1 && (
-        <text className="path" x={-NODE_W / 2 + 36} y={15}>
+        <text className="path" x={-NODE.width / 2 + 36} y={15}>
           {fit(parent, TEXT_W, 400, [12]).text}
         </text>
       )}
@@ -404,7 +402,7 @@ function Edge({
 }) {
   const start = boundary(from, to);
   const end = boundary(to, from);
-  const backwards = to.x <= from.x && Math.abs(to.y - from.y) < NODE_H && from.depth !== 0 && to.depth !== 0;
+  const backwards = to.x <= from.x && Math.abs(to.y - from.y) < NODE.height && from.depth !== 0 && to.depth !== 0;
   const bend = backwards ? -110 : 0;
   const mx = (start.x + end.x) / 2;
   const my = (start.y + end.y) / 2 + bend;
@@ -435,11 +433,11 @@ function boundary(node: Placed, toward: Placed): { x: number; y: number } {
   const dx = toward.x - node.x;
   const dy = toward.y - node.y;
   if (dx === 0 && dy === 0) return node;
-  const scale = Math.min(NODE_W / 2 / Math.abs(dx || 1e-9), NODE_H / 2 / Math.abs(dy || 1e-9));
+  const scale = Math.min(NODE.width / 2 / Math.abs(dx || 1e-9), NODE.height / 2 / Math.abs(dy || 1e-9));
   return { x: node.x + dx * Math.min(scale, 1), y: node.y + dy * Math.min(scale, 1) };
 }
 
-const TEXT_W = NODE_W - 56;
+const TEXT_W = NODE.width - 56;
 const FONT = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
 let measurer: CanvasRenderingContext2D | null | undefined;
 
@@ -484,8 +482,8 @@ function Adder({
   onOpen: (effect: boolean) => void;
 }) {
   if (open) return null;
-  const right = { x: node.x + NODE_W / 2 + 22, y: node.y };
-  const below = { x: node.x, y: node.y + NODE_H / 2 + 22 };
+  const right = { x: node.x + NODE.width / 2 + 22, y: node.y };
+  const below = { x: node.x, y: node.y + NODE.height / 2 + 22 };
   return (
     <g className="adder">
       <PlusButton at={right} label={`Add a step after ${fullTitle(node.id)}`} onClick={() => onOpen(false)} />

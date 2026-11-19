@@ -8,13 +8,22 @@ export interface Placed {
   outside?: boolean;
 }
 
+export interface Ring {
+  depth: number;
+  rx: number;
+  ry: number;
+}
+
 export interface Layout {
   nodes: Placed[];
   edges: GraphLink[];
-  rings: number[];
+  rings: Ring[];
 }
 
-export const RING = { x: 250, y: 140 };
+export const NODE = { width: 188, height: 58 };
+const RING = { x: 250, y: 140 };
+const GAP = 16;
+const GROW = 0.25;
 const COLUMN = 260;
 const ROW = 96;
 
@@ -29,36 +38,61 @@ export function ripple(links: GraphLink[], center: Id): Layout {
     siblings.push(link.to);
   }
 
-  const leaves = new Map<Id, number>();
+  const weight = new Map<Id, number>();
   const count = (id: Id): number => {
     const own = children.get(id) ?? [];
     const total = own.length === 0 ? 1 : own.reduce((sum, child) => sum + count(child), 0);
-    leaves.set(id, total);
+    weight.set(id, Math.sqrt(total));
     return total;
   };
   count(center);
 
-  const nodes: Placed[] = [];
-  const place = (id: Id, from: number, to: number) => {
-    const depth = depthOf.get(id)!;
-    const angle = (from + to) / 2;
-    nodes.push({ id, depth, x: depth * RING.x * Math.cos(angle), y: depth * RING.y * Math.sin(angle) });
+  const angles = new Map<Id, number>();
+  const aim = (id: Id, from: number, to: number) => {
+    angles.set(id, (from + to) / 2);
+    const own = children.get(id) ?? [];
+    const total = own.reduce((sum, child) => sum + weight.get(child)!, 0);
     let start = from;
-    for (const child of children.get(id) ?? []) {
-      const span = ((to - from) * leaves.get(child)!) / leaves.get(id)!;
-      place(child, start, start + span);
+    for (const child of own) {
+      const span = ((to - from) * weight.get(child)!) / total;
+      aim(child, start, start + span);
       start += span;
     }
   };
-  place(center, -Math.PI, Math.PI);
+  aim(center, -Math.PI, Math.PI);
+
+  const nodes: Placed[] = [{ id: center, depth: 0, x: 0, y: 0 }];
+  const rings: Ring[] = [];
+  const deepest = Math.max(0, ...depthOf.values());
+  let scale = 0;
+  for (let depth = 1; depth <= deepest; depth++) {
+    const ids = [...angles.keys()].filter((id) => depthOf.get(id) === depth);
+    const at = (k: number) =>
+      ids.map((id) => ({
+        id,
+        depth,
+        x: k * RING.x * Math.cos(angles.get(id)!),
+        y: k * RING.y * Math.sin(angles.get(id)!),
+      }));
+    let ring = at((scale += 1));
+    for (let tries = 0; tries < 40 && crowded(ring, nodes); tries++) ring = at((scale += GROW));
+    nodes.push(...ring);
+    rings.push({ depth, rx: scale * RING.x, ry: scale * RING.y });
+  }
 
   const placed = new Set(nodes.map((node) => node.id));
-  const deepest = Math.max(0, ...depthOf.values());
   return {
     nodes,
     edges: links.filter((link) => placed.has(link.from) && placed.has(link.to) && link.from !== link.to),
-    rings: Array.from({ length: deepest }, (_, index) => index + 1),
+    rings,
   };
+}
+
+const clash = (a: Placed, b: Placed) =>
+  Math.abs(a.x - b.x) < NODE.width + GAP && Math.abs(a.y - b.y) < NODE.height + GAP;
+
+function crowded(ring: Placed[], placed: Placed[]): boolean {
+  return ring.some((node, index) => [...placed, ...ring.slice(index + 1)].some((other) => clash(node, other)));
 }
 
 export function stepsAround(links: GraphLink[], start: Id, isStep: (kind: string) => boolean): Id[] {

@@ -93,38 +93,48 @@ export const STATE_ORDER: State[] = [
   "unconstrained",
 ];
 
-export const STATE_GUIDE: Record<State, { means: string; next: string }> = {
+type Skill = "build" | "observe" | "change";
+
+export const STATE_GUIDE: Record<State, { means: string; next: string; skill: Skill }> = {
   "wanted-not-built": {
     means: "It's intended, and this build doesn't claim to do it.",
     next: "Build it, add it to the build's claims, then check it.",
+    skill: "build",
   },
   mismatch: {
     means: "The intent and the claim say different things, and no recent check shows which one the build does.",
     next: "Check it on a running build. The result makes it an improvement to build, a claim out of date, or a bug.",
+    skill: "observe",
   },
   improvement: {
     means: "The build does what its claim says, not what's intended.",
     next: "Change the build to do what's intended, update the claim, then check it.",
+    skill: "build",
   },
   "stale-claim": {
     means: "The build does what's intended, and the claim still describes something else.",
     next: "Update the claim to say what the build does now.",
+    skill: "build",
   },
   bug: {
     means: "The build doesn't do what anyone described.",
     next: "Fix the build, or correct the claim if it was wrong, then check it.",
+    skill: "build",
   },
   unverified: {
     means: "The intent and the claim agree, and nobody has checked it recently.",
     next: "Check it on a running build.",
+    skill: "observe",
   },
   settled: {
     means: "The build does what's intended, and a recent check shows it.",
     next: "Nothing. Check it again before the check gets old.",
+    skill: "observe",
   },
   unconstrained: {
     means: "The build does this, and nobody has said what it should do.",
     next: "Nothing, unless it matters. Then a person writes its intent in a draft.",
+    skill: "change",
   },
 };
 

@@ -79,6 +79,9 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink 
             <p>
               <strong>Next:</strong> {STATE_GUIDE[state].next}
             </p>
+            <p className="quiet">
+              An agent does this with the <code>{STATE_GUIDE[state].skill}</code> skill.
+            </p>
           </div>
         ))}
       </section>
