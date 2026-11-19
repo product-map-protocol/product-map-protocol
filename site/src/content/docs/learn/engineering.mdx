@@ -78,6 +78,28 @@ This opens the map at http://localhost:4747 and reloads as the files change.
 `pipviz describe checkout` and the other query commands print the same answers
 as JSON.
 
+## Link designs, tickets and docs
+
+Most intents are also written down somewhere else: a Figma frame, a ticket,
+a help page. List those under the part as `references`:
+
+```yaml
+- id: checkout
+  intent: A visitor pays for the items in their cart.
+  references:
+    - https://www.figma.com/design/<file>/Checkout?node-id=12-345
+    - https://github.com/acme/shop/issues/88
+```
+
+On the map, a link icon beside the intent lists them. When one is a Figma
+design, a Figma icon appears too, and clicking it shows that frame on the map,
+above the part. The frame is Figma's own embed, so people see it only if they
+can open the file in Figma, and nothing is sent to Figma until someone clicks.
+
+A reference never changes what the intent says. If the design shows something
+else, change the intent through a draft, or the design.
+[RFC 0009](/rfcs/0009-references/) has the details.
+
 ## Check the running build
 
 An observation report records what a check of the running build found, with

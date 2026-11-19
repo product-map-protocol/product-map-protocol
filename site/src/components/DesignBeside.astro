@@ -1,0 +1,134 @@
+<figure class="design-beside">
+  <svg viewBox="0 0 640 300" role="img" aria-labelledby="design-beside-title">
+    <title id="design-beside-title">
+      A Figma frame shown on the map above the part it designs, with a Figma icon beside the part's intent
+    </title>
+    <g class="map">
+      <path class="edge" d="M175 248 H70" />
+      <path class="edge" d="M330 248 H420" />
+      <rect class="node" x="10" y="226" width="80" height="44" rx="22" />
+      <text class="small" x="50" y="252" text-anchor="middle">Pay</text>
+      <rect class="halo" x="168" y="220" width="168" height="56" rx="28" />
+      <rect class="node selected" x="175" y="226" width="155" height="44" rx="22" />
+      <text x="190" y="246">Full slot</text>
+      <text class="small" x="190" y="261">checkout</text>
+      <rect class="node" x="420" y="226" width="70" height="44" rx="22" />
+      <text class="small" x="455" y="252" text-anchor="middle">Waitlist</text>
+
+      <rect class="card" x="110" y="14" width="300" height="190" rx="10" />
+      <text class="small link" x="126" y="36">Figma: Checkout</text>
+      <text class="small" x="394" y="36" text-anchor="end">Close</text>
+      <rect class="screen" x="126" y="48" width="268" height="140" rx="6" />
+      <text class="small" x="142" y="74">Saturday 14 June</text>
+      <rect class="slot" x="142" y="86" width="236" height="40" rx="6" />
+      <text x="156" y="111">10:00</text>
+      <rect class="buy" x="306" y="94" width="60" height="24" rx="12" />
+      <text class="small on-buy" x="336" y="110" text-anchor="middle">Buy</text>
+      <rect class="slot" x="142" y="134" width="236" height="40" rx="6" />
+      <text x="156" y="159">14:00</text>
+      <rect class="buy off" x="292" y="142" width="74" height="24" rx="12" />
+      <text class="small" x="329" y="158" text-anchor="middle">Sold out</text>
+      <path class="pointer" d="M250 204 L260 216 L270 204" />
+    </g>
+    <g class="panel">
+      <rect class="panel-bg" x="500" y="14" width="130" height="190" rx="8" />
+      <text class="small soft" x="512" y="40">Intent</text>
+      <rect class="icon" x="560" y="27" width="22" height="20" rx="4" />
+      <g transform="translate(566 30) scale(0.25)">
+        <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
+        <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
+        <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" />
+        <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" />
+        <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" />
+      </g>
+      <rect class="icon" x="586" y="27" width="34" height="20" rx="4" />
+      <g class="chain" transform="translate(591 31) scale(0.5)">
+        <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" />
+        <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" />
+      </g>
+      <text class="small soft" x="609" y="41">2</text>
+      <text x="512" y="70">When a slot</text>
+      <text x="512" y="88">is full, 'Buy'</text>
+      <text x="512" y="106">is disabled</text>
+      <text x="512" y="124">and 'Sold out'</text>
+      <text x="512" y="142">is shown.</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .design-beside {
+    margin: 1.5rem 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: inherit;
+  }
+  text {
+    fill: var(--sl-color-white);
+    font-size: 13px;
+  }
+  .small {
+    font-size: 11px;
+  }
+  .soft {
+    fill: var(--sl-color-gray-3);
+  }
+  .link {
+    text-decoration: underline;
+  }
+  .edge {
+    stroke: var(--sl-color-gray-4);
+    stroke-dasharray: 4 4;
+    fill: none;
+  }
+  .node {
+    fill: var(--sl-color-gray-6);
+    stroke: var(--sl-color-gray-4);
+  }
+  .node.selected {
+    stroke: var(--sl-color-white);
+    stroke-width: 1.5;
+  }
+  .halo {
+    fill: var(--sl-color-gray-5);
+  }
+  .card,
+  .panel-bg {
+    fill: var(--sl-color-gray-6);
+    stroke: var(--sl-color-gray-5);
+  }
+  .screen {
+    fill: var(--sl-color-black);
+    stroke: var(--sl-color-gray-5);
+  }
+  .slot {
+    fill: none;
+    stroke: var(--sl-color-gray-5);
+  }
+  .buy {
+    fill: var(--sl-color-white);
+  }
+  .on-buy {
+    fill: var(--sl-color-black);
+  }
+  .buy.off {
+    fill: var(--sl-color-gray-5);
+  }
+  .pointer {
+    fill: var(--sl-color-gray-6);
+    stroke: var(--sl-color-gray-5);
+  }
+  .icon {
+    fill: none;
+    stroke: var(--sl-color-gray-4);
+  }
+  .chain path {
+    fill: none;
+    stroke: var(--sl-color-gray-3);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+</style>

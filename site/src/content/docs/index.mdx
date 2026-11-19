@@ -17,6 +17,7 @@ hero:
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
+import DesignBeside from "../../components/DesignBeside.astro";
 
 <iframe
   class="demo-frame"
@@ -79,6 +80,18 @@ fix affects it.
     updates a count. Following them shows what a change will affect.
   </Card>
 </CardGrid>
+
+## Designs beside intents
+
+Most intents are drawn before they're written. A part can list
+[references](/rfcs/0009-references/) to the Figma frame, ticket or help page
+behind it. When one is a Figma design, a Figma icon appears beside the
+intent, and clicking it shows the frame on the map, right above the part, so
+you can compare what's drawn with what's written and what the build claims.
+The frame is Figma's own embed: it only loads when you click, and only shows
+to people who can open the file.
+
+<DesignBeside />
 
 ## What's in it
 
