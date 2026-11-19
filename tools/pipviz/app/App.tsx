@@ -88,18 +88,20 @@ export function App() {
       void openExample(wanted && EXAMPLES.includes(wanted) ? wanted : EXAMPLES[0]!).finally(() => setStarting(false));
       return;
     }
-    servedSource().then(async (source) => {
-      if (!source) return;
-      await open(await load(source));
-      setCode(await servedCode());
-      const draftStore = await servedDrafts();
-      if (draftStore) {
-        setStore(draftStore);
-        const texts = await draftStore.list();
-        setDrafts(Object.fromEntries(Object.entries(texts).map(([name, text]) => [name, parseDraft(name, text)])));
-      }
-      new EventSource("/@product/events").onmessage = () => location.reload();
-    }).finally(() => setStarting(false));
+    servedSource()
+      .then(async (source) => {
+        if (!source) return;
+        await open(await load(source));
+        setCode(await servedCode());
+        const draftStore = await servedDrafts();
+        if (draftStore) {
+          setStore(draftStore);
+          const texts = await draftStore.list();
+          setDrafts(Object.fromEntries(Object.entries(texts).map(([name, text]) => [name, parseDraft(name, text)])));
+        }
+        new EventSource("/@product/events").onmessage = () => location.reload();
+      })
+      .finally(() => setStarting(false));
   }, []);
 
   useEffect(() => {
