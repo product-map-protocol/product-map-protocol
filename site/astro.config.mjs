@@ -48,7 +48,11 @@ export default defineConfig({
             { label: "Why not something else?", link: "/why-not/" },
           ],
         },
-        { label: "Specification", items: [{ autogenerate: { directory: "spec" } }] },
+        {
+          label: "Specification",
+          badge: { text: "v0.1", variant: "note" },
+          items: [{ autogenerate: { directory: "spec" } }],
+        },
         { label: "Examples", items: [{ label: "Timed Tickets and WordPress", link: "/examples/" }] },
         {
           label: "Tools",
