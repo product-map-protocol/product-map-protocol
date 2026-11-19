@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { run } from "../src/pipviz.ts";
+import { run, USAGE, UsageError } from "../src/pipviz.ts";
 
 const EXAMPLE = new URL("../../../examples/timed-tickets/", import.meta.url).pathname;
 const AS_OF = ["--as-of", "2026-11-17T12:00:00Z"];
@@ -66,6 +66,11 @@ test("diff compares the product with a git ref", async () => {
 
 test("missing arguments print usage", async () => {
   expect((await pipviz()).code).toBe(2);
+});
+
+test("--help prints usage, and an unknown option is a usage error", async () => {
+  expect(await pipviz("--help")).toEqual({ code: 0, out: USAGE });
+  await expect(pipviz("check", "--nope")).rejects.toThrow(UsageError);
 });
 
 test("requirements prints a draft as a requirements document, and names the drafts when one is missing", async () => {

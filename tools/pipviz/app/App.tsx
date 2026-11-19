@@ -62,6 +62,7 @@ export function App() {
   const [activeName, setActiveName] = useState<string | undefined>(params.get("draft") ?? undefined);
   const [query, setQuery] = useState("");
   const [asOf] = useState(() => Date.now());
+  const [starting, setStarting] = useState(true);
 
   const open = async (next: Snapshot) => {
     setSnapshot(next);
@@ -84,7 +85,7 @@ export function App() {
   useEffect(() => {
     if (params.has("example")) {
       const wanted = params.get("example");
-      openExample(wanted && EXAMPLES.includes(wanted) ? wanted : EXAMPLES[0]!);
+      void openExample(wanted && EXAMPLES.includes(wanted) ? wanted : EXAMPLES[0]!).finally(() => setStarting(false));
       return;
     }
     servedSource().then(async (source) => {
@@ -98,7 +99,7 @@ export function App() {
         setDrafts(Object.fromEntries(Object.entries(texts).map(([name, text]) => [name, parseDraft(name, text)])));
       }
       new EventSource("/@product/events").onmessage = () => location.reload();
-    });
+    }).finally(() => setStarting(false));
   }, []);
 
   useEffect(() => {
@@ -182,6 +183,7 @@ export function App() {
   }, [current, selected]);
 
   if (!snapshot || !current) {
+    if (starting) return null;
     return (
       <main className="welcome">
         <h1>See a product as it's meant to work</h1>

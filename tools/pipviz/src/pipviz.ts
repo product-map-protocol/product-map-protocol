@@ -35,23 +35,37 @@ Options:
   --as-of <time>       An RFC 3339 timestamp. Defaults to now.
   --port <number>      For view. Defaults to 4747.
   --code <folder>      For view: the product's code, to show what no claim describes yet.
-  --json               For check: print findings as JSON.`;
+  --json               For check: print findings as JSON.
+  --help               Print this.`;
 
 export { UsageError };
 
+function parse(argv: string[]) {
+  try {
+    return parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        product: { type: "string", default: "product" },
+        build: { type: "string" },
+        "as-of": { type: "string" },
+        port: { type: "string", default: "4747" },
+        code: { type: "string" },
+        json: { type: "boolean" },
+        help: { type: "boolean" },
+      },
+    });
+  } catch (error) {
+    throw new UsageError(error instanceof Error ? error.message : String(error));
+  }
+}
+
 export async function run(argv: string[], print: (text: string) => void): Promise<number> {
-  const { positionals, values } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      product: { type: "string", default: "product" },
-      build: { type: "string" },
-      "as-of": { type: "string" },
-      port: { type: "string", default: "4747" },
-      code: { type: "string" },
-      json: { type: "boolean" },
-    },
-  });
+  const { positionals, values } = parse(argv);
+  if (values.help) {
+    print(USAGE);
+    return 0;
+  }
   const [command, ...rest] = positionals;
   if (!command) {
     print(USAGE);
