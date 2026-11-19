@@ -46,20 +46,39 @@ export const STOPS: Stop[] = [
 
 const MARGIN = 8;
 
-export function placeCard(target: Box, card: { width: number; height: number }, viewport: Box, gap = 12) {
+export type Side = "below" | "above" | "right" | "left";
+
+export function placeCard(
+  target: Box,
+  card: { width: number; height: number },
+  viewport: Box,
+  gap = 12,
+  order: readonly Side[] = ["below", "above", "right", "left"],
+) {
   const clampX = (x: number) => Math.max(MARGIN, Math.min(x, viewport.width - card.width - MARGIN));
   const clampY = (y: number) => Math.max(MARGIN, Math.min(y, viewport.height - card.height - MARGIN));
-  const below = target.top + target.height + gap;
-  const above = target.top - gap - card.height;
-  const right = target.left + target.width + gap;
-  const left = target.left - gap - card.width;
   const centredX = clampX(target.left + target.width / 2 - card.width / 2);
   const centredY = clampY(target.top + target.height / 2 - card.height / 2);
-  if (below + card.height <= viewport.height - MARGIN) return { left: centredX, top: below };
-  if (above >= MARGIN) return { left: centredX, top: above };
-  if (right + card.width <= viewport.width - MARGIN) return { left: right, top: centredY };
-  if (left >= MARGIN) return { left, top: centredY };
-  return { left: centredX, top: clampY(target.top + target.height - card.height - gap * 2) };
+  const sides: Record<Side, { fits: boolean; at: { left: number; top: number } }> = {
+    below: {
+      fits: target.top + target.height + gap + card.height <= viewport.height - MARGIN,
+      at: { left: centredX, top: target.top + target.height + gap },
+    },
+    above: {
+      fits: target.top - gap - card.height >= MARGIN,
+      at: { left: centredX, top: target.top - gap - card.height },
+    },
+    right: {
+      fits: target.left + target.width + gap + card.width <= viewport.width - MARGIN,
+      at: { left: target.left + target.width + gap, top: centredY },
+    },
+    left: {
+      fits: target.left - gap - card.width >= MARGIN,
+      at: { left: target.left - gap - card.width, top: centredY },
+    },
+  };
+  const side = order.find((each) => sides[each].fits);
+  return side ? sides[side].at : { left: centredX, top: clampY(target.top + target.height - card.height - gap * 2) };
 }
 
 export function visibleBox(rect: Box, viewport: Box, inset = 4): Box {

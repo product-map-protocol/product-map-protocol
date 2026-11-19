@@ -1,6 +1,8 @@
 import type { GraphLink, Id, State } from "core";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import { NODE, type Layout, type Placed } from "./layout.ts";
+import { type Reference } from "./references.ts";
+import { placeCard } from "./tour.ts";
 import { fullTitle, title } from "./model.ts";
 
 const GLIDE_MS = 420;
@@ -108,6 +110,7 @@ interface Props {
   onSelect: (id: Id) => void;
   journeyOf?: (id: Id) => number | undefined;
   adding?: Adding | undefined;
+  design?: (Reference & { onClose: () => void }) | undefined;
   whole?: boolean;
 }
 
@@ -135,6 +138,7 @@ export function Canvas({
   onSelect,
   journeyOf,
   adding,
+  design,
   whole = false,
 }: Props) {
   const [view, setView] = useState<{ x: number; y: number; k: number; m?: number }>({ x: 0, y: 0, k: 1 });
@@ -168,11 +172,35 @@ export function Canvas({
       top: Math.max(8, Math.min(top - box.top, box.height - height - 8)),
     });
   }, [form, selected, view, layout]);
+  const [designAt, setDesignAt] = useState<{ left: number; top: number; width: number; height: number }>();
+  const { shown, frame, leaving, fresh, progress } = useGlide(layout.nodes, whole ? "" : selected);
+  const settled = progress === 1;
+  useLayoutEffect(() => {
+    if (!design?.embed || !settled || !wrap.current) return setDesignAt(undefined);
+    const element = wrap.current.querySelector(`.node[data-id="${CSS.escape(selected)}"]`);
+    if (!element) return setDesignAt(undefined);
+    const box = wrap.current.getBoundingClientRect();
+    const node = element.getBoundingClientRect();
+    const target = { left: node.left - box.left, top: node.top - box.top, width: node.width, height: node.height };
+    const room = Math.max(target.top, box.height - target.top - target.height) - 14 - 8;
+    const width = Math.min(480, box.width - 16);
+    const height = Math.min(380, Math.max(room, 200));
+    const area = { left: 0, top: 0, width: box.width, height: box.height };
+    setDesignAt({
+      ...placeCard(target, { width, height }, area, 14, ["above", "below", "right", "left"]),
+      width,
+      height,
+    });
+  }, [design, selected, view, layout, settled, size]);
+  useEffect(() => {
+    if (!design) return;
+    const close = (event: KeyboardEvent) => event.key === "Escape" && design.onClose();
+    addEventListener("keydown", close);
+    return () => removeEventListener("keydown", close);
+  }, [design]);
   const drag = useRef<{ x: number; y: number; from: { x: number; y: number } } | undefined>(undefined);
   useEffect(() => setView({ x: 0, y: 0, k: 1 }), [layout]);
 
-  const { shown, frame, leaving, fresh, progress } = useGlide(layout.nodes, whole ? "" : selected);
-  const settled = progress === 1;
   const { left, top, width, height, cx, cy, fx, fy } = frame;
   const spread = (node: Placed): Placed => ({
     ...node,
@@ -302,6 +330,19 @@ export function Canvas({
           )}
         </g>
       </svg>
+      {design?.embed && designAt && (
+        <section className="design-pop" style={designAt} aria-label={design.label}>
+          <header>
+            <a href={design.url} target="_blank" rel="noreferrer">
+              {design.label}
+            </a>
+            <button type="button" className="link" aria-label="Close the design" onClick={design.onClose}>
+              Close
+            </button>
+          </header>
+          <iframe src={design.embed} title={design.label} allowFullScreen />
+        </section>
+      )}
       {adding && form && popAt && (
         <div className="block-pop" style={popAt}>
           <BlockForm from={selected} effect={form.effect} adding={adding} onClose={() => setForm(undefined)} />

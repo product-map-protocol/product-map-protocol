@@ -604,12 +604,31 @@ ul {
   overflow-wrap: anywhere;
 }
 
-.design-embed {
-  width: 100%;
-  aspect-ratio: 4 / 3;
+.design-pop {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  grid-template-rows: auto 1fr;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+
+.design-pop header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.design-pop iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .given li,

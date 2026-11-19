@@ -65,9 +65,11 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
   to do next. The details panel says the same for the selected part, and
   names the [skill](../../agents/) an agent uses for that step.
 - A part's [references](../../rfcs/0009-references.md) are listed under its
-  intent. A Figma link gets **Show the design**, which loads Figma's own embed
-  of that frame, so nothing is sent to Figma until you ask. People who can't
-  open the file in Figma see its sign-in page instead.
+  intent. A Figma link gets **Show on the map**, which opens Figma's own embed
+  of that frame in a card above the part. The card follows the part as the map
+  moves, and closes with Escape or when you pick another part. Nothing is sent
+  to Figma until you ask. People who can't open the file in Figma see its
+  sign-in page instead.
 - On a first visit, a card offers a tour of the screen in six short stops.
   **Show me around** starts it at any time. The card doesn't appear when the
   visualizer is embedded in another page.

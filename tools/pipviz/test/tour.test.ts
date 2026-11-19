@@ -17,6 +17,18 @@ test("a tall target gets the card beside it, and a target filling the screen get
   expect(placeCard({ left: 0, top: 0, width: 1440, height: 900 }, card, viewport)).toEqual({ left: 560, top: 716 });
 });
 
+test("a card can prefer to sit above its target, and falls back below when there's no room", () => {
+  const above = ["above", "below", "right", "left"] as const;
+  expect(placeCard({ left: 300, top: 400, width: 200, height: 60 }, card, viewport, 12, above)).toEqual({
+    left: 240,
+    top: 228,
+  });
+  expect(placeCard({ left: 300, top: 40, width: 200, height: 60 }, card, viewport, 12, above)).toEqual({
+    left: 240,
+    top: 112,
+  });
+});
+
 test("the card never leaves the screen", () => {
   const { left } = placeCard({ left: 1400, top: 20, width: 30, height: 30 }, card, viewport);
   expect(left).toBe(1440 - 320 - 8);

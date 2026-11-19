@@ -17,6 +17,7 @@ import { context, flow, journeys, overview, ripple } from "./layout.ts";
 import { fullTitle, model, STATE_GUIDE, STATE_LABEL, STATE_ORDER, title } from "./model.ts";
 import { completeness, sourcePaths, undescribedFiles } from "./coverage.ts";
 import { Missing } from "./Missing.tsx";
+import { type Reference } from "./references.ts";
 import { DraftBar, slug } from "./DraftBar.tsx";
 import { DraftTools } from "./DraftTools.tsx";
 import { markSeen, Tour, TourOffer, tourSeen } from "./Tour.tsx";
@@ -56,6 +57,8 @@ export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [build, setBuild] = useState<Id>();
   const [selected, setSelected] = useState<Id>();
+  const [design, setDesign] = useState<Reference>();
+  useEffect(() => setDesign(undefined), [selected]);
   const [view, setView] = useState<View>(VIEWS.find((each) => each === params.get("view")) ?? "ripple");
   const [code, setCode] = useState<string[]>();
   const [store, setStore] = useState<DraftStore>();
@@ -470,6 +473,7 @@ export function App() {
               linkStateOf={current.linkState}
               isEffect={current.isEffect}
               journeyOf={(id) => journeyIndex.get(id)}
+              design={design && { ...design, onClose: () => setDesign(undefined) }}
               adding={
                 store && snapshot.spec
                   ? {
@@ -608,6 +612,10 @@ export function App() {
             onRemoveLink={active ? (link: Link) => save(removeLink(active, link)) : undefined}
             isStep={(kind) => !current.isEffect(kind)}
             onSelect={setSelected}
+            onShowDesign={(shown) => {
+              setDesign(shown);
+              if (!["ripple", "flow", "all"].includes(view)) setView("ripple");
+            }}
           />
         ) : (
           <p className="quiet">Pick a subject to see its intent, claims and links.</p>

@@ -1,7 +1,6 @@
-import { useState } from "react";
 import type { Finding, GraphLink, Id, Statement, SubjectView } from "core";
 import { STATE_GUIDE, STATE_LABEL, title } from "./model.ts";
-import { reference } from "./references.ts";
+import { reference, type Reference } from "./references.ts";
 
 interface Props {
   view: SubjectView;
@@ -10,9 +9,10 @@ interface Props {
   isStep: (kind: string) => boolean;
   onSelect: (id: Id) => void;
   onRemoveLink?: ((link: GraphLink) => void) | undefined;
+  onShowDesign: (design: Reference) => void;
 }
 
-export function Details({ view, build, findings, isStep, onSelect, onRemoveLink }: Props) {
+export function Details({ view, build, findings, isStep, onSelect, onRemoveLink, onShowDesign }: Props) {
   const before = view.linksIn.filter((link) => isStep(link.kind)).map((link) => link.from);
   const next = view.linksOut.filter((link) => isStep(link.kind)).map((link) => link.to);
   const crumbs = view.id
@@ -48,7 +48,7 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink 
         ) : (
           <p className="quiet">No intent. Whatever the build does here is fine.</p>
         )}
-        {view.references.length > 0 && <References key={view.id} urls={view.references} />}
+        {view.references.length > 0 && <References urls={view.references} onShowDesign={onShowDesign} />}
       </section>
 
       {build && (
@@ -134,24 +134,20 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink 
   );
 }
 
-function References({ urls }: { urls: string[] }) {
-  const [shown, setShown] = useState<string>();
+function References({ urls, onShowDesign }: { urls: string[]; onShowDesign: (design: Reference) => void }) {
   return (
     <div className="references">
       <p className="quiet">Also written down or shown in:</p>
       <ul>
-        {urls.map(reference).map(({ url, label, embed }) => (
-          <li key={url}>
-            <a href={url} target="_blank" rel="noreferrer">
-              {label}
+        {urls.map(reference).map((each) => (
+          <li key={each.url}>
+            <a href={each.url} target="_blank" rel="noreferrer">
+              {each.label}
             </a>
-            {embed && shown !== url && (
-              <button type="button" className="button small" onClick={() => setShown(url)}>
-                Show the design
+            {each.embed && (
+              <button type="button" className="button small" onClick={() => onShowDesign(each)}>
+                Show on the map
               </button>
-            )}
-            {embed && shown === url && (
-              <iframe className="design-embed" src={embed} title={label} loading="lazy" allowFullScreen />
             )}
           </li>
         ))}
