@@ -64,9 +64,10 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 - **What these mean**, beside the legend, says what each state means and what
   to do next. The details panel says the same for the selected part, and
   names the [skill](../../agents/) an agent uses for that step.
-- A part's [references](../../rfcs/0009-references.md) are listed under its
-  intent. A Figma link gets **Show on the map**, which opens Figma's own embed
-  of that frame in a card above the part. The card follows the part as the map
+- A part's [references](../../rfcs/0009-references.md) sit beside its intent:
+  a link icon with a count opens the list, and a Figma icon appears when one of
+  them is a design. The Figma icon, or **Show on the map** in the list, opens
+  Figma's own embed of that frame in a card above the part. The card follows the part as the map
   moves, and closes with Escape or when you pick another part. Nothing is sent
   to Figma until you ask. People who can't open the file in Figma see its
   sign-in page instead.

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import type { Finding, GraphLink, Id, Statement, SubjectView } from "core";
 import { STATE_GUIDE, STATE_LABEL, title } from "./model.ts";
 import { reference, type Reference } from "./references.ts";
@@ -42,13 +43,17 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink,
       )}
 
       <section>
-        <h3>Intent</h3>
+        <div className="section-head">
+          <h3>Intent</h3>
+          {view.references.length > 0 && (
+            <ReferenceTools key={view.id} urls={view.references} onShowDesign={onShowDesign} />
+          )}
+        </div>
         {view.intent ? (
           <StatementText statement={view.intent} />
         ) : (
           <p className="quiet">No intent. Whatever the build does here is fine.</p>
         )}
-        {view.references.length > 0 && <References urls={view.references} onShowDesign={onShowDesign} />}
       </section>
 
       {build && (
@@ -134,25 +139,94 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink,
   );
 }
 
-function References({ urls, onShowDesign }: { urls: string[]; onShowDesign: (design: Reference) => void }) {
+function ReferenceTools({ urls, onShowDesign }: { urls: string[]; onShowDesign: (design: Reference) => void }) {
+  const references = urls.map(reference);
+  const design = references.find((each) => each.embed);
+  const [open, setOpen] = useState(false);
+  const tools = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => !tools.current?.contains(event.target as Node) && setOpen(false);
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    addEventListener("pointerdown", away);
+    addEventListener("keydown", escape);
+    return () => {
+      removeEventListener("pointerdown", away);
+      removeEventListener("keydown", escape);
+    };
+  }, [open]);
   return (
-    <div className="references">
-      <p className="quiet">Also written down or shown in:</p>
-      <ul>
-        {urls.map(reference).map((each) => (
-          <li key={each.url}>
-            <a href={each.url} target="_blank" rel="noreferrer">
-              {each.label}
-            </a>
-            {each.embed && (
-              <button type="button" className="button small" onClick={() => onShowDesign(each)}>
-                Show on the map
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+    <div className="reference-tools" ref={tools}>
+      {design && (
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={`Show the design on the map: ${design.label}`}
+          title="Show the design on the map"
+          onClick={() => onShowDesign(design)}
+        >
+          <FigmaMark />
+        </button>
+      )}
+      <button
+        type="button"
+        className="icon-button"
+        aria-expanded={open}
+        aria-label={`Where this is also written down or shown: ${references.length}`}
+        title="Where this is also written down or shown"
+        onClick={() => setOpen(!open)}
+      >
+        <LinkMark />
+        <span aria-hidden="true">{references.length}</span>
+      </button>
+      {open && (
+        <div className="reference-menu">
+          <p className="quiet">Also written down or shown in</p>
+          <ul>
+            {references.map((each) => (
+              <li key={each.url}>
+                <a href={each.url} target="_blank" rel="noreferrer">
+                  {each.label}
+                </a>
+                {each.embed && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => {
+                      onShowDesign(each);
+                      setOpen(false);
+                    }}
+                  >
+                    Show on the map
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
+  );
+}
+
+function FigmaMark() {
+  return (
+    <svg viewBox="0 0 38 57" aria-hidden="true">
+      <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
+      <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
+      <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" />
+      <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" />
+      <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" />
+    </svg>
+  );
+}
+
+function LinkMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" />
+      <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" />
+    </svg>
   );
 }
 

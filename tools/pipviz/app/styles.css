@@ -582,25 +582,74 @@ ul {
   font-size: 1.05rem;
 }
 
-.references {
-  display: grid;
-  gap: 0.3rem;
-  margin-top: 0.35rem;
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.references ul {
+.reference-tools {
+  position: relative;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.75rem;
+  min-width: 1.75rem;
+  justify-content: center;
+  padding: 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.icon-button:hover,
+.icon-button[aria-expanded="true"] {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+.icon-button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.reference-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
   display: grid;
   gap: 0.4rem;
+  width: min(18rem, 80vw);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+  font-size: 0.9rem;
+}
+
+.reference-menu ul {
+  display: grid;
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.references li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.6rem;
+.reference-menu li {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: start;
   overflow-wrap: anywhere;
 }
 
