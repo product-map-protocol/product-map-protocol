@@ -60,6 +60,11 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 - Colours show each subject's and link's state in the chosen build. A red
   dotted link was seen happening but nobody recorded it.
 - The address bar keeps the subject, view and build, so a view can be shared.
+- **What these mean**, beside the legend, says what each state means and what
+  to do next. The details panel says the same for the selected part.
+- The first visit walks through the screen in six short stops. **Show me
+  around** runs it again. It doesn't start on its own when the visualizer is
+  embedded in another page.
 
 ## Drafts
 
@@ -69,19 +74,28 @@ removes links. It's not part of the standard and nothing else reads it. Its
 format is [`schema/draft.schema.json`](schema/draft.schema.json), so an agent
 or an editor can write one directly.
 
-- The quickest way in is on the map: select a step and use **+** to add the
-  next step, or something it sets off. Name it, say what happens, choose how
-  it connects and which area it belongs to. If no draft is open, the first
-  block starts one.
-- Choose **New draft** and name what you're trying out. Select a step, then
-  **Add a step after this** (optionally slotting it in before the next step),
-  **Link to another part**, or **Write its intent**. Links can be removed in
-  the details panel.
-- The draft bar shows what the change misses, live: every effect further on
-  that a new or changed step doesn't link to. **Link it** adds the link if the
-  step affects it.
-- **Doesn't affect it** records that a flagged effect doesn't apply. That
-  decision is kept in the draft and becomes part of its requirements.
+- The draft bar takes a draft through three steps: **Make the change**,
+  **Decide what it affects** and **Confirm it**. Each shows when it's done,
+  and the bar opens on the step the draft is at. With no draft open, **New
+  draft** starts one.
+- **Make the change.** On the map, select a step and use **+** to add the
+  next step, or something it sets off: name it, say what happens, and choose
+  how it connects and which area it belongs to. If no draft is open, this
+  starts one. The selected part's panel offers **Add a step after this**
+  (optionally slotting it in before the next step), **Link to another part**
+  and **Write its intent**, and links can be removed in the details panel.
+- **Decide what it affects.** Every effect further on that a new or changed
+  step doesn't link to, live. **Link it** adds the link if the step affects
+  it. **Doesn't affect it** records that it doesn't, in the draft, and it
+  becomes part of the requirements.
+- **Confirm it** writes the draft into the spec as intents, once every
+  effect further on is linked or decided and the spec hasn't moved on since
+  the draft was made. It says first what it will write, including any step
+  whose claim it confirms as its intent (a step in the spec needs one), and
+  any link only the code has, which the spec can't remove. The spec's version
+  goes up: a minor version for additions, a major one for changes or
+  removals. Comments and layout in the spec files are kept, and nothing is
+  written if it would make the product invalid.
 - **Requirements** turns the draft into a document to hand to whoever builds
   it, person or agent: what and why, each requirement with an ID, given and
   within, what it won't affect, what's still open, acceptance checks, and the
@@ -90,14 +104,6 @@ or an editor can write one directly.
 - **Compare drafts** puts several drafts of the same idea side by side: what
   comes before and after the new steps, what reaches them, and how much they
   leave unaccounted for.
-- **Confirm draft** writes the draft into the spec as intents, once every
-  effect further on is linked or decided and the spec hasn't moved on since
-  the draft was made. It says first what it will write, including any step whose claim it confirms as its intent
-  (a step in the spec needs one), and any link only the code has, which the
-  spec can't remove. The spec's version goes up: a minor version for
-  additions, a major one for changes or removals. Comments and layout in the
-  spec files are kept, and nothing is written if it would make the product
-  invalid.
 - Over MCP, `review-draft` gives an agent the same check: open effects,
   everything the draft newly reaches with its side effects, what confirming
   would write, and what stands in the way. `confirm-draft` does the confirming,

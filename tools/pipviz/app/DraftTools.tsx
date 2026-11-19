@@ -4,6 +4,7 @@ import { slug } from "./DraftBar.tsx";
 import { fullTitle } from "./model.ts";
 
 interface Props {
+  draftTitle: string;
   selected: Id;
   intent: string | undefined;
   next: Id[];
@@ -16,7 +17,19 @@ interface Props {
   onIntent: (text: string, given: string[], within: string | undefined) => void;
 }
 
-export function DraftTools({ selected, intent, given, within, next, ids, kinds, onAddAfter, onLink, onIntent }: Props) {
+export function DraftTools({
+  draftTitle,
+  selected,
+  intent,
+  given,
+  within,
+  next,
+  ids,
+  kinds,
+  onAddAfter,
+  onLink,
+  onIntent,
+}: Props) {
   const [givenText, setGivenText] = useState(given.join("\n"));
   const [withinText, setWithinText] = useState(within ?? "");
   const [mode, setMode] = useState<"add" | "link" | "intent" | undefined>();
@@ -34,7 +47,7 @@ export function DraftTools({ selected, intent, given, within, next, ids, kinds, 
 
   return (
     <section className="draft-tools" aria-label="Change this in the draft">
-      <h3>In this draft</h3>
+      <h3>Change it in the draft: {draftTitle}</h3>
       <div className="draft-row">
         <button type="button" className="button small" onClick={() => setMode("add")}>
           Add a step after this

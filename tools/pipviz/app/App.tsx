@@ -14,11 +14,12 @@ import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Canvas, JOURNEY_COLOURS, type NewBlock } from "./Canvas.tsx";
 import { Details } from "./Details.tsx";
 import { context, flow, journeys, overview, ripple } from "./layout.ts";
-import { fullTitle, model, STATE_LABEL, title } from "./model.ts";
+import { fullTitle, model, STATE_GUIDE, STATE_LABEL, STATE_ORDER, title } from "./model.ts";
 import { completeness, sourcePaths, undescribedFiles } from "./coverage.ts";
 import { Missing } from "./Missing.tsx";
 import { DraftBar, slug } from "./DraftBar.tsx";
 import { DraftTools } from "./DraftTools.tsx";
+import { Tour, tourSeen } from "./Tour.tsx";
 import { CompareDrafts } from "./CompareDrafts.tsx";
 import { reviewDraft } from "./review.ts";
 import { requirements } from "./requirements.ts";
@@ -63,6 +64,7 @@ export function App() {
   const [query, setQuery] = useState("");
   const [asOf] = useState(() => Date.now());
   const [starting, setStarting] = useState(true);
+  const [touring, setTouring] = useState(false);
 
   const open = async (next: Snapshot) => {
     setSnapshot(next);
@@ -165,6 +167,11 @@ export function App() {
   );
   const journey = selected ? journeyList.find((each) => each.steps.includes(selected)) : undefined;
 
+  const loaded = Boolean(current);
+  useEffect(() => {
+    if (loaded && !tourSeen() && window.self === window.top) setTouring(true);
+  }, [loaded]);
+
   useEffect(() => {
     if (!current || !selected) return;
     const isStep = (kind: string) => !current.isEffect(kind);
@@ -250,10 +257,13 @@ export function App() {
               )}
             </button>
           )}
+          <button type="button" className="link" onClick={() => setTouring(true)}>
+            Show me around
+          </button>
         </header>
 
         {journeyList.length > 0 && !query.trim() && (
-          <nav aria-label="Journeys" className="journeys">
+          <nav aria-label="Journeys" className="journeys" data-tour="journeys">
             <h2>Journeys</h2>
             <ul>
               {journeyList.map((each) => (
@@ -330,7 +340,7 @@ export function App() {
 
       <main className="stage">
         <div className="toolbar" role="toolbar" aria-label="View">
-          <div className="segmented">
+          <div className="segmented" data-tour="views">
             <button type="button" aria-pressed={view === "ripple"} onClick={() => setView("ripple")}>
               What it affects
             </button>
@@ -497,10 +507,11 @@ export function App() {
         )}
       </main>
 
-      <aside className="inspector">
+      <aside className="inspector" data-tour="inspector">
         {subject && active && selected && (
           <DraftTools
             key={`${active.name} ${selected}`}
+            draftTitle={active.title}
             selected={selected}
             intent={drafted?.spec?.subjects.get(selected)?.intent?.text}
             next={subject.linksOut.filter((link) => !current.isEffect(link.kind)).map((link) => link.to)}
@@ -594,6 +605,7 @@ export function App() {
           <p className="quiet">Pick a subject to see its intent, claims and links.</p>
         )}
       </aside>
+      {touring && <Tour onClose={() => setTouring(false)} />}
     </div>
   );
 }
@@ -620,26 +632,53 @@ function Meter({ label, value, total }: { label: string; value: number; total: n
 }
 
 function Legend() {
-  const shown = [
-    "settled",
-    "improvement",
-    "stale-claim",
-    "bug",
-    "mismatch",
-    "wanted-not-built",
-    "unverified",
-    "unconstrained",
-  ] as const;
+  const [open, setOpen] = useState(false);
   return (
-    <ul className="legend" aria-label="Legend">
-      {shown.map((state) => (
-        <li key={state} className={`state-${state}`}>
-          <span className="dot" aria-hidden="true" />
-          {STATE_LABEL[state]}
+    <div className="legend-wrap" data-tour="legend">
+      <ul className="legend" aria-label="Legend">
+        {STATE_ORDER.map((state) => (
+          <li key={state} className={`state-${state}`}>
+            <span className="dot" aria-hidden="true" />
+            {STATE_LABEL[state]}
+          </li>
+        ))}
+        <li className="edge-key step">Leads to</li>
+        <li className="edge-key effect">Sets off</li>
+        <li>
+          <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Hide what these mean" : "What these mean"}
+          </button>
         </li>
-      ))}
-      <li className="edge-key step">Leads to</li>
-      <li className="edge-key effect">Sets off</li>
-    </ul>
+      </ul>
+      {open && (
+        <div className="state-guide">
+          <p>
+            A part is settled when the build does what's intended and a recent check shows it. Each other state says
+            what stands in the way, and what to do next.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">State</th>
+                <th scope="col">What it means</th>
+                <th scope="col">What to do next</th>
+              </tr>
+            </thead>
+            <tbody>
+              {STATE_ORDER.map((state) => (
+                <tr key={state} className={`state-${state}`}>
+                  <th scope="row">
+                    <span className="dot" aria-hidden="true" />
+                    {STATE_LABEL[state]}
+                  </th>
+                  <td>{STATE_GUIDE[state].means}</td>
+                  <td>{STATE_GUIDE[state].next}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }

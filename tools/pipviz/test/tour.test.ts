@@ -1,0 +1,23 @@
+import { expect, test } from "vitest";
+import { placeCard } from "../app/tour.ts";
+
+const viewport = { left: 0, top: 0, width: 1440, height: 900 };
+const card = { width: 320, height: 160 };
+
+test("the card sits below a target when there's room, centred on it", () => {
+  expect(placeCard({ left: 300, top: 20, width: 400, height: 40 }, card, viewport)).toEqual({ left: 340, top: 72 });
+});
+
+test("the card goes above a target near the bottom", () => {
+  expect(placeCard({ left: 300, top: 800, width: 400, height: 60 }, card, viewport)).toEqual({ left: 340, top: 628 });
+});
+
+test("a tall target gets the card beside it, and a target filling the screen gets it inside, near its foot", () => {
+  expect(placeCard({ left: 1100, top: 0, width: 340, height: 900 }, card, viewport)).toEqual({ left: 768, top: 370 });
+  expect(placeCard({ left: 0, top: 0, width: 1440, height: 900 }, card, viewport)).toEqual({ left: 560, top: 716 });
+});
+
+test("the card never leaves the screen", () => {
+  const { left } = placeCard({ left: 1400, top: 20, width: 30, height: 30 }, card, viewport);
+  expect(left).toBe(1440 - 320 - 8);
+});

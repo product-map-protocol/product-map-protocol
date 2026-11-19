@@ -1,5 +1,5 @@
 import type { Finding, GraphLink, Id, Statement, SubjectView } from "core";
-import { STATE_LABEL, title } from "./model.ts";
+import { STATE_GUIDE, STATE_LABEL, title } from "./model.ts";
 
 interface Props {
   view: SubjectView;
@@ -73,6 +73,14 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink 
           ))}
           {view.states.length === 0 && <li className="quiet">No builds loaded.</li>}
         </ul>
+        {[...new Set(view.states.map((entry) => entry.state))].map((state) => (
+          <div key={state} className="state-next">
+            <p className="quiet">{STATE_GUIDE[state].means}</p>
+            <p>
+              <strong>Next:</strong> {STATE_GUIDE[state].next}
+            </p>
+          </div>
+        ))}
       </section>
 
       {own.length > 0 && (

@@ -5,10 +5,9 @@ interface Props {
   review: Review;
   error: string | undefined;
   onConfirm: () => void;
-  onCancel: () => void;
 }
 
-export function ConfirmPanel({ review, error, onConfirm, onCancel }: Props) {
+export function ConfirmPanel({ review, error, onConfirm }: Props) {
   const { plan } = review;
   const intents = plan.subjects.filter(
     (subject) => subject.intent && !plan.adopted.some((each) => each.id === subject.id),
@@ -73,9 +72,6 @@ export function ConfirmPanel({ review, error, onConfirm, onCancel }: Props) {
       <div className="draft-row">
         <button type="button" className="button primary small" onClick={onConfirm} disabled={!review.ready}>
           Confirm as intended
-        </button>
-        <button type="button" className="button small" onClick={onCancel}>
-          Keep drafting
         </button>
       </div>
     </div>

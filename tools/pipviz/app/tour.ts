@@ -1,0 +1,63 @@
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export interface Stop {
+  target: string;
+  title: string;
+  body: string;
+}
+
+export const STOPS: Stop[] = [
+  {
+    target: "map",
+    title: "The map",
+    body: "The part you picked sits in the middle, with what it leads to and what it sets off around it. Click any part to move to it.",
+  },
+  {
+    target: "views",
+    title: "Ways to look at it",
+    body: "See what a part affects, the flow it belongs to, the whole product at once, or what isn't described yet.",
+  },
+  {
+    target: "legend",
+    title: "Where each part stands",
+    body: "The colour of a part says whether the build does what's intended, and whether anyone has checked. Open What these mean to see what to do about each.",
+  },
+  {
+    target: "journeys",
+    title: "Journeys",
+    body: "The paths people take through the product. Pick one to follow it, or find any part by name above.",
+  },
+  {
+    target: "inspector",
+    title: "The part itself",
+    body: "What the part is meant to do, what this build does, where it stands and what to do next, and everything it links to.",
+  },
+  {
+    target: "draft",
+    title: "Changing the product",
+    body: "Start a draft to try a change on the map. You make the change, decide what it affects further on, then confirm it. The spec stays as it is until you do.",
+  },
+];
+
+const MARGIN = 8;
+
+export function placeCard(target: Box, card: { width: number; height: number }, viewport: Box, gap = 12) {
+  const clampX = (x: number) => Math.max(MARGIN, Math.min(x, viewport.width - card.width - MARGIN));
+  const clampY = (y: number) => Math.max(MARGIN, Math.min(y, viewport.height - card.height - MARGIN));
+  const below = target.top + target.height + gap;
+  const above = target.top - gap - card.height;
+  const right = target.left + target.width + gap;
+  const left = target.left - gap - card.width;
+  const centredX = clampX(target.left + target.width / 2 - card.width / 2);
+  const centredY = clampY(target.top + target.height / 2 - card.height / 2);
+  if (below + card.height <= viewport.height - MARGIN) return { left: centredX, top: below };
+  if (above >= MARGIN) return { left: centredX, top: above };
+  if (right + card.width <= viewport.width - MARGIN) return { left: right, top: centredY };
+  if (left >= MARGIN) return { left, top: centredY };
+  return { left: centredX, top: clampY(target.top + target.height - card.height - gap * 2) };
+}

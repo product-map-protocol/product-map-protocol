@@ -217,7 +217,7 @@ export function Canvas({
   };
 
   return (
-    <div className="canvas-wrap" ref={wrap}>
+    <div className="canvas-wrap" ref={wrap} data-tour="map">
       <svg
         ref={svg}
         className="canvas"
