@@ -1,0 +1,56 @@
+as-of: 2026-11-20T12:00:00Z
+builds:
+  live:
+    states:
+      stories: unverified
+      stories/submit: unverified
+      stories/submit/text: improvement
+      stories/newest: unverified
+      stories/ask: settled
+      stories/show: settled
+      stories/repost: unverified
+      stories/hide: unverified
+      ranking: unverified
+      ranking/front-page: unverified
+      ranking/no-karma-boost: unverified
+      ranking/penalties: unverified
+      voting: unverified
+      voting/upvote: unverified
+      voting/downvote: unverified
+      comments: unverified
+      comments/reply: unverified
+      comments/delay: unverified
+      comments/closed: unverified
+      comments/faded: unverified
+      comments/ranking: unverified
+      moderation: unverified
+      moderation/flag: unverified
+      moderation/dead: unverified
+      moderation/vouch: unverified
+      moderation/deleted: unverified
+      accounts: unverified
+      accounts/karma: unverified
+      accounts/new: unverified
+      accounts/noprocrast: unverified
+      jobs: unverified
+      jobs/ads: settled
+      jobs/one-at-a-time: settled
+      jobs/who-is-hiring: unverified
+    links:
+      - {from: stories/submit, leads-to: stories/newest, state: unverified}
+      - {from: stories/newest, leads-to: ranking/front-page, state: unverified}
+      - {from: ranking/penalties, changes: ranking/front-page, state: unverified}
+      - {from: voting/upvote, changes: ranking/front-page, state: unverified}
+      - {from: voting/upvote, changes: accounts/karma, state: unverified}
+      - {from: voting/downvote, changes: accounts/karma, state: unverified}
+      - {from: voting/downvote, triggers: comments/faded, state: unverified}
+      - {from: comments/closed, changes: comments/reply, state: unverified}
+      - {from: moderation/flag, changes: ranking/penalties, state: unverified}
+      - {from: moderation/flag, triggers: moderation/dead, state: unverified}
+      - {from: moderation/dead, changes: comments/closed, state: unverified}
+      - {from: moderation/vouch, changes: moderation/dead, state: unverified}
+      - {from: accounts/karma, unlocks: voting/downvote, state: unverified}
+      - {from: accounts/karma, unlocks: moderation/flag, state: unverified}
+      - {from: accounts/karma, unlocks: moderation/vouch, state: unverified}
+      - {from: jobs/one-at-a-time, changes: ranking/front-page, state: unverified}
+    flags: []

@@ -1,0 +1,18 @@
+spec: "0.1"
+subjects:
+  - id: accounts
+    intent: Anyone can make an account to submit, comment and vote.
+  - id: accounts/karma
+    intent: A user's karma is roughly the upvotes on their posts minus the downvotes.
+    links:
+      - unlocks: voting/downvote
+      - unlocks: moderation/flag
+      - unlocks: moderation/vouch
+  - id: accounts/new
+    intent: A new account's username is shown in green.
+  - id: accounts/noprocrast
+    intent: >-
+      With noprocrast on, a user can stay on the site for maxvisit minutes and
+      is then kept away for minaway minutes, 20 and 180 unless they change them.
+    references:
+      - https://news.ycombinator.com/newsfaq.html

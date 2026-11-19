@@ -1,0 +1,22 @@
+spec: "0.1"
+product:
+  id: hacker-news
+  name: Hacker News
+version: "1.0.0"
+settled-within: 30 days
+files:
+  - stories.spec.yaml
+  - discussion.spec.yaml
+  - moderation.spec.yaml
+  - accounts.spec.yaml
+  - jobs.spec.yaml
+terms:
+  story: A title with a link, or a title with text, that someone submitted.
+  post: A story or a comment.
+  karma: Roughly the upvotes on a user's posts minus the downvotes.
+  dead: A post hidden from everyone who hasn't turned on showdead.
+  showdead: A profile setting that shows dead posts.
+link-kinds:
+  unlocks:
+    meaning: Passing a karma threshold here makes that available to the user.
+    effect: true

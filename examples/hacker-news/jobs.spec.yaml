@@ -1,0 +1,16 @@
+spec: "0.1"
+subjects:
+  - id: jobs
+    intent: YC startups advertise jobs, and everyone can post in a monthly hiring thread.
+  - id: jobs/ads
+    intent: A job ad appears on the front page without votes, points or comments.
+    references:
+      - https://news.ycombinator.com/newsfaq.html
+  - id: jobs/one-at-a-time
+    intent: Only one job ad is on the front page at a time, and it starts partway down.
+    links:
+      - changes: ranking/front-page
+  - id: jobs/who-is-hiring
+    intent: >-
+      The whoishiring account posts a Who is hiring? thread on the first
+      weekday of each month, and only that account may post it.

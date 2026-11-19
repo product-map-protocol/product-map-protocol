@@ -53,7 +53,7 @@ export default defineConfig({
           badge: { text: "v0.1", variant: "note" },
           items: [{ autogenerate: { directory: "spec" } }],
         },
-        { label: "Examples", items: [{ label: "Timed Tickets and WordPress", link: "/examples/" }] },
+        { label: "Examples", items: [{ label: "Timed Tickets, WordPress and Hacker News", link: "/examples/" }] },
         {
           label: "Tools",
           items: [

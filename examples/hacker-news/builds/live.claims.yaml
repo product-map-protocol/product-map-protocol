@@ -1,0 +1,156 @@
+claims: "0.1"
+build: live
+spec-version: "1.0.0"
+subjects:
+  - id: accounts
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: accounts/karma
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - unlocks: voting/downvote
+      - unlocks: moderation/flag
+      - unlocks: moderation/vouch
+  - id: accounts/new
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: accounts/noprocrast
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: comments
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: comments/reply
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: comments/delay
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: comments/closed
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - changes: comments/reply
+  - id: comments/faded
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: comments/ranking
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: jobs
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: jobs/ads
+    same-as-intent: true
+    source: the FAQ, and what the public API shows signed out
+    links: []
+  - id: jobs/one-at-a-time
+    same-as-intent: true
+    source: the FAQ, and what the public API shows signed out
+    links:
+      - changes: ranking/front-page
+  - id: jobs/who-is-hiring
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: moderation
+    same-as-intent: true
+    source: the Hacker News guidelines
+    links: []
+  - id: moderation/flag
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - changes: ranking/penalties
+      - triggers: moderation/dead
+  - id: moderation/dead
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - changes: comments/closed
+  - id: moderation/vouch
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - changes: moderation/dead
+  - id: moderation/deleted
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: stories
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: stories/submit
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - leads-to: stories/newest
+  - id: stories/submit/text
+    claim: Links in a text post's text are shown as links.
+    source: what the public API shows signed out
+    links: []
+  - id: stories/newest
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - leads-to: ranking/front-page
+  - id: stories/ask
+    same-as-intent: true
+    source: the FAQ, and what the public API shows signed out
+    links: []
+  - id: stories/show
+    same-as-intent: true
+    source: the FAQ, and what the public API shows signed out
+    links: []
+  - id: stories/repost
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: stories/hide
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: ranking
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: ranking/front-page
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: ranking/no-karma-boost
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: ranking/penalties
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - changes: ranking/front-page
+  - id: voting
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links: []
+  - id: voting/upvote
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - changes: ranking/front-page
+      - changes: accounts/karma
+  - id: voting/downvote
+    same-as-intent: true
+    source: the Hacker News FAQ
+    links:
+      - changes: accounts/karma
+      - triggers: comments/faded

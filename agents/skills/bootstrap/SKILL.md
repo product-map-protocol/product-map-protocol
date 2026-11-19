@@ -32,6 +32,11 @@ takes, `triggers` for what it sets off on its own, `changes` for what it
 updates. Claim only what you can back: if you haven't seen it or read it in
 the code, leave it out.
 
+Without the code, such as for a hosted product you don't run, claim only
+what you can see the product do from outside, and say where in `source`: a
+page, a public API, or the product's own documentation. Claims that rest on
+documentation alone say so.
+
 ## 3. Check it
 
 `validate`, and fix every error, including the lints for implementation

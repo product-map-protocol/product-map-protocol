@@ -1,5 +1,21 @@
 # Examples
 
+Three products, mapped three ways. Timed Tickets is made up, so its claims
+and reports are written to show every state. WordPress and Hacker News are
+real, and show the two ways to map a product someone else built:
+
+| | From the code: [WordPress](#wordpress) | From outside: [Hacker News](#hacker-news) |
+|---|---|---|
+| Intents come from | Its documentation | Its FAQ and guidelines |
+| Claims come from | Reading the source, so each `source` names a file and its functions | What anyone can see, so each `source` names the page or the public API |
+| Checks run against | A copy run locally, which the check can act on | The live site, signed out, only reading |
+| Revision | A tag and commit, so every claim is about known code | None: the site doesn't say what's deployed |
+| What stays unverified | What the check doesn't cover | Everything that needs an account, such as voting or flagging |
+
+Mapping from outside is weaker evidence, and the map says so: claims that
+rest only on the FAQ say that in their `source`, and what no check can reach
+stays unverified rather than looking settled.
+
 ## Timed Tickets
 
 [`timed-tickets/`](timed-tickets/) describes a fictional product for booking
@@ -87,3 +103,46 @@ to see the fix, or add `?view=all` to see every part and link at once.
 
 To repeat the check, run `wordpress/verify/run.sh`. It needs Node 24 and
 takes about three minutes.
+
+## Hacker News
+
+[`hacker-news/`](hacker-news/) describes how
+[Hacker News](https://news.ycombinator.com/) behaves, as its public pages
+describe it and as anyone can see it from outside. Its code isn't public, so
+this is a map made without it. It's an unofficial description, not made or
+checked by Hacker News or Y Combinator.
+
+| File | Shows |
+|---|---|
+| [`product.spec.yaml`](hacker-news/product.spec.yaml) and the other `.spec.yaml` files | The intents, taken from the [FAQ](https://news.ycombinator.com/newsfaq.html), the [guidelines](https://news.ycombinator.com/newsguidelines.html) and the [Show HN rules](https://news.ycombinator.com/showhn.html), and a declared link kind, `unlocks` |
+| [`builds/live.claims.yaml`](hacker-news/builds/live.claims.yaml) | What the live site does. Each `source` says whether a claim rests on the FAQ alone or on what the public API shows |
+| [`reports/live.observations.yaml`](hacker-news/reports/live.observations.yaml) | One read-only check of the live site, made with [`verify/run.mjs`](hacker-news/verify/run.mjs) |
+| [`expected.yaml`](hacker-news/expected.yaml) | Every state and flag a tool should work out, as of a fixed moment |
+
+### What to look for
+
+- The FAQ says a text post can't contain a link: "You can't." But 4 of the 24
+  text posts on the Ask and Show lists had clickable links in their text, so
+  `stories/submit/text` is an improvement still to make. From outside, the
+  map can't tell whether the rule isn't enforced, or moderators added the
+  links, or the FAQ is out of date. A person decides whether to change the
+  site or the intent.
+- Karma unlocks what a user can do. `accounts/karma` links to downvoting,
+  flagging and vouching with `unlocks`, a link kind the spec declares as an
+  effect. Following the links from an upvote reaches karma, then flagging,
+  then a dead post, then a thread closed to replies.
+- The FAQ leaves its thresholds unstated, such as how much karma flagging
+  needs, so the intents leave them unstated too.
+- Everything that needs an account stays unverified, which is honest: the
+  check never signs in, posts or votes.
+
+To look at it, run this from the `examples/` folder:
+
+```sh
+pmpviz view --product hacker-news
+```
+
+To repeat the check, run `node verify/run.mjs > reports/live.observations.yaml`
+from `hacker-news/`. It needs Node 18 or later, reads a few hundred items from the
+public API, and takes a few seconds. The live site changes all the time, so
+the counts in a new report will differ.

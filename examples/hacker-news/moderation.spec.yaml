@@ -1,0 +1,25 @@
+spec: "0.1"
+subjects:
+  - id: moderation
+    intent: Users and moderators keep posts that break the guidelines out of view.
+    references:
+      - https://news.ycombinator.com/newsguidelines.html
+  - id: moderation/flag
+    intent: Above a small karma threshold, a user can flag a post.
+    links:
+      - changes: ranking/penalties
+      - triggers: moderation/dead
+  - id: moderation/dead
+    intent: >-
+      Enough flags, or a moderator, make a post dead. A dead post is hidden
+      from anyone who hasn't turned on showdead.
+    links:
+      - changes: comments/closed
+  - id: moderation/vouch
+    intent: >-
+      Above a small karma threshold, a user can vouch for a dead post. Enough
+      vouches bring it back.
+    links:
+      - changes: moderation/dead
+  - id: moderation/deleted
+    intent: A deleted post stays hidden, even with showdead on.

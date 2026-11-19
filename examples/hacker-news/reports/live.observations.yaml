@@ -1,0 +1,85 @@
+observations: "0.1"
+build: live
+spec-version: "1.0.0"
+verifier:
+  agent: verify/run.mjs
+  configuration: Signed out, through the public API at hacker-news.firebaseio.com/v0, reading only
+selection: stories/ask, stories/submit/text, stories/show, jobs/ads and jobs/one-at-a-time
+started: 2026-11-19T17:36:58Z
+finished: 2026-11-19T17:37:01Z
+results:
+  - id: stories/ask
+    checked: both
+    at: 2026-11-19T17:37:01Z
+    result: matches
+    evidence:
+      - text: >-
+          None of the 21 posts on the Ask list was a link, and 11 of them weren't
+          titled Ask HN.
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: >-
+            None of the 85 stories with links on the first three front pages were on
+            the Ask list.
+  - id: stories/submit/text
+    checked: intent
+    at: 2026-11-19T17:37:01Z
+    result: does-not-match
+    evidence:
+      - text: >-
+          4 of the 24 text posts on the Ask and Show lists had a link in their
+          text.
+  - id: stories/submit/text
+    checked: claim
+    at: 2026-11-19T17:37:01Z
+    result: matches
+    evidence:
+      - text: >-
+          4 of the 24 text posts on the Ask and Show lists had a link in their
+          text.
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: >-
+            The other 20 had none, so the check tells the two apart.
+  - id: stories/show
+    checked: both
+    at: 2026-11-19T17:37:01Z
+    result: matches
+    evidence:
+      - text: >-
+          All 164 posts on the Show list were titled Show HN.
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: >-
+            None of the 81 other stories on the first three front pages were on the
+            Show list.
+  - id: jobs/ads
+    checked: both
+    at: 2026-11-19T17:37:01Z
+    result: matches
+    evidence:
+      - text: >-
+          None of the 31 open job ads had comments or a comment count.
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: >-
+            81 stories on the first three front pages had comments, so the check
+            sees them where they are.
+  - id: jobs/one-at-a-time
+    checked: both
+    at: 2026-11-19T17:37:01Z
+    result: matches
+    evidence:
+      - text: >-
+          Job ads on the first three front pages: 0, 1, 0. The top story wasn't
+          one.
+    negative-control:
+      result: does-not-match
+      evidence:
+        - text: >-
+            31 job ads were open at the time, so the front pages could have shown
+            more than one.

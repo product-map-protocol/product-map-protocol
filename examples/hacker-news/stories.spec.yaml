@@ -1,0 +1,62 @@
+spec: "0.1"
+subjects:
+  - id: stories
+    intent: People submit links and text posts, and the community votes on which deserve attention.
+    references:
+      - https://news.ycombinator.com/newsfaq.html
+  - id: stories/submit
+    intent: A signed-in user submits a title with either a link or text.
+    references:
+      - https://news.ycombinator.com/newsfaq.html
+    links:
+      - leads-to: stories/newest
+  - id: stories/submit/text
+    intent: >-
+      A text post's text can't contain a link. To share a link with comments,
+      submit the link, then add a comment.
+    references:
+      - https://news.ycombinator.com/newsfaq.html
+  - id: stories/newest
+    intent: A new story appears on the newest page as soon as it's submitted.
+    links:
+      - leads-to: ranking/front-page
+  - id: stories/ask
+    intent: The Ask page lists questions and other text posts, none of which is a link.
+    references:
+      - https://news.ycombinator.com/newsfaq.html
+  - id: stories/show
+    intent: The Show page lists only posts titled Show HN.
+    references:
+      - https://news.ycombinator.com/showhn.html
+  - id: stories/repost
+    intent: >-
+      A story can be posted again if it got no significant attention in about
+      the last year. Otherwise the repost is buried as a duplicate.
+  - id: stories/hide
+    intent: Hiding a story removes it from that user's own view, and no one else's.
+  - id: ranking
+    intent: The front page shows the stories the community currently finds most interesting.
+  - id: ranking/front-page
+    intent: Stories rank by their points divided by a power of the time since they were submitted.
+    references:
+      - https://news.ycombinator.com/newsfaq.html
+  - id: ranking/no-karma-boost
+    intent: A user's karma doesn't raise the rank of what they post.
+  - id: ranking/penalties
+    intent: Flags, anti-abuse software, overheated threads and moderators can lower a story's rank.
+    links:
+      - changes: ranking/front-page
+  - id: voting
+    intent: Signed-in users vote on stories and comments.
+  - id: voting/upvote
+    intent: A signed-in user can upvote a story or a comment.
+    links:
+      - changes: ranking/front-page
+      - changes: accounts/karma
+  - id: voting/downvote
+    intent: >-
+      Above a karma threshold, a user can downvote comments. Stories have no
+      down arrow, and neither do direct replies to the user's own posts.
+    links:
+      - changes: accounts/karma
+      - triggers: comments/faded

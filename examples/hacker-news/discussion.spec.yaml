@@ -1,0 +1,22 @@
+spec: "0.1"
+subjects:
+  - id: comments
+    intent: Each story has a thread where signed-in users discuss it.
+  - id: comments/reply
+    intent: A signed-in user can reply to a story or a comment while its thread is open.
+  - id: comments/delay
+    intent: >-
+      The delay setting holds a user's new comments back from everyone else for
+      up to 10 minutes.
+    references:
+      - https://news.ycombinator.com/newsfaq.html
+  - id: comments/closed
+    intent: >-
+      A thread stops taking new comments two weeks after the story was
+      submitted, or sooner if the story is killed.
+    links:
+      - changes: comments/reply
+  - id: comments/faded
+    intent: A downvoted comment is shown faded in the thread, and in normal text on its own page.
+  - id: comments/ranking
+    intent: Comments in a thread are ranked like stories, by points and age.
