@@ -1302,3 +1302,23 @@ ul {
       height 0.2s;
   }
 }
+
+.tour-offer {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 40;
+  display: grid;
+  gap: 0.6rem;
+  width: min(300px, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+.tour-offer p {
+  margin: 0;
+}

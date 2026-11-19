@@ -61,3 +61,11 @@ export function placeCard(target: Box, card: { width: number; height: number }, 
   if (left >= MARGIN) return { left, top: centredY };
   return { left: centredX, top: clampY(target.top + target.height - card.height - gap * 2) };
 }
+
+export function visibleBox(rect: Box, viewport: Box, inset = 4): Box {
+  const left = Math.max(rect.left, inset);
+  const top = Math.max(rect.top, inset);
+  const right = Math.min(rect.left + rect.width, viewport.width - inset);
+  const bottom = Math.min(rect.top + rect.height, viewport.height - inset);
+  return { left, top, width: right - left, height: bottom - top };
+}

@@ -19,7 +19,7 @@ import { completeness, sourcePaths, undescribedFiles } from "./coverage.ts";
 import { Missing } from "./Missing.tsx";
 import { DraftBar, slug } from "./DraftBar.tsx";
 import { DraftTools } from "./DraftTools.tsx";
-import { Tour, tourSeen } from "./Tour.tsx";
+import { markSeen, Tour, TourOffer, tourSeen } from "./Tour.tsx";
 import { CompareDrafts } from "./CompareDrafts.tsx";
 import { reviewDraft } from "./review.ts";
 import { requirements } from "./requirements.ts";
@@ -65,6 +65,7 @@ export function App() {
   const [asOf] = useState(() => Date.now());
   const [starting, setStarting] = useState(true);
   const [touring, setTouring] = useState(false);
+  const [offering, setOffering] = useState(false);
 
   const open = async (next: Snapshot) => {
     setSnapshot(next);
@@ -169,7 +170,7 @@ export function App() {
 
   const loaded = Boolean(current);
   useEffect(() => {
-    if (loaded && !tourSeen() && window.self === window.top) setTouring(true);
+    if (loaded && !tourSeen() && window.self === window.top) setOffering(true);
   }, [loaded]);
 
   useEffect(() => {
@@ -257,7 +258,14 @@ export function App() {
               )}
             </button>
           )}
-          <button type="button" className="link" onClick={() => setTouring(true)}>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              setOffering(false);
+              setTouring(true);
+            }}
+          >
             Show me around
           </button>
         </header>
@@ -605,6 +613,18 @@ export function App() {
           <p className="quiet">Pick a subject to see its intent, claims and links.</p>
         )}
       </aside>
+      {offering && !touring && (
+        <TourOffer
+          onStart={() => {
+            setOffering(false);
+            setTouring(true);
+          }}
+          onDismiss={() => {
+            markSeen();
+            setOffering(false);
+          }}
+        />
+      )}
       {touring && <Tour onClose={() => setTouring(false)} />}
     </div>
   );

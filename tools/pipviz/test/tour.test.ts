@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { placeCard } from "../app/tour.ts";
+import { placeCard, visibleBox } from "../app/tour.ts";
 
 const viewport = { left: 0, top: 0, width: 1440, height: 900 };
 const card = { width: 320, height: 160 };
@@ -20,4 +20,15 @@ test("a tall target gets the card beside it, and a target filling the screen get
 test("the card never leaves the screen", () => {
   const { left } = placeCard({ left: 1400, top: 20, width: 30, height: 30 }, card, viewport);
   expect(left).toBe(1440 - 320 - 8);
+});
+
+test("the highlight stays a little inside the screen, so its whole outline shows", () => {
+  const rect = { left: 362, top: 352, width: 1756, height: 1100 };
+  expect(visibleBox(rect, viewport)).toEqual({ left: 362, top: 352, width: 1074, height: 544 });
+  expect(visibleBox({ left: -20, top: 10, width: 100, height: 50 }, viewport)).toEqual({
+    left: 4,
+    top: 10,
+    width: 76,
+    height: 50,
+  });
 });

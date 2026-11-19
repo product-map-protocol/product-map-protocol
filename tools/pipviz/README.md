@@ -62,9 +62,9 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 - The address bar keeps the subject, view and build, so a view can be shared.
 - **What these mean**, beside the legend, says what each state means and what
   to do next. The details panel says the same for the selected part.
-- The first visit walks through the screen in six short stops. **Show me
-  around** runs it again. It doesn't start on its own when the visualizer is
-  embedded in another page.
+- On a first visit, a card offers a tour of the screen in six short stops.
+  **Show me around** starts it at any time. The card doesn't appear when the
+  visualizer is embedded in another page.
 
 ## Drafts
 
