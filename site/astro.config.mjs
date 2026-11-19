@@ -32,6 +32,13 @@ export default defineConfig({
           ],
         },
         {
+          label: "Blog",
+          items: [
+            { label: "All posts", link: "/blog/" },
+            { label: "Introducing the protocol", link: "/blog/introducing/" },
+          ],
+        },
+        {
           label: "Learn",
           items: [
             { label: "The ideas", link: "/learn/" },

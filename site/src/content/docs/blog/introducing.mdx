@@ -1,0 +1,141 @@
+---
+title: Introducing the Product Intents Protocol
+description: An open format for describing what a product is meant to do, so people and agents can see what a change touches before it ships.
+---
+
+_19 November 2026, by the project's maintainers_
+
+Ask a team how their product is meant to behave and the answer lives in a
+dozen places: tickets, PRDs, a design file, a support macro, the head of
+whoever built it. None of them say how the parts connect. So when someone
+changes one part, nobody can see what it touches further along: the email
+three steps later, the count that drifts, the export that never gets
+cleaned up. You find out after it ships.
+
+That gets worse as more code is written by agents. An agent can read the
+code, but the code only says what the product does, not what it's meant to
+do, and not what else depends on it.
+
+The Product Intents Protocol is an open format for writing that down, in a
+form people and agents read the same way.
+
+## The idea
+
+A product is described as a tree of parts, named after what they do
+(`checkout/pay`, `bookings/cancel`), not after the code that does it. Each
+part can carry three records, in separate files:
+
+- an **intent**, how it should behave, which people decide;
+- a **claim** per build, what that build does, often written by an agent
+  reading the code;
+- **observations**, what a check of the running build found, with evidence.
+
+When intent and claim disagree, the latest observation says what kind of
+problem you have. If the build does what the claim says, it's an
+improvement still to build. If it does what the intent says, the claim is
+out of date. If it does neither, it's a bug.
+
+Parts are linked: one step leads to the next, a step triggers an email, a
+cancellation changes a count. Following the links gives everything a change
+reaches, and the tools flag every effect a change doesn't account for.
+
+## A worked example: scheduled posts in WordPress
+
+WordPress's documentation says a scheduled post is published at the time you
+pick. In the code, scheduled work only runs when someone loads a page, so on
+a quiet site posts go out late. This is well known, and it makes a good test,
+because the gap is real and the code is public.
+
+We described 71 parts of WordPress 7.1.4 from its source, and then checked
+this one against a running copy. A post due at 13:45:37 was still
+unpublished at 13:47:08. One visit to the home page published it eight
+seconds later. That check is recorded as an observation, so the part's state,
+an improvement to build, rests on a run of the real thing rather than on a
+reading of the code.
+
+Then we drafted a fix: a timer on the server that runs the scheduled work
+every minute, whether or not anyone visits.
+
+Adding that one step reached far more than publishing. Scheduled work also
+empties the trash, deletes unused drafts, expires old data exports and runs
+automatic updates. Each of those now happens on time too, and the draft links
+the timer to them, because whoever builds the fix needs to know. Further
+along again are things the fix doesn't change: publishing still sends pings
+and updates category counts, and emptying the trash still deletes posts. The
+draft marks each of those eleven as not affected. It can't be confirmed while
+any effect is left undecided.
+[Open the draft in the playground](/demo/?example=wordpress&subject=site/server-timer&draft=run-scheduled-work-on-time)
+to see it on the map.
+
+Out of the draft comes a requirements document for whoever builds it, person
+or agent. It lists what to build, what must behave exactly as before, and an
+acceptance check for each, with no technology named. An excerpt:
+
+```md title="pipviz requirements run-scheduled-work-on-time"
+### R-site/server-timer: Site › Server timer (new)
+
+A timer on the server runs the site's scheduled work every minute,
+whether or not anyone visits.
+
+## Won't affect
+
+- Posts › Pings: not affected (Posts › Publish triggers Posts › Pings).
+- Posts › Delete: not affected (Trash › Empty triggers Posts › Delete).
+
+## Acceptance
+
+- [ ] Site › Server timer triggers Posts › Publish within 1 minute.
+- [ ] Posts › Pings behaves exactly as before.
+```
+
+When the change ships, `pipviz diff` compares the new description with the
+old one and lists anything further along that the change missed.
+
+## Agents
+
+The description is meant to be complete enough for an agent to work from:
+to explain the product, to turn a request into a draft, to build a confirmed
+change and keep the claims current, and to check a build and record what it
+saw. Six reference skills do this, served as prompts by an MCP server, so
+any MCP client can use them.
+
+One rule holds throughout. An agent writes claims and observations, but it
+never decides an intent. It writes one only when a person tells it to, after
+showing exactly what will be written and every effect left unaccounted for.
+Otherwise the description slowly becomes whatever the code happens to do.
+
+## Why a standard
+
+The format is plain YAML with JSON Schemas. The questions tools ask of it,
+such as where a build stands or what a part affects, have fixed answer
+shapes, and work over MCP. A conformance suite checks that a tool reads
+products correctly, and `pipviz conform` runs it against any implementation.
+Changes go through public RFCs.
+
+That's so other tools can read the same files: an editor plugin, a test
+runner that writes observations, a different visualizer. None of them
+should have to agree with ours to work.
+
+## Where it stands
+
+This is version 0.1, and it's a draft. The format, the schemas and eight
+RFCs are written, and seven are accepted. The one on mapping an existing app
+is still open. Alongside WordPress there's a made-up ticketing product that
+uses every rule, and we've mapped a private production app of about 110
+parts from its code.
+
+What isn't done: reference products for checking verifiers, a published
+home for the schemas, and a settled way to keep candidate intents before a
+person confirms them. The visualizer and command line, `pipviz`, are the
+reference tools, and the only ones so far.
+
+## Try it
+
+- The [playground](/playground/) runs the visualizer in your browser on both
+  examples.
+- [The ideas](/learn/) walks through the format in five minutes, with a path
+  for product people and one for engineers.
+- `npx pipviz view` opens the map on your own product.
+- The [specification](/spec/) and the
+  [repository](https://github.com/linearza/product-intents-protocol) have
+  the rest.
