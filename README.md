@@ -20,6 +20,16 @@ and agents work from the same copy. The [reference skills](agents/) and the
 `pipviz` MCP server let an agent explain a product, turn a change a person
 asks for into the spec, and verify the result.
 
+The repository holds three things:
+
+- **The standard:** the file format, its rules and the queries tools answer
+  (`spec/`, `schema/`, `conformance/`). It's what other tools implement.
+- **The reference tools:** one implementation of the standard. That's the
+  `core` library and `pipviz`, which is the visualizer, a command line and an
+  MCP server (`tools/`).
+- **The agent skills:** guidance that helps agents use those tools. They
+  aren't part of the standard (`agents/`).
+
 Status: version 0.1, a pre-release. Start with the
 [spec](spec/v0.1/README.md), then the [example](examples/).
 
