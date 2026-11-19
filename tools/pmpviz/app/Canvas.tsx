@@ -1,5 +1,5 @@
 import type { GraphLink, Id, State } from "core";
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { NODE, type Layout, type Placed } from "./layout.ts";
 import { embedFor, type Embed, type Reference } from "./references.ts";
 import { placeCard } from "./tour.ts";
@@ -223,14 +223,38 @@ export function Canvas({
     height: height / magnify,
   };
 
-  const onWheel = (event: WheelEvent) => {
-    const factor = Math.exp(-event.deltaY / 400);
+  const zoom = (factor: number) => {
     if (factor > 1 && scale < FULL_SIZE) setView({ ...view, m: Math.min(magnify * factor, FULL_SIZE / fit) });
     else if (factor > 1) setView({ ...view, m: magnify, k: Math.min(12, view.k * factor) });
     else if (view.k > 1) setView({ ...view, m: magnify, k: Math.max(1, view.k * factor) });
     else if (magnify > 1) setView({ ...view, m: Math.max(1, magnify * factor) });
     else setView({ ...view, m: magnify, k: Math.max(0.25, view.k * factor) });
   };
+  const zoomNow = useRef(zoom);
+  zoomNow.current = zoom;
+  useEffect(() => {
+    const element = svg.current;
+    if (!element) return;
+    // React's wheel listener is passive, so it can't stop a pinch from zooming the whole page.
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      zoomNow.current(Math.exp(-event.deltaY / (event.ctrlKey ? 100 : 400)));
+    };
+    let pinched = 1;
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      const scale = (event as Event & { scale: number }).scale;
+      if (event.type === "gesturestart") pinched = 1;
+      else zoomNow.current(scale / pinched);
+      pinched = scale;
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    for (const type of ["gesturestart", "gesturechange"]) element.addEventListener(type, onGesture);
+    return () => {
+      element.removeEventListener("wheel", onWheel);
+      for (const type of ["gesturestart", "gesturechange"]) element.removeEventListener(type, onGesture);
+    };
+  }, []);
   const onPointerDown = (event: PointerEvent) => {
     if ((event.target as Element).closest(".node, .adder")) return;
     drag.current = { x: event.clientX, y: event.clientY, from: { x: view.x, y: view.y } };
@@ -248,7 +272,6 @@ export function Canvas({
         ref={svg}
         className="canvas"
         viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
-        onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={() => (drag.current = undefined)}
