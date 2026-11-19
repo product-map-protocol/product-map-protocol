@@ -64,6 +64,10 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 - **What these mean**, beside the legend, says what each state means and what
   to do next. The details panel says the same for the selected part, and
   names the [skill](../../agents/) an agent uses for that step.
+- A part's [references](../../rfcs/0009-references.md) are listed under its
+  intent. A Figma link gets **Show the design**, which loads Figma's own embed
+  of that frame, so nothing is sent to Figma until you ask. People who can't
+  open the file in Figma see its sign-in page instead.
 - On a first visit, a card offers a tour of the screen in six short stops.
   **Show me around** starts it at any time. The card doesn't appear when the
   visualizer is embedded in another page.

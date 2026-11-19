@@ -1,5 +1,7 @@
+import { useState } from "react";
 import type { Finding, GraphLink, Id, Statement, SubjectView } from "core";
 import { STATE_GUIDE, STATE_LABEL, title } from "./model.ts";
+import { reference } from "./references.ts";
 
 interface Props {
   view: SubjectView;
@@ -46,6 +48,7 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink 
         ) : (
           <p className="quiet">No intent. Whatever the build does here is fine.</p>
         )}
+        {view.references.length > 0 && <References key={view.id} urls={view.references} />}
       </section>
 
       {build && (
@@ -128,6 +131,32 @@ export function Details({ view, build, findings, isStep, onSelect, onRemoveLink 
         </section>
       )}
     </article>
+  );
+}
+
+function References({ urls }: { urls: string[] }) {
+  const [shown, setShown] = useState<string>();
+  return (
+    <div className="references">
+      <p className="quiet">Also written down or shown in:</p>
+      <ul>
+        {urls.map(reference).map(({ url, label, embed }) => (
+          <li key={url}>
+            <a href={url} target="_blank" rel="noreferrer">
+              {label}
+            </a>
+            {embed && shown !== url && (
+              <button type="button" className="button small" onClick={() => setShown(url)}>
+                Show the design
+              </button>
+            )}
+            {embed && shown === url && (
+              <iframe className="design-embed" src={embed} title={label} loading="lazy" allowFullScreen />
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
