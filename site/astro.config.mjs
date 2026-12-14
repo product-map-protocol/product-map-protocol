@@ -14,7 +14,7 @@ export default defineConfig({
     starlight({
       title: "Product Map Protocol",
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg" },
-      description: "An open format for describing how a product should behave, and for seeing what a change will affect.",
+      description: "An open YAML format for writing down how each part of a product should behave and what it sets off, so a tool can list what a change reaches.",
       customCss: ["./src/styles/theme.css"],
       head: [
         { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },

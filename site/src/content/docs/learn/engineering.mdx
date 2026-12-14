@@ -105,10 +105,10 @@ else, change the intent through a draft, or the design.
 ## Check the running build
 
 An observation report records what a check of the running build found, with
-its evidence. Reports are usually written by a test run or by an agent using
-the `observe` skill, and the [verification](/spec/verification/) page says
-what makes one trustworthy. Without reports, parts stay "not checked
-recently", which is honest.
+its evidence. A test run or an agent using the `observe` skill usually writes
+it, and the [verification](/spec/verification/) page says what makes one
+trustworthy. Without reports, parts show as "not checked recently", because
+nobody has checked them.
 
 Give each report the revision it checked, such as the commit hash, and the
 map can say what was true on which code:
@@ -145,8 +145,8 @@ checkout that forgets the confirmation email gets noticed in review.
 
 ## Next
 
-- An existing app can be mapped by an agent: the `bootstrap` skill reads the
-  code and writes the claims. Without the code, it claims only what the
+- An agent can map an existing app. The `bootstrap` skill reads the code and
+  writes the claims. Without the code, it claims only what the
   product can be seen to do from outside. The [examples](/examples/) compare
   the two, with WordPress mapped from its code and Hacker News from outside. See [using it with agents](/agents/).
 - Writing your own tool? The [implementations](/implementations/) page says

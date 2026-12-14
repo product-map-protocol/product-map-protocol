@@ -1,12 +1,14 @@
 ---
 title: Product Map Protocol
-description: An open format for describing how a product should behave, and for seeing what a change will affect.
+description: An open YAML format for writing down how each part of a product should behave and what it sets off, so a tool can list what a change reaches.
 template: splash
 hero:
-  title: Know what a change touches before it ships
+  title: See what else your change reaches before you merge it
   tagline: >-
-    Describe how your product is supposed to work, link the parts together,
-    and get a warning when a change affects something you didn't plan for.
+    You describe each part of your product in YAML: one sentence for how it
+    should behave, and links to what it triggers or changes. When a change
+    reaches a part it doesn't mention, pmpviz lists that part, and you either
+    link it or mark it as not affected.
   actions:
     - text: Learn how it works
       link: ./learn/
@@ -31,69 +33,70 @@ import ToolsBar from "../../components/ToolsBar.astro";
 <div class="wide">
 
 <p class="demo-caption">
-  This is the visualizer showing our WordPress example. You can click around and
-  make changes, but nothing is kept once you leave the page.{" "}
+  This is pmpviz, the visualizer, open on our WordPress example with a draft fix
+  selected. You can click around and edit the draft. Nothing is saved when you
+  leave.{" "}
   <a href="/demo/?example=wordpress&subject=site/server-timer&draft=run-scheduled-work-on-time">Open it in a full window</a>,
   or click <strong>Requirements</strong> to see what you'd hand to whoever builds the fix.
   The <a href="/playground/">playground</a> has more examples to try.
 </p>
 
-## Why describe a product this way
+## Why write it down
 
-More and more code is written by agents. To change a product safely, they
-need to know what it's meant to do, and usually the only record of that is
-the code itself. This format describes the product in its own terms, apart
-from the language or framework it's built with, so the description outlives
-rewrites, and people and agents work from the same copy. See
-[using it with agents](/agents/).
+An agent asked to change your product reads the code. The code says what the
+product does today. It doesn't say what the product is meant to do, or what
+else depends on the part being changed. This format records both, per part of
+the product, without naming a language or framework. A rewrite in another
+stack keeps the same files, and the people on the team read the same files
+the agent does. See [using it with agents](/agents/).
 
-## Example: scheduled posts in WordPress
+## Scheduled posts in WordPress
 
 WordPress's documentation says a scheduled post goes live at the time you
 pick. It actually goes live the next time someone visits the site, because
 WordPress only checks for scheduled work when a page loads. We tried it on a
-local copy of WordPress 7.1.4: a post scheduled a minute ahead was still
+local copy of WordPress 7.1.4. A post scheduled a minute ahead was still
 unpublished a minute and a half later, and went live as soon as we loaded the
 home page. The details are in the [example's notes](/examples/#wordpress).
 
-The map above is a draft of a fix: a timer on the server that runs
-WordPress's scheduled work every minute. Emptying the trash, deleting old
-data exports and automatic updates also wait for a page load, so the fix
-changes them too. The draft goes through each one and records whether the
-fix affects it.
+The map above shows a draft fix, a timer on the server that runs WordPress's
+scheduled work every minute. Emptying the trash, deleting old data exports and
+automatic updates also wait for a page load, so the fix changes them too, and
+the draft links the timer to each of them. Eleven effects further along, such
+as the pings sent when a post is published, don't change, and the draft marks
+each of those as not affected.
 
-## How it works
+## What the files hold
 
 <CardGrid>
   <Card title="Intents" icon="pencil">
-    How the product should behave, written as plain sentences anyone on the
-    team can check. People decide these, and an agent writes one only when
-    told to.
+    One sentence per part saying how it should behave, such as "When a slot
+    is full, 'Buy' is disabled and 'Sold out' is shown." A person decides each
+    one. An agent writes one only when a person tells it to.
   </Card>
   <Card title="Claims" icon="document">
-    What a particular version of the product actually does, with a pointer to
-    the code.
+    What one build actually does, often written by an agent reading its code,
+    with a pointer to the file.
   </Card>
   <Card title="Observations" icon="magnifier">
-    What happened when someone, or a script, checked. These decide whether an
-    intent or a claim holds.
+    What a check of the running build found, with evidence. When intent and
+    claim differ, the latest observation says which one the build matches.
   </Card>
   <Card title="Links" icon="random">
-    How the parts connect: one step leads to the next, sends an email or
-    updates a count. Following them shows what a change will affect.
+    A part leads to the next step, triggers an email or changes a count.
+    Following the links from a part lists everything downstream of it.
   </Card>
 </CardGrid>
 
 ## Designs beside intents
 
-Most intents are drawn before they're written. A part can list
+An intent often starts as a design. A part can list
 [references](/rfcs/0009-references/) to the Figma frame, ticket or help page
-behind it. When a link comes from a tool that can be embedded, such as Figma,
-Miro or Loom, one click shows it on the map, right above the part, so you can
-compare what's drawn with what's written and what the build claims. The frame
-is the tool's own embed, found through the open
-[oEmbed](https://oembed.com) standard: it only loads when you click, and only
-shows to people who can open the file.
+behind it. For a tool that can be embedded, such as Figma, Miro or Loom, one
+click opens the frame on the map above the part, next to its intent and the
+build's claim. The frame is the tool's own embed, found through the open
+[oEmbed](https://oembed.com) standard. It loads only when you click, and shows
+only to people who can open the file.
 
 <DesignBeside />
 
@@ -101,17 +104,17 @@ shows to people who can open the file.
 
 | | What it is |
 |---|---|
-| **The standard** | The file format, its rules, and the questions any tool can ask of a product. This is the part other tools build on. It's in the [specification](/spec/), and changes through [RFCs](/rfcs/). |
-| **The reference tools** | [`pmpviz`](/tools/pmpviz/): the visualizer above, a command line and an MCP server, all built on the standard. It's one implementation, and [others can be written](/implementations/). |
-| **Agent skills** | Instructions that help agents explain, change, build and check a product with those tools. They aren't part of the standard. See [with agents](/agents/). |
+| The standard | The file format, its rules, and the questions any tool can ask of a product. Other tools implement this part. It's in the [specification](/spec/), and changes through [RFCs](/rfcs/). |
+| The reference tools | [`pmpviz`](/tools/pmpviz/), which is the visualizer above, a command line and an MCP server. It's one implementation, and [others can be written](/implementations/). |
+| Agent skills | Six skills, such as `change` and `observe`, that tell an agent how to use pmpviz on a product. They aren't part of the standard. See [with agents](/agents/). |
 
 ## Keeping it up to date
 
-Parts are named after what the product does, not after files or functions,
-so refactoring doesn't break the description. If the code a claim points to
-is moved or deleted, a check fails. Before you merge a change,
-`pmpviz diff` lists anything further along the flow that the change might
-affect but doesn't mention.
+A part's ID names what the product does, like `checkout/pay`, not a file or
+function, so a refactor leaves it alone. If the code a claim points to is
+moved or deleted, a check fails. Before you merge, `pmpviz diff` compares the
+product folder with a git ref and lists every effect downstream of a changed
+part that the change doesn't link to.
 
 [The ideas](/learn/) walks through all of this on a small example, then
 splits into a path [for product people](/learn/product/) and one
