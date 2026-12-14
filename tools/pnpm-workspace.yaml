@@ -3,3 +3,5 @@ packages:
   - pmp
 allowBuilds:
   esbuild: true
+overrides:
+  cross-spawn: "^7.1.1"
