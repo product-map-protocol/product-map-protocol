@@ -26,7 +26,10 @@ and open a PR. Typos, docs, examples and tooling don't need one.
 
 - Fill in the PR template.
 - Every change goes through a PR. A PR needs one approving review from a
-  maintainer other than the author, and passing CI. PRs are squash merged.
+  maintainer other than the author, and passing CI.
+- PRs are rebased onto `main`, so each commit lands as you wrote it. Give
+  every commit a `<type>: <summary>` subject too, and tidy the branch before
+  asking for review.
 - Every spec or schema change adds an entry to [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
