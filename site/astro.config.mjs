@@ -17,6 +17,10 @@ export default defineConfig({
       description: "Write down what each part of your product should do and what it sets off, in YAML. pmp lists every effect a change doesn't account for, before your agent builds it.",
       customCss: ["./src/styles/theme.css"],
       head: [
+        { tag: "meta", attrs: { property: "og:image", content: "https://product-map-protocol.github.io/product-map-protocol/og.png" } },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+        { tag: "meta", attrs: { name: "twitter:image", content: "https://product-map-protocol.github.io/product-map-protocol/og.png" } },
         { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
         { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: true } },
         {
