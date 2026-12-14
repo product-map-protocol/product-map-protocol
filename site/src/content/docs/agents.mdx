@@ -6,11 +6,10 @@ description: Connect an agent to a product's definition, so it can explain the p
 import { Content as Skills } from "../../generated/skills.md";
 import { Content as Tools } from "../../generated/mcp-tools.md";
 
-More and more code is written by agents. To change a product safely, an agent
-needs to know what the product is meant to do, and usually the only record of
-that is the code. The definition gives it that record, written in terms of the
-product rather than any language or framework, and people and agents work from
-the same copy.
+An agent asked to change a product reads the code, and the code says what the
+product does, not what it's meant to do. The product's definition records what
+it's meant to do, part by part, without naming a language or framework. The
+agent and the people on the team read the same files.
 
 An agent can read the definition and answer questions from it. It can also
 take a change a person describes, write it in the format, and ask about
@@ -19,7 +18,7 @@ into the product's spec, then builds and verifies it.
 
 ## Setting it up
 
-In **Claude Code**, install the plugin. It adds the skills and the MCP server
+In Claude Code, install the plugin. It adds the skills and the MCP server
 together:
 
 ```sh
@@ -27,7 +26,7 @@ together:
 /plugin install product-map@product-map
 ```
 
-In **other agents**, add the MCP server. In Claude Desktop
+In other agents, add the MCP server. In Claude Desktop
 (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) and most other
 clients:
 
@@ -48,7 +47,7 @@ args = ["-y", "pmpviz", "mcp"]
 ```
 
 The server runs [`pmpviz`](/tools/pmpviz/) through `npx`, so there's nothing
-else to install; a version pinned in the project is used first. The server
+else to install, and `npx` uses a version pinned in the project first. The server
 offers each skill as a prompt of the same name. Agents that read
 skill folders can also use
 [`agents/skills/`](https://github.com/product-map-protocol/product-map-protocol/tree/main/agents/skills)
@@ -57,7 +56,7 @@ directly.
 ## Skills
 
 Each skill covers one part of working with a product, and they hand over to
-each other. A change typically goes from `change` to `build` to `observe`.
+each other. A change usually goes from `change` to `build` to `observe`.
 
 <Skills />
 

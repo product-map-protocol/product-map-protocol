@@ -1,23 +1,22 @@
 ---
 title: Introducing the Product Map Protocol
-description: An open format for describing what a product is meant to do, so people and agents can see what a change touches before it ships.
+description: An open YAML format for what each part of a product is meant to do and what it sets off, and a tool that lists every effect a change doesn't account for.
 ---
 
 _19 November 2026, by the project's maintainers_
 
-Ask a team how their product is meant to behave and the answer lives in a
-dozen places: tickets, PRDs, a design file, a support macro, the head of
-whoever built it. None of them say how the parts connect. So when someone
-changes one part, nobody can see what it touches further along: the email
-three steps later, the count that drifts, the export that never gets
-cleaned up. You find out after it ships.
+The Product Map Protocol is an open format for writing down, in YAML, what
+each part of a product is meant to do and what it triggers or changes. Its
+reference tool, `pmpviz`, follows those links from anything you change and
+lists every effect the change doesn't account for, such as the email three
+steps later, the count that drifts, or the export that never gets cleaned
+up. You see the list before the change ships, not after.
 
-That gets worse as more code is written by agents. An agent can read the
-code, but the code only says what the product does, not what it's meant to
-do, and not what else depends on it.
-
-The Product Map Protocol is an open format for writing that down, in a
-form people and agents read the same way.
+We built it because that knowledge usually lives in tickets, PRDs, design
+files and the head of whoever built the feature, and none of them say how the
+parts connect. Agents make the gap wider. An agent can read the code, but the
+code says what the product does, not what it's meant to do or what else
+depends on it.
 
 ## The idea
 
@@ -39,7 +38,7 @@ Parts are linked: one step leads to the next, a step triggers an email, a
 cancellation changes a count. Following the links gives everything a change
 reaches, and the tools flag every effect a change doesn't account for.
 
-## A worked example: scheduled posts in WordPress
+## Scheduled posts in WordPress, worked through
 
 WordPress's documentation says a scheduled post is published at the time you
 pick. In the code, scheduled work only runs when someone loads a page, so on
@@ -49,21 +48,21 @@ because the gap is real and the code is public.
 We described 71 parts of WordPress 7.1.4 from its source, and then checked
 this one against a running copy. A post due at 13:45:37 was still
 unpublished at 13:47:08. One visit to the home page published it eight
-seconds later. That check is recorded as an observation, so the part's state,
-an improvement to build, rests on a run of the real thing rather than on a
-reading of the code.
+seconds later. We recorded that check as an observation, so the part's
+state, an improvement to build, comes from running WordPress, not from
+reading its code.
 
-Then we drafted a fix: a timer on the server that runs the scheduled work
+Then we drafted a fix, a timer on the server that runs the scheduled work
 every minute, whether or not anyone visits.
 
 Adding that one step reached far more than publishing. Scheduled work also
 empties the trash, deletes unused drafts, expires old data exports and runs
 automatic updates. Each of those now happens on time too, and the draft links
 the timer to them, because whoever builds the fix needs to know. Further
-along again are things the fix doesn't change: publishing still sends pings
+along again are things the fix doesn't change. Publishing still sends pings
 and updates category counts, and emptying the trash still deletes posts. The
-draft marks each of those eleven as not affected. It can't be confirmed while
-any effect is left undecided.
+draft marks all eleven such effects as not affected, and pmpviz won't confirm
+it while any effect is undecided.
 [Open the draft in the playground](/demo/?example=wordpress&subject=site/server-timer&draft=run-scheduled-work-on-time)
 to see it on the map.
 
@@ -99,8 +98,7 @@ change and keep the claims current, and to check a build and record what it
 saw. Six reference skills do this, served as prompts by an MCP server, so
 any MCP client can use them.
 
-One rule holds throughout. An agent writes claims and observations, but it
-never decides an intent. It writes one only when a person tells it to, after
+An agent writes claims and observations, but it never decides an intent. It writes one only when a person tells it to, after
 showing exactly what will be written and every effect left unaccounted for.
 Otherwise the description slowly becomes whatever the code happens to do.
 
