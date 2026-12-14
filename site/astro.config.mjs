@@ -1,7 +1,14 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig, passthroughImageService } from "astro/config";
+import { satteri } from "@astrojs/markdown-satteri";
+import { basePrefixPlugin } from "./src/plugins/base-prefix.mjs";
+
+const base = "/product-map-protocol";
 
 export default defineConfig({
+  site: "https://product-map-protocol.github.io",
+  base,
+  markdown: { processor: satteri({ hastPlugins: [basePrefixPlugin(base)] }) },
   image: { service: passthroughImageService() },
   integrations: [
     starlight({
