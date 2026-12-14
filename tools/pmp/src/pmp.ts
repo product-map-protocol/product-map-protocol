@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import pkg from "../package.json" with { type: "json" };
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -89,7 +90,7 @@ export async function run(argv: string[], print: (text: string) => void): Promis
       throw new UsageError(
         "Name the command that starts the server, for example: pmp conform -- npx -y @product-map-protocol/pmp mcp",
       );
-    const client = new Client({ name: "pmp-conform", version: "0.1.0" });
+    const client = new Client({ name: "pmp-conform", version: pkg.version });
     await client.connect(new StdioClientTransport({ command: server, args, stderr: "inherit" }));
     const checks = await conform(client);
     await client.close();

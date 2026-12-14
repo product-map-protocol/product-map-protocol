@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { load, queries, type Snapshot } from "core";
 import { directorySource } from "core/node";
 import { z } from "zod";
+import pkg from "../package.json" with { type: "json" };
 import { readFileSync, rmSync } from "node:fs";
 import { parseDraft } from "../app/drafts.ts";
 import { requirements } from "../app/requirements.ts";
@@ -39,7 +40,7 @@ const attempt = async (work: () => Promise<ReturnType<typeof reply>>) => {
 };
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "pmp", version: "0.1.0" });
+  const server = new McpServer({ name: "pmp", version: pkg.version });
 
   server.registerTool(
     "validate",
