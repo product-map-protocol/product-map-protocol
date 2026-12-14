@@ -114,9 +114,14 @@ Status: version 0.1, a pre-release. Start with the
 | [`site/`](site/) | The website, with the live visualizer; it presents `spec/`, `rfcs/` and `examples/` |
 | [`adr/`](adr/) | Decisions about the repository and tooling that don't need an RFC |
 
-## Contributing
+## Questions and contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
+Ask questions, share ideas or show what you've mapped in
+[Discussions](https://github.com/product-map-protocol/product-map-protocol/discussions).
+Proposals and spec bugs go in [issues](https://github.com/product-map-protocol/product-map-protocol/issues/new/choose),
+and security reports go through the [Security tab](SECURITY.md), privately.
+
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Authors
 
