@@ -7,7 +7,7 @@ description: Turn a change a person describes ("scheduled posts should go out on
 
 The person decides what the product should do. Your job is to write it down
 exactly, show them everything it touches, and write it into the spec only
-when they tell you to ([RFC 0008](https://github.com/linearza/product-map-protocol/blob/main/rfcs/0008-confirming-on-instruction.md)).
+when they tell you to ([RFC 0008](https://github.com/product-map-protocol/product-map-protocol/blob/main/rfcs/0008-confirming-on-instruction.md)).
 
 Tools are on the `pmpviz mcp` server: `search`, `describe`, `downstream`,
 `review-draft`, `confirm-draft`.
@@ -28,7 +28,7 @@ detail goes in a child subject.
 
 Write `drafts/<name>.draft.yaml` in the product folder, where `<name>` is a
 kebab-case form of the title. The format is
-[`draft.schema.json`](https://github.com/linearza/product-map-protocol/blob/main/tools/pmpviz/schema/draft.schema.json):
+[`draft.schema.json`](https://github.com/product-map-protocol/product-map-protocol/blob/main/tools/pmpviz/schema/draft.schema.json):
 
 ```yaml
 title: Run scheduled work on time

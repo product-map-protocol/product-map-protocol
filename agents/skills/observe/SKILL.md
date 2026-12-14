@@ -7,8 +7,8 @@ description: Check whether a build of a product does what its Product Map Protoc
 
 An observation says a statement was seen true or false, at a time, with
 evidence. It's how a change is verified, and how a claim earns trust. The
-rules are in [spec/v0.1/verification.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/verification.md);
-the report format is in [spec/v0.1/files.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/files.md#the-report).
+rules are in [spec/v0.1/verification.md](https://github.com/product-map-protocol/product-map-protocol/blob/main/spec/v0.1/verification.md);
+the report format is in [spec/v0.1/files.md](https://github.com/product-map-protocol/product-map-protocol/blob/main/spec/v0.1/files.md#the-report).
 
 ## Choose what to check
 

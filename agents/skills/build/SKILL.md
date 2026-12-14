@@ -49,5 +49,5 @@ Tools are on the `pmpviz mcp` server, or the `pmpviz` command.
   selectors in the statement. Those go in `source`.
 - Never write or change an intent here.
 
-The files: [spec/v0.1/files.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/files.md).
-What a flag means: [spec/v0.1/findings.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/findings.md).
+The files: [spec/v0.1/files.md](https://github.com/product-map-protocol/product-map-protocol/blob/main/spec/v0.1/files.md).
+What a flag means: [spec/v0.1/findings.md](https://github.com/product-map-protocol/product-map-protocol/blob/main/spec/v0.1/findings.md).

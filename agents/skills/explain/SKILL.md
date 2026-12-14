@@ -45,4 +45,4 @@ command has the same names (`pmpviz search`, `pmpviz describe`...), and
 - If the definition doesn't cover the question, say so. Don't fill the gap
   from the code without saying that's where it came from.
 
-The model behind all this: [spec/v0.1/model.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/model.md).
+The model behind all this: [spec/v0.1/model.md](https://github.com/product-map-protocol/product-map-protocol/blob/main/spec/v0.1/model.md).

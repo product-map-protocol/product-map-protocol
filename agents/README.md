@@ -22,7 +22,7 @@ The skills use the [`pmpviz`](../tools/pmpviz/README.md) MCP server, which
 each setup below starts with `npx -y pmpviz mcp`.
 
 - **Claude Code:** this folder is a plugin with the skills and the server.
-  `/plugin marketplace add linearza/product-map-protocol`, then
+  `/plugin marketplace add product-map-protocol/product-map-protocol`, then
   `/plugin install product-map@product-map`.
 - **Any MCP client:** add the server (`npx -y pmpviz mcp`). Each skill is also one
   of its prompts, of the same name.

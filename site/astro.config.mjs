@@ -21,7 +21,7 @@ export default defineConfig({
         },
       ],
       social: [
-        { icon: "github", label: "GitHub", href: "https://github.com/linearza/product-map-protocol" },
+        { icon: "github", label: "GitHub", href: "https://github.com/product-map-protocol/product-map-protocol" },
       ],
       sidebar: [
         {

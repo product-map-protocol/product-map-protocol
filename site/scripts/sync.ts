@@ -5,7 +5,7 @@ import { dirname, join, posix, relative } from "node:path";
 
 const ROOT = join(import.meta.dirname, "../..");
 const DOCS = join(import.meta.dirname, "../src/content/docs");
-const REPOSITORY = "https://github.com/linearza/product-map-protocol/blob/main/";
+const REPOSITORY = "https://github.com/product-map-protocol/product-map-protocol/blob/main/";
 
 interface Page {
   from: string;

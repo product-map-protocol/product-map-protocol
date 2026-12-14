@@ -8,7 +8,7 @@ description: Map an existing app into a Product Map Protocol definition, a produ
 You can see what a build does; you can't tell what anyone wanted. So you
 write **claims** (what this build does), and leave **intents** (what it
 should do) to people. The process is
-[RFC 0004](https://github.com/linearza/product-map-protocol/blob/main/rfcs/0004-bootstrapping.md).
+[RFC 0004](https://github.com/product-map-protocol/product-map-protocol/blob/main/rfcs/0004-bootstrapping.md).
 
 ## 1. Lay out the tree
 

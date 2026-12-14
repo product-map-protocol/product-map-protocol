@@ -7,7 +7,7 @@ description: Read where a build of a product differs from its Product Map Protoc
 
 When the intent and a build's claim differ, the latest observation tells
 you what kind of problem it is
-([spec/v0.1/model.md](https://github.com/linearza/product-map-protocol/blob/main/spec/v0.1/model.md#reading-a-mismatch)).
+([spec/v0.1/model.md](https://github.com/product-map-protocol/product-map-protocol/blob/main/spec/v0.1/model.md#reading-a-mismatch)).
 
 Tools are on the `pmpviz mcp` server, or the `pmpviz` command.
 
