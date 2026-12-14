@@ -51,6 +51,10 @@ Status: version 0.1, a pre-release. Start with the
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
 
+## Authors
+
+[@linearza](https://github.com/linearza) and [@kylenathan](https://github.com/kylenathan).
+
 ## Licence
 
 Schema, tooling and examples: [Apache-2.0](LICENSE). Spec text and docs:
