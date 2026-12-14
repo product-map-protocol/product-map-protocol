@@ -14,7 +14,7 @@ export default defineConfig({
     starlight({
       title: "Product Map Protocol",
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg" },
-      description: "An open YAML format for writing down how each part of a product should behave and what it sets off, so a tool can list what a change reaches.",
+      description: "Write down what each part of your product should do and what it sets off, in YAML. pmp lists every effect a change doesn't account for, before your agent builds it.",
       customCss: ["./src/styles/theme.css"],
       head: [
         { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },

@@ -1,22 +1,26 @@
 ---
-title: Introducing the Product Map Protocol
-description: An open YAML format for what each part of a product is meant to do and what it sets off, and a tool that lists every effect a change doesn't account for.
+title: "Product Map Protocol: see a change's side effects before your agent builds it"
+description: Your agent reads the code, which doesn't say what the product is meant to do or what else a change sets off. An open YAML format for both, and a tool that lists every effect a change misses.
 ---
 
 _19 November 2026, by the project's maintainers_
 
-The Product Map Protocol is an open format for writing down, in YAML, what
-each part of a product is meant to do and what it triggers or changes. Its
-reference tool, `pmp`, follows those links from anything you change and
-lists every effect the change doesn't account for, such as the email three
-steps later, the count that drifts, or the export that never gets cleaned
-up. You see the list before the change ships, not after.
+Ask an agent to change your product and it reads the code. The code shows
+what the product does today. It doesn't say what the product is meant to do,
+or which other parts depend on the one being changed. Cancel a booking in our
+ticketing example and, three links later, the first visitor on the waitlist
+gets an email. Change how cancelling works and that email is easy to miss.
+
+The Product Map Protocol is an open YAML format for writing down, part by
+part, what a product is meant to do and what each part triggers or changes.
+Its reference tool, `pmp`, follows those links from a change you draft and
+lists every effect the change doesn't account for, before anyone builds it.
+We tried it on WordPress. A one-step fix for late scheduled posts reaches
+four other jobs, and eleven more effects had to be ruled out.
 
 We built it because that knowledge usually lives in tickets, PRDs, design
 files and the head of whoever built the feature, and none of them say how the
-parts connect. Agents make the gap wider. An agent can read the code, but the
-code says what the product does, not what it's meant to do or what else
-depends on it.
+parts connect. Agents work from the code, so they inherit the gap.
 
 ## The idea
 
