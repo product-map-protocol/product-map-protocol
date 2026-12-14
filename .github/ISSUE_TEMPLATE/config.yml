@@ -1,1 +1,10 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/product-map-protocol/product-map-protocol/discussions
+    about: >-
+      Questions, early ideas and what you've mapped. Issues are for
+      proposals and spec bugs.
+  - name: Report a security issue
+    url: https://github.com/product-map-protocol/product-map-protocol/security/advisories/new
+    about: Report privately. Please don't open a public issue.
