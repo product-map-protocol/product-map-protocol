@@ -54,7 +54,7 @@ the person can confirm it; where they differ, you've found a bug or a gap.
 ## 5. Leave the rest
 
 Many subjects stay claim-only. That's fine: they show as `unconstrained`
-until someone decides what they should do. `pmpviz view` shows the result,
+until someone decides what they should do. `pmp view` shows the result,
 and **What's missing** shows what isn't described yet.
 
 ## Re-running

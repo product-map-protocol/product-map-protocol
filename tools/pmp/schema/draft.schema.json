@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "pmpviz draft",
-  "description": "A proposed change to a product's spec: steps to add or change, links to remove, and effects decided as not affected. Read by pmpviz only; not part of the standard.",
+  "title": "pmp draft",
+  "description": "A proposed change to a product's spec: steps to add or change, links to remove, and effects decided as not affected. Read by pmp only; not part of the standard.",
   "type": "object",
   "required": ["title", "spec-version"],
   "additionalProperties": false,

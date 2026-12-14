@@ -8,7 +8,7 @@ A tool conforms to a version when it passes every check in that version's
 
 | Tool | What it is | Language | Conforms to |
 |---|---|---|---|
-| [`pmpviz`](/tools/pmpviz/) | The visualizer, a command line and an MCP server, built on the reference library | TypeScript | 0.1 |
+| [`pmp`](/tools/pmp/) | The visualizer, a command line and an MCP server, built on the reference library | TypeScript | 0.1 |
 
 ## Adding yours
 
@@ -17,7 +17,7 @@ A tool conforms to a version when it passes every check in that version's
 2. Run the suite against your server until every check passes:
 
    ```sh
-   npx pmpviz conform -- your-server --stdio
+   npx @product-map-protocol/pmp conform -- your-server --stdio
    ```
 
 3. Open a pull request that adds a row to this page, with the output of the

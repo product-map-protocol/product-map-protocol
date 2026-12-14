@@ -39,7 +39,7 @@ const attempt = async (work: () => Promise<ReturnType<typeof reply>>) => {
 };
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "product-definition", version: "0.1.0" });
+  const server = new McpServer({ name: "pmp", version: "0.1.0" });
 
   server.registerTool(
     "validate",

@@ -3,7 +3,7 @@
 | Path | Package | Does |
 |---|---|---|
 | [`core/`](core/) | `core` | Loads a product's files, builds the graph of subjects and links, and works out states, flags and lints |
-| [`pmpviz/`](pmpviz/) | `pmpviz` | The `pmpviz` command: the visualizer, checks, diffs, queries and an MCP server, all over `core` |
+| [`pmp/`](pmp/) | `@product-map-protocol/pmp` | The `pmp` command: the visualizer, checks, diffs, queries and an MCP server, all over `core` |
 
 Both are TypeScript. In this workspace, Node 24 and pnpm 11 run them with no
 build step:
@@ -16,5 +16,5 @@ pnpm test
 PRODUCT=../examples/timed-tickets pnpm visualise
 ```
 
-`pmpviz` is built into a single file for other projects to use; see
-[`pmpviz/`](pmpviz/README.md).
+`pmp` is built into a single file for other projects to use; see
+[`pmp/`](pmp/README.md).

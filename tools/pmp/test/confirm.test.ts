@@ -9,7 +9,7 @@ import { confirm } from "../src/confirm.ts";
 const EXAMPLE = new URL("../../../examples/timed-tickets/", import.meta.url).pathname;
 
 function copy(): string {
-  const folder = join(mkdtempSync(join(tmpdir(), "pmpviz-confirm-")), "product");
+  const folder = join(mkdtempSync(join(tmpdir(), "pmp-confirm-")), "product");
   cpSync(EXAMPLE, folder, { recursive: true });
   return folder;
 }

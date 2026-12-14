@@ -18,13 +18,13 @@ instruction ([RFC 0008](../rfcs/0008-confirming-on-instruction.md)).
 
 ## Installing
 
-The skills use the [`pmpviz`](../tools/pmpviz/README.md) MCP server, which
-each setup below starts with `npx -y pmpviz mcp`.
+The skills use the [`pmp`](../tools/pmp/README.md) MCP server, which
+each setup below starts with `npx -y @product-map-protocol/pmp mcp`.
 
 - **Claude Code:** this folder is a plugin with the skills and the server.
   `/plugin marketplace add product-map-protocol/product-map-protocol`, then
   `/plugin install product-map@product-map`.
-- **Any MCP client:** add the server (`npx -y pmpviz mcp`). Each skill is also one
+- **Any MCP client:** add the server (`npx -y @product-map-protocol/pmp mcp`). Each skill is also one
   of its prompts, of the same name.
 - **Other agents that read skills:** copy or link `skills/` into the agent's
   skills folder, and add the server.

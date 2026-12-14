@@ -40,7 +40,7 @@ jobs:
             site/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: tools
-      - run: pnpm --filter pmpviz build
+      - run: pnpm --filter @product-map-protocol/pmp build
         working-directory: tools
       - run: pnpm install --frozen-lockfile
         working-directory: site

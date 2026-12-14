@@ -9,7 +9,7 @@ The spec says how the product should behave; a build's claims say how this
 build is believed to behave. When you change the code, both sides must stay
 true, and the change must be seen working before it counts.
 
-Tools are on the `pmpviz mcp` server, or the `pmpviz` command.
+Tools are on the `pmp mcp` server, or the `pmp` command.
 
 ## From a draft or a confirmed change
 
@@ -34,7 +34,7 @@ Tools are on the `pmpviz mcp` server, or the `pmpviz` command.
 1. Find what the change touches: `search`, then `describe` the subjects
    whose claims cite the files you changed.
 2. Change the code, then update those claims as in step 4 above.
-3. `pmpviz diff` (or `compare` with a copy of the product from before):
+3. `pmp diff` (or `compare` with a copy of the product from before):
    it flags effects further on that the changed subjects don't link to,
    and links that went away. Link each effect the code really has. Never
    remove a link to make a flag go away.

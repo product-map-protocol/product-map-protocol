@@ -1,0 +1,62 @@
+{
+  "name": "@product-map-protocol/pmp",
+  "version": "0.1.0",
+  "description": "See, check and query a product's Product Map Protocol definition: a visualizer, a CLI and an MCP server.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "product-map-protocol",
+    "specification",
+    "visualizer",
+    "mcp",
+    "cli"
+  ],
+  "homepage": "https://product-map-protocol.github.io/product-map-protocol/",
+  "bugs": {
+    "url": "https://github.com/product-map-protocol/product-map-protocol/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/product-map-protocol/product-map-protocol.git",
+    "directory": "tools/pmp"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "bin": {
+    "pmp": "dist/pmp.js",
+    "pmpviz": "dist/pmp.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && vite build && esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/pmp.js --external:vite --banner:js=\"#!/usr/bin/env node\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" && node -e \"require('node:fs').cpSync('../../agents/skills', 'dist/skills', { recursive: true }); require('node:fs').cpSync('../../LICENSE', 'dist/LICENSE'); require('node:fs').cpSync('../../conformance/v0.1', 'dist/conformance', { recursive: true }); require('node:fs').cpSync('../../examples', 'dist/examples', { recursive: true })\"",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "prepack": "npm run build && node -e \"require('node:fs').cpSync('../../LICENSE', 'LICENSE')\""
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "ajv": "8.20.0",
+    "core": "workspace:*",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

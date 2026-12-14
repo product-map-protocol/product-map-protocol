@@ -12,7 +12,7 @@ const WORDPRESS = new URL("../../../examples/wordpress/", import.meta.url).pathn
 const DRAFT = "run-scheduled-work-on-time";
 
 function copy(): string {
-  const product = join(mkdtempSync(join(tmpdir(), "pmpviz-mcp-")), "product");
+  const product = join(mkdtempSync(join(tmpdir(), "pmp-mcp-")), "product");
   cpSync(WORDPRESS, product, { recursive: true });
   return product;
 }

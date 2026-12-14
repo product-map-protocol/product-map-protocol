@@ -173,5 +173,5 @@ MCP's HTTP transport, with the same tools as RFC 0007 describes for MCP and
   design tool be able to propose them through the protocol?
 - **Paging.** Large products may need paged answers for `states` and
   `search`.
-- **Conformance.** `pmpviz conform` runs the suite over MCP. It should also
+- **Conformance.** `pmp conform` runs the suite over MCP. It should also
   run against a base URL.

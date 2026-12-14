@@ -7,7 +7,7 @@ hero:
   tagline: >-
     You describe each part of your product in YAML: one sentence for how it
     should behave, and links to what it triggers or changes. When a change
-    reaches a part it doesn't mention, pmpviz lists that part, and you either
+    reaches a part it doesn't mention, pmp lists that part, and you either
     link it or mark it as not affected.
   actions:
     - text: Learn how it works
@@ -33,7 +33,7 @@ import ToolsBar from "../../components/ToolsBar.astro";
 <div class="wide">
 
 <p class="demo-caption">
-  This is pmpviz, the visualizer, open on our WordPress example with a draft fix
+  This is pmp, the visualizer, open on our WordPress example with a draft fix
   selected. You can click around and edit the draft. Nothing is saved when you
   leave.{" "}
   <a href="/demo/?example=wordpress&subject=site/server-timer&draft=run-scheduled-work-on-time">Open it in a full window</a>,
@@ -105,13 +105,13 @@ only to people who can open the file.
 | | What it is |
 |---|---|
 | The standard | The file format, its rules, and the questions any tool can ask of a product. Other tools implement this part. It's in the [specification](/spec/), and changes through [RFCs](/rfcs/). |
-| The reference tools | [`pmpviz`](/tools/pmpviz/), which is the visualizer above, a command line and an MCP server. It's one implementation, and [others can be written](/implementations/). |
-| Agent skills | Six skills, such as `change` and `observe`, that tell an agent how to use pmpviz on a product. They aren't part of the standard. See [with agents](/agents/). |
+| The reference tools | [`pmp`](/tools/pmp/), which is the visualizer above, a command line and an MCP server. It's one implementation, and [others can be written](/implementations/). |
+| Agent skills | Six skills, such as `change` and `observe`, that tell an agent how to use pmp on a product. They aren't part of the standard. See [with agents](/agents/). |
 
 ## Keeping it up to date
 
 A part's ID names what the product does, like `checkout/pay`, not a file or
-function, so a refactor leaves it alone. Before you merge, `pmpviz diff` compares the
+function, so a refactor leaves it alone. Before you merge, `pmp diff` compares the
 product folder with a git ref and lists every effect downstream of a changed
 part that the change doesn't link to.
 

@@ -343,7 +343,7 @@ gets: a map of the product, its parts and how they connect, with where each
 part stands, that any tool can query. "Intents" is one of three records, so
 the earlier working name, *Product Intents Protocol*, named only part of it.
 "Protocol" holds since RFC 0010 gave the standard a network interface. The
-reference tool is `pmpviz`.
+reference tool is `pmp`.
 
 ## Repository structure
 
@@ -391,7 +391,7 @@ reference tool is `pmpviz`.
 │   └── skills/                # bootstrap, explain, change, build, observe, reconcile
 ├── tools/                     # TypeScript, run by Node with no build step
 │   ├── core/                  # Loading, the link graph, states, flags and lints
-│   └── pmpviz/                # The pmpviz command: visualizer, checks, diffs, queries, MCP
+│   └── pmp/                # The pmp command: visualizer, checks, diffs, queries, MCP
 └── site/                      # The website; presents spec/, rfcs/ and examples/
 ```
 

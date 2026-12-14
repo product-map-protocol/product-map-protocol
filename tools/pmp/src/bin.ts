@@ -1,4 +1,4 @@
-import { run, USAGE, UsageError } from "./pmpviz.ts";
+import { run, USAGE, UsageError } from "./pmp.ts";
 
 run(process.argv.slice(2), console.log).then(
   (code) => {

@@ -10,7 +10,7 @@ export interface Check {
   detail?: string;
 }
 
-// Built, the suite is copied beside pmpviz.js; from source it's read from the repository.
+// Built, the suite is copied beside pmp.js; from source it's read from the repository.
 const SUITE = [join(import.meta.dirname, "conformance"), join(import.meta.dirname, "../../../conformance/v0.1")].find(
   existsSync,
 )!;
@@ -72,7 +72,7 @@ export async function conform(client: Client): Promise<Check[]> {
     (got) => !findings(got).some(({ code }) => code === "schema"),
   );
   for (const file of readdirSync(join(SUITE, "schema/invalid")).sort()) {
-    const alone = mkdtempSync(join(tmpdir(), "pmpviz-conform-"));
+    const alone = mkdtempSync(join(tmpdir(), "pmp-conform-"));
     cpSync(join(SUITE, "schema/invalid", file), join(alone, file));
     await check(
       `schema: ${file} is rejected`,

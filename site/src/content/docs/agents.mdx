@@ -33,7 +33,7 @@ clients:
 ```json
 {
   "mcpServers": {
-    "product-map": { "command": "npx", "args": ["-y", "pmpviz", "mcp"] }
+    "product-map": { "command": "npx", "args": ["-y", "@product-map-protocol/pmp", "mcp"] }
   }
 }
 ```
@@ -43,10 +43,10 @@ In Codex (`~/.codex/config.toml`):
 ```toml
 [mcp_servers.product-map]
 command = "npx"
-args = ["-y", "pmpviz", "mcp"]
+args = ["-y", "@product-map-protocol/pmp", "mcp"]
 ```
 
-The server runs [`pmpviz`](/tools/pmpviz/) through `npx`, so there's nothing
+The server runs [`pmp`](/tools/pmp/) through `npx`, so there's nothing
 else to install, and `npx` uses a version pinned in the project first. The server
 offers each skill as a prompt of the same name. Agents that read
 skill folders can also use
@@ -68,7 +68,7 @@ from `confirm-draft`.
 <Tools />
 
 The answers follow the [queries in the spec](/spec/queries/). Drafts and the two
-draft tools belong to `pmpviz`, not to the standard.
+draft tools belong to `pmp`, not to the standard.
 
 ## An example conversation
 

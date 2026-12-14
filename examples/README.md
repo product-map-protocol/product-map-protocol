@@ -68,7 +68,7 @@ happen a long way, in the code, from what causes them.
 | [`product.spec.yaml`](wordpress/product.spec.yaml) and the other `.spec.yaml` files | The intents, taken from WordPress's documentation |
 | [`builds/7-1-4.claims.yaml`](wordpress/builds/7-1-4.claims.yaml) | What WordPress 7.1.4 does, read from [`wordpress-develop`](https://github.com/WordPress/wordpress-develop) at tag `7.1.4` (commit `0afb74de8c3fe4c1869e44b62b0418d67b11aa4c`). Each `source` names a file and the functions in it |
 | [`reports/7-1-4.observations.yaml`](wordpress/reports/7-1-4.observations.yaml) | The results of one check against WordPress 7.1.4, made with [`verify/run.sh`](wordpress/verify/run.sh) |
-| [`drafts/run-scheduled-work-on-time.draft.yaml`](wordpress/drafts/run-scheduled-work-on-time.draft.yaml) | A planned fix, saved as a `pmpviz` draft. Drafts aren't part of the standard |
+| [`drafts/run-scheduled-work-on-time.draft.yaml`](wordpress/drafts/run-scheduled-work-on-time.draft.yaml) | A planned fix, saved as a `pmp` draft. Drafts aren't part of the standard |
 | [`expected.yaml`](wordpress/expected.yaml) | Every state and flag a tool should work out, as of a fixed moment |
 
 ### What to look for
@@ -86,7 +86,7 @@ happen a long way, in the code, from what causes them.
   every minute. It goes through everything further along that the timer
   could affect: what the timer changes is linked, and what just happens
   sooner is marked as not affected. Run
-  `pmpviz requirements run-scheduled-work-on-time` to turn it into a
+  `pmp requirements run-scheduled-work-on-time` to turn it into a
   requirements document.
 - Trashing a post changes the comment count and the category counts, and
   resets the home page setting if that post was the home page.
@@ -94,7 +94,7 @@ happen a long way, in the code, from what causes them.
 To look at it, run this from the `examples/` folder:
 
 ```sh
-pmpviz view --product wordpress
+pmp view --product wordpress
 ```
 
 Then open
@@ -139,7 +139,7 @@ checked by Hacker News or Y Combinator.
 To look at it, run this from the `examples/` folder:
 
 ```sh
-pmpviz view --product hacker-news
+pmp view --product hacker-news
 ```
 
 To repeat the check, run `node verify/run.mjs > reports/live.observations.yaml`
