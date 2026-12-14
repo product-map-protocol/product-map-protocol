@@ -1,6 +1,23 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/src/assets/logo-dark.svg">
+  <img src="site/src/assets/logo-light.svg" alt="Product Map Protocol logo" width="96">
+</picture>
+
 # Product Map Protocol
 
 A technology-agnostic, human-readable standard for describing product behaviour.
+
+[Docs site](https://product-map-protocol.github.io/product-map-protocol/) · [Learn](https://product-map-protocol.github.io/product-map-protocol/learn/) · [Spec](https://product-map-protocol.github.io/product-map-protocol/spec/) · [Launch post](https://product-map-protocol.github.io/product-map-protocol/blog/introducing/)
+
+[![validate](https://img.shields.io/github/actions/workflow/status/product-map-protocol/product-map-protocol/validate.yml?branch=main&label=validate)](https://github.com/product-map-protocol/product-map-protocol/actions/workflows/validate.yml)
+![spec version 0.1, pre-release](https://img.shields.io/badge/spec-v0.1%20(pre--release)-orange)
+![licence: Apache-2.0 and CC BY 4.0](https://img.shields.io/badge/licence-Apache--2.0%20%2F%20CC%20BY%204.0-blue)
+
+</div>
+
+![The pmpviz visualizer showing the Timed Tickets example: cancelling a booking, and the refund, email, capacity and loyalty points it affects, with the intent and state of the selected subject alongside.](.github/assets/pmpviz-map.png)
 
 A product is described as a tree of subjects. Each subject can carry three kinds
 of record:
@@ -30,8 +47,45 @@ The repository holds three things:
 - **The agent skills:** guidance that helps agents use those tools. They
   aren't part of the standard (`agents/`).
 
+## What a spec looks like
+
+A subject has an `intent`, optionally a `given` and a `within`, and `links` to the subjects it affects. This is cancelling a booking, from [`examples/timed-tickets`](examples/timed-tickets/bookings.spec.yaml):
+
+```yaml
+spec: "0.1"
+subjects:
+  - id: bookings
+    intent: A visitor can manage the bookings they've made.
+  - id: bookings/cancel
+    intent:
+      text: The visitor can cancel the booking.
+      given:
+        - The slot starts more than 24 hours from now.
+    links:
+      - triggers: payments/refund
+      - triggers: notifications/cancellation-email
+        within: 5 minutes
+      - changes: slots/capacity
+      - changes: loyalty/points
+```
+
+## Try it
+
+`pmpviz` isn't published to npm yet, so run it from source. It needs Node 24 or later and pnpm.
+
+```sh
+git clone https://github.com/product-map-protocol/product-map-protocol.git
+cd product-map-protocol/tools
+pnpm install
+pnpm --filter pmpviz build
+node pmpviz/dist/pmpviz.js check --product ../examples/timed-tickets
+node pmpviz/dist/pmpviz.js view --product ../examples/timed-tickets
+```
+
+`check` prints "No findings." when the product is valid. `view` serves the visualizer at <http://localhost:4747/>. Or [open the playground](https://product-map-protocol.github.io/product-map-protocol/playground/) and use it in the browser.
+
 Status: version 0.1, a pre-release. Start with the
-[spec](spec/v0.1/README.md), then the [example](examples/).
+[spec](spec/v0.1/README.md), then the [examples](examples/).
 
 ## Layout
 
@@ -40,7 +94,7 @@ Status: version 0.1, a pre-release. Start with the
 | [`rfcs/`](rfcs/) | Proposals for the model, format, schema and governance |
 | [`spec/`](spec/) | Normative spec text, one folder per version |
 | [`schema/`](schema/) | JSON Schemas for spec files, claims sets and reports, versioned with `spec/` |
-| [`examples/`](examples/) | Example products: a fictional one that shows every rule, and WordPress |
+| [`examples/`](examples/) | Example products: Timed Tickets, a fictional one that shows every rule, plus WordPress and Hacker News, mapped from the outside as real products |
 | [`conformance/`](conformance/) | The files a tool must read correctly to conform, and how to run them against yours |
 | [`agents/`](agents/) | Reference skills for agents (non-normative), as a plugin and as MCP prompts |
 | [`tools/`](tools/) | The reference library, and `pmpviz`: the command line, MCP server and visualizer |
