@@ -17,3 +17,8 @@ cd ../site && pnpm install && pnpm dev
 ```
 
 `pnpm build` writes the static site to `dist/`.
+
+The site is hosted on GitHub Pages at
+<https://product-map-protocol.github.io/product-map-protocol/>, deployed by
+`.github/workflows/pages.yml`. It is served from a sub-path, so root-absolute
+links in pages are prefixed with `base` by `src/plugins/base-prefix.mjs`.
