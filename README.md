@@ -7,7 +7,7 @@
 
 # Product Map Protocol
 
-A technology-agnostic, human-readable standard for describing product behaviour.
+Ship the feature. Not the surprise. Map what each part of your product should do, and what it sets off, in YAML, and `pmp` lists every effect a change will cause before your agent writes a line.
 
 [Docs site](https://product-map-protocol.github.io/product-map-protocol/) · [Learn](https://product-map-protocol.github.io/product-map-protocol/learn/) · [Spec](https://product-map-protocol.github.io/product-map-protocol/spec/) · [Launch post](https://product-map-protocol.github.io/product-map-protocol/blog/introducing/)
 
@@ -19,6 +19,17 @@ A technology-agnostic, human-readable standard for describing product behaviour.
 
 ![The pmp visualizer showing the Timed Tickets example: cancelling a booking, and the refund, email, capacity and loyalty points it affects, with the intent and state of the selected subject alongside.](.github/assets/pmp-map.png)
 
+An agent asked to change your product reads the code. The code shows what the
+product does today. It doesn't say what the product is meant to do, or what
+else depends on the part being changed, such as the email that goes to the
+next visitor on the waitlist three links after a booking is cancelled. This
+format records both, apart from the technology the product is built with, so
+the description outlives rewrites and people and agents work from the same
+copy. Draft a change and `pmp` follows the links from it and lists every effect
+the change doesn't account for. The [reference skills](agents/) and the
+`pmp` MCP server let an agent explain a product, turn a change a person
+asks for into the spec, and verify the result.
+
 A product is described as a tree of subjects. Each subject can carry three kinds
 of record:
 
@@ -29,13 +40,6 @@ of record:
 Comparing the three tells you whether a disagreement is a bug, a stale
 description, or an improvement still to build. See
 [RFC 0001](rfcs/0001-foundation.md) for the model.
-
-More and more code is written by agents, and to change a product safely they
-need to know what it's meant to do. This describes the product apart from the
-technology it's built with, so the description outlives rewrites, and people
-and agents work from the same copy. The [reference skills](agents/) and the
-`pmp` MCP server let an agent explain a product, turn a change a person
-asks for into the spec, and verify the result.
 
 The repository holds three things:
 
