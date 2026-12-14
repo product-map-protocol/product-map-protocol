@@ -15,7 +15,7 @@ import { readDraft, UsageError } from "./draft-file.ts";
 import { createServer as createMcpServer } from "./mcp.ts";
 import { serve } from "./serve.ts";
 
-export const USAGE = `Usage: pmpviz <command> [arguments] [--product <folder>]
+export const USAGE = `Usage: pmp <command> [arguments] [--product <folder>]
 
 Looking at a product:
   view                      Open the product in the visualizer. It reloads as the files change.
@@ -86,8 +86,10 @@ export async function run(argv: string[], print: (text: string) => void): Promis
   if (command === "conform") {
     const [server, ...args] = rest;
     if (!server)
-      throw new UsageError("Name the command that starts the server, for example: pmpviz conform -- npx -y pmpviz mcp");
-    const client = new Client({ name: "pmpviz-conform", version: "0.1.0" });
+      throw new UsageError(
+        "Name the command that starts the server, for example: pmp conform -- npx -y @product-map-protocol/pmp mcp",
+      );
+    const client = new Client({ name: "pmp-conform", version: "0.1.0" });
     await client.connect(new StdioClientTransport({ command: server, args, stderr: "inherit" }));
     const checks = await conform(client);
     await client.close();
@@ -133,7 +135,7 @@ export async function run(argv: string[], print: (text: string) => void): Promis
     case "diff": {
       const base = rest[0] ?? "origin/master";
       if (spawnSync("git", ["rev-parse", "--verify", "--quiet", `${base}^{commit}`], { cwd: folder }).status !== 0) {
-        throw new UsageError(`${base} isn't a git ref here. Name one, for example: pmpviz diff origin/main`);
+        throw new UsageError(`${base} isn't a git ref here. Name one, for example: pmp diff origin/main`);
       }
       const before = await snapshotAt(folder, base);
       if (!before) {
@@ -208,7 +210,7 @@ async function snapshotAt(folder: string, base: string): Promise<Snapshot | unde
     maxBuffer: 64 * 1024 * 1024,
   });
   if (archive.status !== 0) return undefined;
-  const before = mkdtempSync(join(tmpdir(), "pmpviz-"));
+  const before = mkdtempSync(join(tmpdir(), "pmp-"));
   try {
     execFileSync("tar", ["-x", "-C", before], { input: archive.stdout });
     return await load(directorySource(before));

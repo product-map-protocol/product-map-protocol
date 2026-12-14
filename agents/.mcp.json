@@ -2,7 +2,7 @@
   "mcpServers": {
     "product-map": {
       "command": "npx",
-      "args": ["-y", "pmpviz", "mcp"]
+      "args": ["-y", "@product-map-protocol/pmp", "mcp"]
     }
   }
 }

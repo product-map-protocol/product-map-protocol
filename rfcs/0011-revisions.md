@@ -111,5 +111,5 @@ the spec, so there's no one place a file could set it.
   behind its part changed. That needs references to point into code, which
   they don't yet.
 - **Defaults in tools.** A tool could fill in the revision from the
-  repository it runs in. `pmpviz` only uses one it's given, so an answer
+  repository it runs in. `pmp` only uses one it's given, so an answer
   never changes without the person seeing why.

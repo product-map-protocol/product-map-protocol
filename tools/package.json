@@ -5,7 +5,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "visualise": "pnpm --filter pmpviz dev",
+    "visualise": "pnpm --filter @product-map-protocol/pmp dev",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "format": "prettier --write \"**/*.{ts,tsx,json,css}\" \"../schema/**/*.json\"",

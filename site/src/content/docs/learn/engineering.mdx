@@ -33,7 +33,7 @@ subjects:
 Then check it:
 
 ```sh
-npx pmpviz check
+npx @product-map-protocol/pmp check
 ```
 
 `check` reads `./product` and reports schema errors and broken rules, such as
@@ -71,11 +71,11 @@ wanted but not built.
 ## See it
 
 ```sh
-npx pmpviz view
+npx @product-map-protocol/pmp view
 ```
 
 This opens the map at http://localhost:4747 and reloads as the files change.
-`pmpviz describe checkout` and the other query commands print the same answers
+`pmp describe checkout` and the other query commands print the same answers
 as JSON.
 
 ## Link designs, tickets and docs
@@ -125,7 +125,7 @@ Only what was observed on that commit counts, so green means checked on the
 code in front of you:
 
 ```sh
-npx pmpviz states --build web --revision "$(git rev-parse --short HEAD)"
+npx @product-map-protocol/pmp states --build web --revision "$(git rev-parse --short HEAD)"
 ```
 
 Without `--revision`, states age with time alone, as the spec's
@@ -134,8 +134,8 @@ Without `--revision`, states age with time alone, as the spec's
 ## Catch missed effects in CI
 
 ```sh
-npx pmpviz check
-npx pmpviz diff origin/main
+npx @product-map-protocol/pmp check
+npx @product-map-protocol/pmp diff origin/main
 ```
 
 `diff` compares the product folder with the one on `origin/main`, and lists

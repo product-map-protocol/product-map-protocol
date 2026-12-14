@@ -3,79 +3,79 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { run, USAGE, UsageError } from "../src/pmpviz.ts";
+import { run, USAGE, UsageError } from "../src/pmp.ts";
 
 const EXAMPLE = new URL("../../../examples/timed-tickets/", import.meta.url).pathname;
 const AS_OF = ["--as-of", "2026-11-17T12:00:00Z"];
 
-async function pmpviz(...argv: string[]) {
+async function pmp(...argv: string[]) {
   const lines: string[] = [];
   const code = await run(argv, (text) => lines.push(text));
   return { code, out: lines.join("\n") };
 }
 
 test("check passes the example", async () => {
-  expect(await pmpviz("check", "--product", EXAMPLE)).toEqual({ code: 0, out: "No findings." });
+  expect(await pmp("check", "--product", EXAMPLE)).toEqual({ code: 0, out: "No findings." });
 });
 
 test("check fails a product with errors", async () => {
-  const folder = mkdtempSync(join(tmpdir(), "pmpviz-"));
+  const folder = mkdtempSync(join(tmpdir(), "pmp-"));
   writeFileSync(join(folder, "product.spec.yaml"), 'spec: "0.1"\nproduct: {id: shop, name: Shop}\nversion: "1"\n');
-  const { code, out } = await pmpviz("check", "--product", folder);
+  const { code, out } = await pmp("check", "--product", folder);
   expect(code).toBe(1);
   expect(out).toContain("error schema product.spec.yaml: (root): must have required property 'settled-within'");
 });
 
 test("states and flags read one build", async () => {
-  const states = JSON.parse((await pmpviz("states", "--product", EXAMPLE, "--build", "legacy-web", ...AS_OF)).out);
+  const states = JSON.parse((await pmp("states", "--product", EXAMPLE, "--build", "legacy-web", ...AS_OF)).out);
   expect(states.targets["notifications/cancellation-email"]).toBe("bug");
-  const flags = JSON.parse((await pmpviz("flags", "--product", EXAMPLE, "--build", "rewrite", ...AS_OF)).out);
+  const flags = JSON.parse((await pmp("flags", "--product", EXAMPLE, "--build", "rewrite", ...AS_OF)).out);
   expect(flags.map((flag: { code: string }) => flag.code)).toEqual(["unrecorded-link"]);
 });
 
 test("describe, search and downstream answer questions about subjects", async () => {
-  expect(JSON.parse((await pmpviz("describe", "bookings/cancel", "--product", EXAMPLE, ...AS_OF)).out).parent).toBe(
+  expect(JSON.parse((await pmp("describe", "bookings/cancel", "--product", EXAMPLE, ...AS_OF)).out).parent).toBe(
     "bookings",
   );
-  expect(JSON.parse((await pmpviz("search", "waitlist", "email", "--product", EXAMPLE)).out)[0].id).toBe(
+  expect(JSON.parse((await pmp("search", "waitlist", "email", "--product", EXAMPLE)).out)[0].id).toBe(
     "notifications/waitlist-email",
   );
-  const reached = JSON.parse((await pmpviz("downstream", "bookings/cancel", "--product", EXAMPLE)).out);
+  const reached = JSON.parse((await pmp("downstream", "bookings/cancel", "--product", EXAMPLE)).out);
   expect(reached.map((reach: { to: string; depth: number }) => `${reach.depth} ${reach.to}`)).toContain(
     "3 notifications/waitlist-email",
   );
 });
 
 test("diff compares the product with a git ref", async () => {
-  const repo = mkdtempSync(join(tmpdir(), "pmpviz-repo-"));
+  const repo = mkdtempSync(join(tmpdir(), "pmp-repo-"));
   const product = join(repo, "product");
   cpSync(EXAMPLE, product, { recursive: true });
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, stdio: "pipe" });
   git("init", "-q");
   git("-c", "user.email=test@example.test", "-c", "user.name=test", "commit", "-q", "--allow-empty", "-m", "empty");
-  expect((await pmpviz("diff", "HEAD", "--product", product)).out).toBe(
+  expect((await pmp("diff", "HEAD", "--product", product)).out).toBe(
     "HEAD has no copy of this product yet, so there's nothing to compare against.",
   );
   git("add", ".");
   git("-c", "user.email=test@example.test", "-c", "user.name=test", "commit", "-q", "-m", "map");
   const spec = join(product, "checkout.spec.yaml");
   writeFileSync(spec, readFileSync(spec, "utf8").replace("      - leads-to: checkout/confirmation\n", ""));
-  const { out } = await pmpviz("diff", "HEAD", "--product", product, "--build", "legacy-web");
+  const { out } = await pmp("diff", "HEAD", "--product", product, "--build", "legacy-web");
   expect(out).toContain("info intended-link-removed checkout/pay (checkout/pay leads-to checkout/confirmation)");
 });
 
 test("missing arguments print usage", async () => {
-  expect((await pmpviz()).code).toBe(2);
+  expect((await pmp()).code).toBe(2);
 });
 
 test("--help prints usage, and an unknown option is a usage error", async () => {
-  expect(await pmpviz("--help")).toEqual({ code: 0, out: USAGE });
-  await expect(pmpviz("check", "--nope")).rejects.toThrow(UsageError);
-  await expect(pmpviz("conform")).rejects.toThrow(UsageError);
+  expect(await pmp("--help")).toEqual({ code: 0, out: USAGE });
+  await expect(pmp("check", "--nope")).rejects.toThrow(UsageError);
+  await expect(pmp("conform")).rejects.toThrow(UsageError);
 });
 
 test("requirements prints a draft as a requirements document, and names the drafts when one is missing", async () => {
-  const product = join(mkdtempSync(join(tmpdir(), "pmpviz-req-")), "product");
+  const product = join(mkdtempSync(join(tmpdir(), "pmp-req-")), "product");
   cpSync(EXAMPLE, product, { recursive: true });
   const drafts = join(product, "drafts");
   (await import("node:fs")).mkdirSync(drafts);
@@ -83,10 +83,10 @@ test("requirements prints a draft as a requirements document, and names the draf
     join(drafts, "gift-note.draft.yaml"),
     "title: Gift notes\nspec-version: 1.0.0\nsteps:\n  - id: checkout/gift-note\n    intent: The visitor can add a note for the person the tickets are for.\n",
   );
-  const { out } = await pmpviz("requirements", "gift-note", "--product", product, "--build", "legacy-web");
+  const { out } = await pmp("requirements", "gift-note", "--product", product, "--build", "legacy-web");
   expect(out).toContain("# Requirements: Gift notes");
   expect(out).toContain("### R-checkout/gift-note");
-  await expect(pmpviz("requirements", "nope", "--product", product)).rejects.toThrow(
+  await expect(pmp("requirements", "nope", "--product", product)).rejects.toThrow(
     "No draft called nope. Drafts: gift-note.",
   );
 });

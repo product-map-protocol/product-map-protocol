@@ -44,7 +44,7 @@ for (const file of rfcs) {
   );
 }
 add("examples/README.md", "examples/index.md");
-add("tools/pmpviz/README.md", "tools/pmpviz.md");
+add("tools/pmp/README.md", "tools/pmp.md");
 
 const routeOf = new Map(pages.map((page) => [page.from, page.route]));
 
@@ -99,9 +99,9 @@ const rfcIndex = [
 ].join("\n");
 writeFileSync(join(DOCS, "rfcs/index.md"), rfcIndex);
 
-const bundle = join(ROOT, "tools/pmpviz/dist");
+const bundle = join(ROOT, "tools/pmp/dist");
 if (!existsSync(join(bundle, "app/index.html"))) {
-  throw new Error(`No visualizer build in ${relative(process.cwd(), bundle)}. In tools/, run: pnpm --filter pmpviz build`);
+  throw new Error(`No visualizer build in ${relative(process.cwd(), bundle)}. In tools/, run: pnpm --filter @product-map-protocol/pmp build`);
 }
 rmSync(join(import.meta.dirname, "../public/demo"), { recursive: true, force: true });
 cpSync(join(bundle, "app"), join(import.meta.dirname, "../public/demo"), { recursive: true });
@@ -112,7 +112,7 @@ interface Listed {
 }
 
 async function listMcp(): Promise<Listed> {
-  const server = spawn(process.execPath, [join(bundle, "pmpviz.js"), "mcp"], { stdio: ["pipe", "pipe", "inherit"] });
+  const server = spawn(process.execPath, [join(bundle, "pmp.js"), "mcp"], { stdio: ["pipe", "pipe", "inherit"] });
   const lines = createInterface({ input: server.stdout });
   const send = (message: object) => server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
   const ask = (id: number, method: string, params = {}) =>

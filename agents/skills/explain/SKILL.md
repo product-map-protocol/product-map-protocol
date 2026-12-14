@@ -9,9 +9,9 @@ A product's definition says how it should behave (intents), how each build
 is believed to behave (claims), and what was seen (observations), with links
 between the parts. Answer from it in product terms, never in code terms.
 
-The tools below are on the `pmpviz mcp` server. Without MCP, the `pmpviz`
-command has the same names (`pmpviz search`, `pmpviz describe`...), and
-`validate` is `pmpviz check`.
+The tools below are on the `pmp mcp` server. Without MCP, the `pmp`
+command has the same names (`pmp search`, `pmp describe`...), and
+`validate` is `pmp check`.
 
 ## Steps
 

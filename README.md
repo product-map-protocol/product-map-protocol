@@ -17,7 +17,7 @@ A technology-agnostic, human-readable standard for describing product behaviour.
 
 </div>
 
-![The pmpviz visualizer showing the Timed Tickets example: cancelling a booking, and the refund, email, capacity and loyalty points it affects, with the intent and state of the selected subject alongside.](.github/assets/pmpviz-map.png)
+![The pmp visualizer showing the Timed Tickets example: cancelling a booking, and the refund, email, capacity and loyalty points it affects, with the intent and state of the selected subject alongside.](.github/assets/pmp-map.png)
 
 A product is described as a tree of subjects. Each subject can carry three kinds
 of record:
@@ -34,7 +34,7 @@ More and more code is written by agents, and to change a product safely they
 need to know what it's meant to do. This describes the product apart from the
 technology it's built with, so the description outlives rewrites, and people
 and agents work from the same copy. The [reference skills](agents/) and the
-`pmpviz` MCP server let an agent explain a product, turn a change a person
+`pmp` MCP server let an agent explain a product, turn a change a person
 asks for into the spec, and verify the result.
 
 The repository holds three things:
@@ -42,7 +42,7 @@ The repository holds three things:
 - **The standard:** the file format, its rules and the queries tools answer
   (`spec/`, `schema/`, `conformance/`). It's what other tools implement.
 - **The reference tools:** one implementation of the standard. That's the
-  `core` library and `pmpviz`, which is the visualizer, a command line and an
+  `core` library and `pmp`, which is the visualizer, a command line and an
   MCP server (`tools/`).
 - **The agent skills:** guidance that helps agents use those tools. They
   aren't part of the standard (`agents/`).
@@ -71,15 +71,24 @@ subjects:
 
 ## Try it
 
-`pmpviz` isn't published to npm yet, so run it from source. It needs Node 24 or later and pnpm.
+You need Node 24 or later. Clone the repository for the examples, then run the
+reference tool, `pmp`, from npm:
 
 ```sh
 git clone https://github.com/product-map-protocol/product-map-protocol.git
-cd product-map-protocol/tools
+cd product-map-protocol
+npx @product-map-protocol/pmp check --product examples/timed-tickets
+npx @product-map-protocol/pmp view --product examples/timed-tickets
+```
+
+To keep it installed, run `npm i -g @product-map-protocol/pmp`, then use `pmp check`,
+`pmp view` and the rest directly. To run it from source instead, you also need pnpm:
+
+```sh
+cd tools
 pnpm install
-pnpm --filter pmpviz build
-node pmpviz/dist/pmpviz.js check --product ../examples/timed-tickets
-node pmpviz/dist/pmpviz.js view --product ../examples/timed-tickets
+pnpm --filter @product-map-protocol/pmp build
+node pmp/dist/pmp.js check --product ../examples/timed-tickets
 ```
 
 `check` prints "No findings." when the product is valid. `view` serves the visualizer at <http://localhost:4747/>. Or [open the playground](https://product-map-protocol.github.io/product-map-protocol/playground/) and use it in the browser.
@@ -97,7 +106,7 @@ Status: version 0.1, a pre-release. Start with the
 | [`examples/`](examples/) | Example products: Timed Tickets, a fictional one that shows every rule, plus WordPress and Hacker News, mapped from the outside as real products |
 | [`conformance/`](conformance/) | The files a tool must read correctly to conform, and how to run them against yours |
 | [`agents/`](agents/) | Reference skills for agents (non-normative), as a plugin and as MCP prompts |
-| [`tools/`](tools/) | The reference library, and `pmpviz`: the command line, MCP server and visualizer |
+| [`tools/`](tools/) | The reference library, and `pmp`: the command line, MCP server and visualizer |
 | [`site/`](site/) | The website, with the live visualizer; it presents `spec/`, `rfcs/` and `examples/` |
 | [`adr/`](adr/) | Decisions about the repository and tooling that don't need an RFC |
 

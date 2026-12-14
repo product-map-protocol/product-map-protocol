@@ -8,7 +8,7 @@ export interface Skill {
   body: string;
 }
 
-// Built, the skills are copied beside pmpviz.js; from source they're read from agents/.
+// Built, the skills are copied beside pmp.js; from source they're read from agents/.
 const FOLDER = [join(import.meta.dirname, "skills"), join(import.meta.dirname, "../../../agents/skills")].find(
   existsSync,
 );

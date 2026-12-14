@@ -9,7 +9,7 @@ The person decides what the product should do. Your job is to write it down
 exactly, show them everything it touches, and write it into the spec only
 when they tell you to ([RFC 0008](https://github.com/product-map-protocol/product-map-protocol/blob/main/rfcs/0008-confirming-on-instruction.md)).
 
-Tools are on the `pmpviz mcp` server: `search`, `describe`, `downstream`,
+Tools are on the `pmp mcp` server: `search`, `describe`, `downstream`,
 `review-draft`, `confirm-draft`.
 
 ## 1. Place it
@@ -28,7 +28,7 @@ detail goes in a child subject.
 
 Write `drafts/<name>.draft.yaml` in the product folder, where `<name>` is a
 kebab-case form of the title. The format is
-[`draft.schema.json`](https://github.com/product-map-protocol/product-map-protocol/blob/main/tools/pmpviz/schema/draft.schema.json):
+[`draft.schema.json`](https://github.com/product-map-protocol/product-map-protocol/blob/main/tools/pmp/schema/draft.schema.json):
 
 ```yaml
 title: Run scheduled work on time
@@ -80,7 +80,7 @@ Run `review-draft` again after every edit, until `ready` is true.
 In the person's words: what changes, what it sets off, what it leaves alone,
 and what's still open. Show the plan: each intent, link and removal that
 will be written, and the version the spec moves to. Offer to show it on the
-map: `pmpviz view`, then open `?draft=<name>`.
+map: `pmp view`, then open `?draft=<name>`.
 
 ## 5. Write it, when told to
 

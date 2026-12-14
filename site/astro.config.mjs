@@ -65,7 +65,7 @@ export default defineConfig({
           label: "Tools",
           items: [
             { label: "Implementations", link: "/implementations/" },
-            { label: "pmpviz", link: "/tools/pmpviz/" },
+            { label: "pmp", link: "/tools/pmp/" },
           ],
         },
         { label: "RFCs", items: [{ autogenerate: { directory: "rfcs" } }] },

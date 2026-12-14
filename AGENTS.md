@@ -77,6 +77,6 @@ pipx run yamllint --strict .
 cd tools
 pnpm install
 pnpm format:check && pnpm typecheck && pnpm test
-pnpm --filter pmpviz build
-node pmpviz/dist/pmpviz.js check --product ../examples/timed-tickets
+pnpm --filter @product-map-protocol/pmp build
+node pmp/dist/pmp.js check --product ../examples/timed-tickets
 ```
