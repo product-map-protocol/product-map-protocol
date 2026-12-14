@@ -12,7 +12,7 @@ A technology-agnostic, human-readable standard for describing product behaviour.
 [Docs site](https://product-map-protocol.github.io/product-map-protocol/) · [Learn](https://product-map-protocol.github.io/product-map-protocol/learn/) · [Spec](https://product-map-protocol.github.io/product-map-protocol/spec/) · [Launch post](https://product-map-protocol.github.io/product-map-protocol/blog/introducing/)
 
 [![validate](https://img.shields.io/github/actions/workflow/status/product-map-protocol/product-map-protocol/validate.yml?branch=main&label=validate)](https://github.com/product-map-protocol/product-map-protocol/actions/workflows/validate.yml)
-![spec version 0.1, pre-release](https://img.shields.io/badge/spec-v0.1%20(pre--release)-orange)
+![spec version 0.1, pre-release](https://img.shields.io/badge/spec-v0.1%20%28pre--release%29-orange)
 ![licence: Apache-2.0 and CC BY 4.0](https://img.shields.io/badge/licence-Apache--2.0%20%2F%20CC%20BY%204.0-blue)
 
 </div>
