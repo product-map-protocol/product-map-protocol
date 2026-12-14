@@ -58,6 +58,18 @@ By contributing to normative text (`spec/`, `schema/`, or RFCs once accepted),
 you also grant a royalty-free patent licence on the terms of section 3 of
 Apache-2.0. There is no CLA and no DCO sign-off.
 
+## Releasing
+
+`@product-map-protocol/pmp` is published to npm from a version tag.
+
+1. Bump `version` in `tools/pmp/package.json` in a PR, and merge it.
+2. A maintainer tags the merge commit and pushes the tag:
+   `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The `release` workflow checks that the tag matches the package version, runs
+the same checks as CI, publishes with npm trusted publishing and attaches the
+tarball to a GitHub release.
+
 ## Running validation
 
 ```sh
