@@ -1,6 +1,7 @@
 import type { GraphLink, Id, State } from "core";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { NODE, type Layout, type Placed } from "./layout.ts";
+import { embedsAllowed } from "./sources.ts";
 import { embedFor, type Embed, type Reference } from "./references.ts";
 import { placeCard } from "./tour.ts";
 import { fullTitle, title } from "./model.ts";
@@ -370,33 +371,38 @@ function DesignCard({
   design: Reference & { onClose: () => void };
   style: { left: number; top: number; width: number; height: number };
 }) {
-  const [embed, setEmbed] = useState<Embed | null>();
+  const [embed, setEmbed] = useState<Embed | null | "off">();
   useEffect(() => {
     let live = true;
     setEmbed(undefined);
-    void embedFor(design).then((found) => live && setEmbed(found ?? null));
+    void embedsAllowed().then((allowed) =>
+      allowed ? embedFor(design).then((found) => live && setEmbed(found ?? null)) : live && setEmbed("off"),
+    );
     return () => {
       live = false;
     };
   }, [design.url]);
   const provider = design.provider!.name;
+  const shown = embed === "off" ? undefined : embed;
   return (
     <section className="design-pop" style={style} aria-label={design.label}>
       <header>
         <a href={design.url} target="_blank" rel="noreferrer">
-          {embed?.title ? `${provider}: ${embed.title}` : design.label}
+          {shown?.title ? `${provider}: ${shown.title}` : design.label}
         </a>
         <button type="button" className="link" aria-label="Close" onClick={design.onClose}>
           Close
         </button>
       </header>
-      {embed ? (
-        <iframe src={embed.src} title={embed.title ?? design.label} allowFullScreen />
+      {shown ? (
+        <iframe src={shown.src} title={shown.title ?? design.label} allowFullScreen />
       ) : (
         <p className="design-note quiet">
           {embed === undefined
-            ? `Asking ${provider} how to show this.`
-            : `${provider} didn't offer a way to show this here. Open the link to see it.`}
+            ? "Checking whether embeds are on."
+            : embed === "off"
+              ? `Embeds are off, so nothing was sent to ${provider}. Open the link to see it, or run pmp view with --embeds.`
+              : `${provider} didn't offer a way to show this here. Open the link to see it.`}
         </p>
       )}
     </section>
