@@ -43,6 +43,8 @@ Options:
   --revision <rev>     For states, flags and describe: count only what was observed at this revision of the build.
   --port <number>      For view. Defaults to 4747.
   --code <folder>      For view: the product's code, to show what no claim describes yet.
+  --embeds             For view: let the page ask Figma, Miro, Loom and similar tools to show a linked design.
+                       Off by default: with it off, the page makes no requests beyond this computer.
   --json               For check: print findings as JSON.
   --help               Print this.`;
 
@@ -60,6 +62,7 @@ function parse(argv: string[]) {
         revision: { type: "string" },
         port: { type: "string", default: "4747" },
         code: { type: "string" },
+        embeds: { type: "boolean" },
         json: { type: "boolean" },
         help: { type: "boolean" },
       },
@@ -120,7 +123,7 @@ export async function run(argv: string[], print: (text: string) => void): Promis
   switch (command) {
     case "view": {
       const code = values.code ? { folder: resolve(values.code), base: process.cwd() } : undefined;
-      const server = await serve(appFolder(), folder, Number(values.port), code);
+      const server = await serve(appFolder(), folder, Number(values.port), code, values.embeds);
       const address = server.address();
       print(
         `Showing ${folder} at http://localhost:${typeof address === "object" && address ? address.port : values.port}/`,
