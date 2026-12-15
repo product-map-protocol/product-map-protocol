@@ -70,6 +70,11 @@ The `release` workflow checks that the tag matches the package version, runs
 the same checks as CI, publishes with npm trusted publishing and attaches the
 tarball to a GitHub release.
 
+3. Once the release is published, open a PR that sets the version in
+   `agents/.mcp.json` (`@product-map-protocol/pmp@X.Y.Z`) to the one just
+   released. It pins what agents run through `npx`, so it only moves when a
+   maintainer chooses.
+
 ## Running validation
 
 ```sh
