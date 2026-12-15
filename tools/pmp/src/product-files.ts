@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { join, relative, sep } from "node:path";
 import type { Plugin } from "vite";
 import { confirm } from "./confirm.ts";
+import { refusal } from "./guard.ts";
 
 const FILE = /\.(spec|claims|observations)\.ya?ml$/;
 
@@ -83,6 +84,13 @@ export function productHandler(
 
   return async (request, response) => {
     const path = (request.url ?? "").split("?")[0] ?? "";
+    if (path === PRODUCT_ENDPOINT || path.startsWith(`${PRODUCT_ENDPOINT}/`)) {
+      const refused = refusal(request);
+      if (refused) {
+        response.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }).end(refused);
+        return true;
+      }
+    }
     if (path === EVENTS_ENDPOINT) {
       response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
       response.write(": connected\n\n");
@@ -91,6 +99,10 @@ export function productHandler(
       return true;
     }
     if (path === CONFIRM_ENDPOINT && request.method === "POST") {
+      if (!request.headers["content-type"]?.startsWith("application/json")) {
+        response.writeHead(415, { "Content-Type": "text/plain; charset=utf-8" }).end("Send application/json.");
+        return true;
+      }
       try {
         await confirm(root, JSON.parse(await body(request)));
         response.writeHead(204).end();

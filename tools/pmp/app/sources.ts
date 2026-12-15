@@ -77,6 +77,19 @@ export async function servedCode(): Promise<string[] | undefined> {
   }
 }
 
+const WRITE = { "X-PMP-Request": "1" };
+
+export async function embedsAllowed(): Promise<boolean> {
+  try {
+    const response = await fetch("/@product/embeds", { cache: "no-store" });
+    return response.ok && response.headers.get("content-type")?.includes("application/json") === true
+      ? ((await response.json()) as unknown) === true
+      : false;
+  } catch {
+    return false;
+  }
+}
+
 export interface DraftStore {
   list(): Promise<Record<string, string>>;
   save(name: string, text: string): Promise<void>;
@@ -95,13 +108,17 @@ export async function servedDrafts(): Promise<DraftStore | undefined> {
   return {
     list,
     save: async (name, text) => {
-      await fetch(`/@product/drafts/${name}`, { method: "PUT", body: text });
+      await fetch(`/@product/drafts/${name}`, { method: "PUT", headers: WRITE, body: text });
     },
     remove: async (name) => {
-      await fetch(`/@product/drafts/${name}`, { method: "DELETE" });
+      await fetch(`/@product/drafts/${name}`, { method: "DELETE", headers: WRITE });
     },
     confirm: async (confirmation) => {
-      const response = await fetch("/@product/confirm", { method: "POST", body: JSON.stringify(confirmation) });
+      const response = await fetch("/@product/confirm", {
+        method: "POST",
+        headers: { ...WRITE, "Content-Type": "application/json" },
+        body: JSON.stringify(confirmation),
+      });
       return response.ok ? undefined : await response.text();
     },
   };
