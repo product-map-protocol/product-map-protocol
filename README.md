@@ -95,7 +95,7 @@ pnpm --filter @product-map-protocol/pmp build
 node pmp/dist/pmp.js check --product ../examples/timed-tickets
 ```
 
-`check` prints "No findings." when the product is valid. `view` serves the visualizer at <http://localhost:4747/>. Or [open the playground](https://product-map-protocol.github.io/product-map-protocol/playground/) and use it in the browser.
+`check` prints "No findings." when the product is valid. `view` serves the visualizer at <http://localhost:4747/>, to this computer only, and the page loads nothing from third parties unless you add `--embeds`. The CLI and MCP server make no network calls. Or [open the playground](https://product-map-protocol.github.io/product-map-protocol/playground/) and use it in the browser.
 
 Status: version 0.1, a pre-release. Start with the
 [spec](spec/v0.1/README.md), then the [examples](examples/).

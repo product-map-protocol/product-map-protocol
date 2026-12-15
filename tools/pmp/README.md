@@ -73,13 +73,32 @@ follow [RFC 0007](../../rfcs/0007-queries.md).
 - A part's [references](../../rfcs/0009-references.md) sit beside its intent:
   a link icon with a count opens the list. When a link belongs to a tool that
   supports [oEmbed](https://oembed.com), such as Figma, Miro or Loom, a second
-  icon shows it on the map, in a card above the part. The card asks the tool
-  how to show the link when it opens, and shows the tool's own frame; nothing
-  is sent to the tool before that. The card follows the part as the map moves,
+  icon shows it on the map, in a card above the part. Embeds are off unless
+  you start the viewer with `pmp view --embeds`. With them off the card shows
+  the plain link and nothing is sent to the tool. With them on, the card asks
+  the tool how to show the link when it opens, and shows the tool's own frame.
+  The card follows the part as the map moves,
   and closes with Escape or when you pick another part.
 - On a first visit, a card offers a tour of the screen in six short stops.
   **Show me around** starts it at any time. The card doesn't appear when the
   visualizer is embedded in another page.
+
+## Network behaviour
+
+The CLI and the MCP server make no network calls. `pmp view` serves the
+visualizer on 127.0.0.1 only, and the page loads no third-party resources:
+the fonts are the system's, and a Content-Security-Policy restricts the page
+to files from the server itself. `--embeds` is the one exception. It lets the
+page ask an oEmbed provider (Figma, Miro, Loom and similar) about a linked
+design and show the provider's frame, so the policy then also allows https
+requests and frames.
+
+The server answers only requests whose `Host` is `localhost`, `127.0.0.1` or
+`[::1]` on its own port, so a web page can't reach it through DNS rebinding.
+Writes (saving or deleting a draft, confirming a change) also need an
+`X-PMP-Request: 1` header, a same-origin `Origin` if one is sent, and for
+confirming a JSON content type, so another site can't make your browser write
+to your product files.
 
 ## Drafts
 
