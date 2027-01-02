@@ -22,3 +22,9 @@ The site is hosted on GitHub Pages at
 <https://product-map-protocol.github.io/product-map-protocol/>, deployed by
 `.github/workflows/pages.yml`. It is served from a sub-path, so root-absolute
 links in pages are prefixed with `base` by `src/plugins/base-prefix.mjs`.
+
+`public/650340a8d71535285f5e2c7a129520ed.txt` is the site's
+[IndexNow](https://www.indexnow.org/documentation) key. Bing, Yandex, Naver
+and Seznam read it to check that a list of changed pages came from this site.
+It is public by design. Keep the file: without it, those search engines ignore
+the lists.
